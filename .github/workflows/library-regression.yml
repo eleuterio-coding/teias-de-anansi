@@ -1,0 +1,57 @@
+name: Library regression 1.2
+on:
+  push:
+    branches: [audit/biblioteca-1.2]
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/audit/biblioteca-1.2' || github.head_ref == 'audit/biblioteca-1.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Execute regression suite
+        run: node --experimental-default-type=module --test tests/hub-library-1.2.test.mjs
+      - name: Prepare Python validator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hub-validator"
+          "$RUNNER_TEMP/hub-validator/bin/python" -m pip install jsonschema==4.25.1
+      - name: Execute structural validator tests
+        run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_hub_extractor_structure.py -v'
+  firestore-emulator:
+    if: github.ref == 'refs/heads/audit/biblioteca-1.2' || github.head_ref == 'audit/biblioteca-1.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: firebase-library
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install isolated emulator dependencies
+        run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.0
+      - name: Execute Firestore emulator tests
+        run: npx --no-install firebase emulators:exec --only firestore --project demo-hub-library --config emulator.json "node --test diagnostic-store.test.mjs"
+  browser-isolated:
+    if: github.ref == 'refs/heads/audit/biblioteca-1.2' || github.head_ref == 'audit/biblioteca-1.2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install isolated browser dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx --no-install playwright install --with-deps chromium
+      - name: Execute isolated browser integration
+        run: node --test tests/hub-library-browser.test.mjs

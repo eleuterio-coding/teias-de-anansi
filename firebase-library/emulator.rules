@@ -1,0 +1,28 @@
+// ISOLATED EMULATOR RULES ONLY. Never deploy as production rules.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedMaster() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'dm'
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.role == 'dm';
+    }
+    function supported(pub) { return pub in ['XPHB','XDMG','XMM']; }
+    match /libraryDiagnosticV1/{pub} {
+      allow get: if supported(pub) && verifiedMaster() && resource.data.importAllowed == false;
+      allow list, create, update, delete: if false;
+      match /snapshots/{snapshot} {
+        allow get: if supported(pub) && verifiedMaster() && resource.data.importAllowed == false;
+        allow list, create, update, delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
