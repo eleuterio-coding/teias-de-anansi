@@ -1,0 +1,84 @@
+{
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "method": "Manual visual inspection of selected fields on official PDF pages 107 and 258 before catalog output. Scope limited to 8 headers and 22 selected values; not full spell or creature rules.",
+  "samples": [
+    {
+      "title": "Acid Arrow",
+      "page": 107,
+      "type": "spell-header",
+      "fields": {
+        "casting-time": "Action",
+        "range": "90 feet",
+        "duration": "Instantaneous"
+      }
+    },
+    {
+      "title": "Acid Splash",
+      "page": 107,
+      "type": "spell-header",
+      "fields": {
+        "casting-time": "Action",
+        "range": "60 feet",
+        "duration": "Instantaneous"
+      }
+    },
+    {
+      "title": "Aid",
+      "page": 107,
+      "type": "spell-header",
+      "fields": {
+        "casting-time": "Action",
+        "range": "30 feet",
+        "duration": "8 hours"
+      }
+    },
+    {
+      "title": "Alarm",
+      "page": 107,
+      "type": "spell-header",
+      "fields": {
+        "casting-time": "1 minute or Ritual",
+        "range": "30 feet",
+        "duration": "8 hours"
+      }
+    },
+    {
+      "title": "Alter Self",
+      "page": 107,
+      "type": "spell-header",
+      "fields": {
+        "casting-time": "Action",
+        "range": "Self",
+        "duration": "Concentration, up to 1 hour"
+      }
+    },
+    {
+      "title": "Animal Friendship",
+      "page": 107,
+      "type": "spell-header",
+      "fields": {
+        "casting-time": "Action",
+        "range": "30 feet",
+        "duration": "24 hours"
+      }
+    },
+    {
+      "title": "Aboleth",
+      "page": 258,
+      "type": "creature-header",
+      "fields": {
+        "ac": 17,
+        "hp": 150
+      }
+    },
+    {
+      "title": "Air Elemental",
+      "page": 258,
+      "type": "creature-header",
+      "fields": {
+        "ac": 15,
+        "hp": 90
+      }
+    }
+  ]
+}
