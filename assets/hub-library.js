@@ -101,6 +101,14 @@ export async function inspectExtractorFiles(files,{decode,encode,digest}){
     const raw=rawIndex.get(rawKey);
     if(!raw||await digestObject(raw.data)!==r.contentSha256||await digestObject([r.logicalId,r.commit,n.evidence.path,n.evidence.pointer,r.sourceSha,r.contentSha256])!==r.revisionId)fail("Conteúdo ou revisão divergente dos registros brutos.");
     if(dnd&&(raw.path!==n.evidence.path||raw.pointer!==n.evidence.pointer||raw.category!==r.kind))fail("Localizador bruto divergente.");
+    if(!dnd){
+      const d=raw.data,t=d.system?.publication,u=d.system?.details?.publication,p=t||u;
+      if(!str(d._id)||d.type!==r.kind||!str(d.name)||!obj(p)||!str(p.title)||!str(p.license)||typeof p.remaster!=="boolean"||
+        (t&&u&&canonical(t)!==canonical(u))||p.title!==r.scope.publication||(p.remaster?"remaster":"legacy")!==r.scope.edition||
+        !str(n.evidence.path)||n.evidence.pointer!==""||r.localId!==n.evidence.path+"#"+d._id||
+        canonical(raw.source)!==canonical({publication:p.title,edition:p.remaster?"remaster":"legacy",license:p.license,pointer:t?"/system/publication":"/system/details/publication"}))
+        fail("Metadados nativos PF2e divergentes.");
+    }
     logical.add(r.logicalId);revision.add(r.revisionId);legacy.add(r.legacyId);
     const sk=JSON.stringify([r.scope.system,r.scope.edition]),pk=scopeKey(r.scope);
     scopes.set(pk,{...r.scope,id:pk,systemId:sk});
@@ -111,7 +119,7 @@ export async function inspectExtractorFiles(files,{decode,encode,digest}){
   if(ids.length!==native.length||usedRaw.size!==rawIndex.size||!ids.length)fail("Cobertura dos índices divergente.");
   const systems=[...new Map([...scopes.values()].map(s=>[s.systemId,{id:s.systemId,name:s.system,edition:s.edition}])).values()];
   const publications=[...scopes.values()].map(s=>({id:s.id,systemId:s.systemId,title:s.publication,source:s.adapter,rights:"Não verificados"}));
-  return {valid:true,format:"RPG Extractor 2.0.0",importAllowed:false,errors:[],verifiedFiles:files.size-1,scope,planStatus:diag.planStatus,counts:{candidatos:records.length,segregados:pending.length},preview:{systems,publications,records,pending},limits:["Integridade interna não comprova autenticidade ou homologação.","Índices consultivos apenas; não executa nem importa regras.","Mapeamento provisório; itens genéricos e dependências permanecem segregados."]};
+  return {valid:true,format:"RPG Extractor 2.0.0",interopVersion:"hub-extractor-diagnostic/1.0",importAllowed:false,errors:[],verifiedFiles:files.size-1,scope,planStatus:diag.planStatus,counts:{candidatos:records.length,segregados:pending.length},preview:{systems,publications,records,pending},limits:["Integridade interna não comprova autenticidade ou homologação.","Índices consultivos apenas; não executa nem importa regras.","Mapeamento provisório; itens genéricos e dependências permanecem segregados."]};
 }
 export async function inspectLibraryFile(file){
   if(!file||typeof file.arrayBuffer!=="function")fail("Selecione um arquivo.");
