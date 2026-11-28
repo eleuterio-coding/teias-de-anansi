@@ -10,6 +10,7 @@ const row={logicalId:JSON.stringify([scope.adapter,scope.system,scope.edition,sc
 const input={scope,packageSha256:'b'.repeat(64),records:[row]};
 test('snapshot deterministic, locked, no raw content',()=>{const a=buildSnapshot(input);assert.deepEqual(a,buildSnapshot(input));assert.equal(a.importAllowed,false);assert.equal(a.entries[0].id.length,64);assert.equal('logicalId' in a.entries[0],false)});
 test('duplicate identity denied',()=>assert.throws(()=>buildSnapshot({...input,records:[row,row]}),/duplicate/));
+test('noncanonical identity denied',()=>assert.throws(()=>buildSnapshot({...input,records:[{...row,logicalId:JSON.stringify(JSON.parse(row.logicalId),null,2)}]}),/noncanonical/));
 test('cross publication denied',()=>assert.throws(()=>buildSnapshot({...input,scope:{...scope,publication:'XMM'}}),/cross scope/));
 test('XGE denied',()=>assert.throws(()=>buildSnapshot({...input,scope:{...scope,publication:'XGE'}}),/scope denied/));
 test('raw content and unknown visibility denied',()=>{assert.throws(()=>buildSnapshot({...input,records:[{...row,data:{}}]}),/invalid metadata/);assert.throws(()=>buildSnapshot({...input,records:[{...row,visibility:'public'}]}),/invalid metadata/)});
@@ -33,6 +34,13 @@ test('Firestore emulator: role matrix, immutable revisions, conflict and rollbac
     assert.equal(await store.rollback('XPHB',second),first);
     await assert.rejects(store.rollback('XPHB',first),/no rollback target/);
     assert.equal((await getDoc(doc(db,'libraryDiagnosticV1','XPHB','snapshots',second))).exists(),true);
+    await store.stage({...input,packageSha256:'c'.repeat(64)},first);
+    const firstRef=doc(db,'libraryDiagnosticV1','XPHB','snapshots',first);
+    const original=(await getDoc(firstRef)).data();
+    await updateDoc(firstRef,{packageSha256:'d'.repeat(64)});
+    await assert.rejects(store.rollback('XPHB',second),/invalid rollback target/);
+    await setDoc(firstRef,original);
+    assert.equal(await store.rollback('XPHB',second),first);
     assert.equal((await getDoc(doc(db,'libraryDiagnosticV1','XPHB'))).data().importAllowed,false);
   });
   const dbFor=uid=>env.authenticatedContext(uid,{email:uid+'@example.invalid'}).firestore();
