@@ -1,0 +1,32 @@
+{
+  "format": "srd-identity-aliases/0.1",
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "catalogZipSha256": "0919151c82b14fe3aaa10fcbb1bc536ed945c61d2afcd99918533e13f881ed09",
+  "indexInventorySha256": "7c25f2a183bc47b56230d68115c0ab2932369214aea3b438e2127bbcce5ba31f",
+  "aliases": [
+    {
+      "sourceId": "p293-l0020",
+      "sourceUnitSha256": "c89c417d69357f49489ad54886f9cb24875b0c664f8a7c95d6b41b3ba0c7b9c5",
+      "type": "creature-header",
+      "page": 293,
+      "originalTitle": "GrayOoze",
+      "reviewedTitle": "Gray Ooze",
+      "reviewedFields": {
+        "ac": 9,
+        "hp": 22
+      },
+      "basis": "Visual review of official PDF physical page 293 and printed index p.3; exact catalog unit inspected in original Actions artifact. No fuzzy matching or mutation."
+    }
+  ],
+  "verification": {
+    "executor": "Local Python standard library, real GitHub Actions artifacts 15276665089 and 15277377262 downloaded in this session; verified source/catalog/index/unit hashes and Counter equality after the single reviewed alias.",
+    "indexEntries": 330,
+    "exactAfterAlias": 330,
+    "missing": 0,
+    "extra": 0,
+    "ambiguous": 0,
+    "verified": true
+  },
+  "homologated": false,
+  "importAllowed": false
+}

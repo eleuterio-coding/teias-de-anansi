@@ -49,3 +49,6 @@ Ver [BIBLIOTECA-2.0-SRD-INTEGRACAO.md](BIBLIOTECA-2.0-SRD-INTEGRACAO.md). Adapta
 
 ## Ampliação M01–M10
 Ver [relatório e checkpoint](BIBLIOTECA-2.0-SRD-MODULOS.md). 203/203 resultados Hub, 40/40 Extractor, 15 casos mecânicos sobre extração real, 32 campos selecionados + 22 de amostra do catálogo conferidos. 2.846 unidades candidatas, sem homologação integral. Todos os bloqueadores preservados.
+
+## Estruturação semântica e mecânica M01–M10
+Ver [relatório](BIBLIOTECA-2.0-SRD-SEMANTICA.md). 2.846 candidatos preservados, 3.650 campos, 2.979 sinais, 1.537 expressões, 119 referências e 25 colisões ainda em revisão; 4.611 cálculos aprovados, 22 amostras e 330 pares nome/página após alias pontual verificado. 214/214 Hub e 46/46 Extractor. Homologação e importação bloqueadas.
