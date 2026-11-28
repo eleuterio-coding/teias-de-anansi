@@ -20,3 +20,9 @@ test('unknown scope denied',()=>assert.throws(()=>projectFixtureCatalog(rows,dm,
 test('invalid pagination denied',()=>assert.throws(()=>projectFixtureCatalog(rows,dm,{offset:-1}),/invalid filters/));
 test('invalid record, extra fields and duplicate identity denied',()=>{assert.equal(validateFixtureRecord({...rec,data:{}}),false);assert.throws(()=>projectFixtureCatalog([rec,{...rec,visibility:'public'}],dm),/inconsistent/);assert.throws(()=>projectFixtureCatalog([rec,{...rec,revision:'b'.repeat(64)}],dm),/duplicate/)});
 test('non-ZIP and browser reports denied',async()=>{await assert.rejects(prepareDiagnosticSnapshot({valid:true,importAllowed:false}),/invalid ZIP bytes/);await assert.rejects(prepareDiagnosticSnapshot(new Uint8Array([1,2,3])));});
+
+import {fixture,pack} from './library-synthetic-zip.mjs';
+import {createHash} from 'node:crypto';
+test('positive ZIP bridge recomputes digest, segregates and retains only metadata',async()=>{const bytes=pack(fixture({dependency:true}));const a=await prepareDiagnosticSnapshot(bytes);assert.equal(a.snapshot.packageSha256,createHash('sha256').update(bytes).digest('hex'));assert.deepEqual(a.counts,{candidatos:1,segregados:1});assert.equal(a.snapshot.entries.length,1);assert.equal(a.snapshot.entries[0].visibility,'master');assert.equal(a.importAllowed,false);assert.equal(a.homologated,false);assert.ok(!JSON.stringify(a).includes('Synthetic 0'));assert.deepEqual(a,await prepareDiagnosticSnapshot(bytes));});
+test('PF2e is still outside operational scope',async()=>assert.rejects(prepareDiagnosticSnapshot(pack(fixture({pf:true}))),/diagnostic scope denied/));
+test('ZIP with internal seal divergence denied before projection',async()=>{const f=fixture();f.set('manifesto.json',new TextEncoder().encode('{}'));await assert.rejects(prepareDiagnosticSnapshot(pack(f)),/SHA-256 divergente/);});

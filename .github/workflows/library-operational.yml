@@ -39,7 +39,7 @@ jobs:
       - name: Install isolated emulator dependencies
         run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.0
       - name: Execute Firestore emulator tests
-        run: npx --no-install firebase emulators:exec --only firestore --project demo-hub-library --config emulator.json "node --test diagnostic-store.test.mjs"
+        run: npx --no-install firebase emulators:exec --only firestore --project demo-hub-library --config emulator.json "node --test --test-concurrency=1 diagnostic-store.test.mjs operational-fixture.test.mjs"
   browser-isolated:
     if: github.ref == 'refs/heads/dev/biblioteca-2.0' || github.head_ref == 'dev/biblioteca-2.0'
     runs-on: ubuntu-24.04

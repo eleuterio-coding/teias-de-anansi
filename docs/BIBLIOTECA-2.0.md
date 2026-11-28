@@ -9,9 +9,13 @@ Aprovado pelo responsável em 28/11/2026: macroetapas 1 e 2, sem merge, deploy, 
 
 ## Macroetapa 2 — primeiros componentes isolados
 - Reuso seletivo de oito arquivos de auditoria (prototipo diagnóstico e suítes), workflow novo restrito à branch dev/biblioteca-2.0 sem deploy.
-- library-operational/diagnostic-bridge.mjs: recomputa diagnóstico do ZIP em memória a partir dos bytes e digest externo, projeta exclusivamente hashes de metadados com visibilidade master, mantém importAllowed false; não grava. Limite do snapshot de 600000 bytes, não representa importador de conteúdo. Ainda exige teste positivo com ZIP sintético/real autorizado.
+- library-operational/diagnostic-bridge.mjs: recomputa diagnóstico do ZIP em memória a partir dos bytes e digest externo, projeta exclusivamente hashes de metadados com visibilidade master, mantém importAllowed false; não grava. Limite do snapshot de 600000 bytes, não representa importador de conteúdo. Teste positivo com ZIP sintético adicionado (aguarda logs); pacote real autorizado pendente.
 - library-operational/fixture-catalog.mjs: modelo puro de consulta de fixtures, filtros, paginação, negação por papel/vínculo e inconsistências. Não é proteção de backend; não conectar à interface nem aceitar access do cliente em produção. Não tem persistência operacional real; não representa política de campanha já aprovada.
 - O5–O7 pendentes: selecionar escritor confiável (Pages é estático), projeto isolado autorizado, regra efetiva, integração com backend, modelo de autorização oficial, conteúdo autorizado, índices, apresentação no layout global, validação integrada. Nunca usar credenciais no cliente. Nenhum P0/P1 encerrado; O8 não autorizado. Estado importAllowed:false.
 
 ## Aprovação
 Regras reais e direitos são bloqueadores externos, contrato bilateral necessita decisão expressa. Após o CI verificar os logs e registrar resultados; não presumir êxito. Sem merge, deploy, alteração Firebase, alteração do layout ou importação.
+
+## Ampliação isolada
+- Testes de ZIP sintético real em bytes: SHA-256 externo, segregação, metadados e rejeição PF2e/adulteração. Não é replay mecânico.
+- operational-fixture.rules e operational-fixture.test.mjs: modelo de backend apenas emulador, com coleções fixtureProfiles/fixtureCampaigns, ownership, vínculo, consulta limitada e negação de escrita/listagem não autorizada. Fixtures criadas com bypass de testes. Não é schema, regra ou adaptador real. Não publicar. Resultados ainda sujeitos ao CI.
