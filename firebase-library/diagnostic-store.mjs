@@ -53,6 +53,11 @@ export function createEmulatorStore({db,doc,runTransaction,emulatorProjectId}){
         const h=await tx.get(head),old=await tx.get(snap),current=h.exists()?h.data().current:null;
         require(!h.exists()||validHead(h.data()),'invalid head');
         require(current===expectedHead,'head conflict');
+        // Do not advance from, or silently recreate, a missing or corrupted current revision.
+        if(current!==null){
+          const active=current===s.snapshotId?old:await tx.get(ref(db,doc,p,'snapshots',current));
+          require(active.exists()&&validSnapshot(active.data(),p,current),'invalid current snapshot');
+        }
         if(old.exists())require(same(old.data(),s),'immutable snapshot conflict');
         else tx.set(snap,s);
         if(current!==s.snapshotId)tx.set(head,{current:s.snapshotId,previous:current,importAllowed:false});
