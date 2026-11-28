@@ -1,0 +1,349 @@
+{
+  "format": "srd-module-checkpoint/0.1",
+  "date": "2026-11-28",
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "baseZipSha256": "7cd0d8c8dfdc6922df6740d3e221ffc75e0d95ded26e53fef14d6269a5309c2e",
+  "extractorRevision": "1880f29bc20ffe6bb0be79ff690c62e48620acbb",
+  "hubRevision": "da6a7ce7e3d6361ed3804158871438bc21dffa13",
+  "modules": [
+    {
+      "blocks": 568,
+      "fields": 6,
+      "first": 5,
+      "homologated": false,
+      "id": "M01",
+      "last": 18,
+      "pages": 14,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 889,
+      "fields": 3,
+      "first": 19,
+      "homologated": false,
+      "id": "M02",
+      "last": 27,
+      "pages": 9,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 6436,
+      "fields": 2,
+      "first": 28,
+      "homologated": false,
+      "id": "M03",
+      "last": 82,
+      "pages": 55,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 203,
+      "fields": 2,
+      "first": 83,
+      "homologated": false,
+      "id": "M04",
+      "last": 88,
+      "pages": 6,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 1321,
+      "fields": 5,
+      "first": 89,
+      "homologated": false,
+      "id": "M05",
+      "last": 103,
+      "pages": 15,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 1997,
+      "fields": 3,
+      "first": 104,
+      "homologated": false,
+      "id": "M06",
+      "last": 175,
+      "pages": 72,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 597,
+      "fields": 3,
+      "first": 176,
+      "homologated": false,
+      "id": "M07",
+      "last": 191,
+      "pages": 16,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 488,
+      "fields": 3,
+      "first": 192,
+      "homologated": false,
+      "id": "M08",
+      "last": 203,
+      "pages": 12,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 2097,
+      "fields": 2,
+      "first": 204,
+      "homologated": false,
+      "id": "M09",
+      "last": 253,
+      "pages": 50,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    },
+    {
+      "blocks": 6140,
+      "fields": 3,
+      "first": 254,
+      "homologated": false,
+      "id": "M10",
+      "last": 364,
+      "pages": 111,
+      "pendingFields": 0,
+      "selectedRecords": 1,
+      "semanticCompleteness": "pending",
+      "visualReview": "pending"
+    }
+  ],
+  "results": {
+    "moduleZipSha256": "16808a428ed24482d91874a67bbd9a193920a663195d05c407e0d0f721ce6a67",
+    "blocksIndexed": 20736,
+    "pagesIndexed": 360,
+    "partialRecords": 10,
+    "fieldsReviewed": 32,
+    "pendingSelectedFields": [],
+    "mechanicalCases": [
+      {
+        "actual": "False",
+        "expected": "False",
+        "id": "typical-difficulty-classes:below"
+      },
+      {
+        "actual": "True",
+        "expected": "True",
+        "id": "typical-difficulty-classes:equal"
+      },
+      {
+        "actual": "True",
+        "expected": "True",
+        "id": "typical-difficulty-classes:above"
+      },
+      {
+        "actual": "False",
+        "expected": "False",
+        "id": "typical-difficulty-classes:hard"
+      },
+      {
+        "actual": "1",
+        "expected": "1",
+        "id": "coin-values:cp"
+      },
+      {
+        "actual": "3/2",
+        "expected": "3/2",
+        "id": "coin-values:sp"
+      },
+      {
+        "actual": "3/2",
+        "expected": "3/2",
+        "id": "coin-values:ep"
+      },
+      {
+        "actual": "15",
+        "expected": "15",
+        "id": "coin-values:mixed"
+      },
+      {
+        "actual": "None",
+        "expected": "None",
+        "id": "extended-travel:normal"
+      },
+      {
+        "actual": "11",
+        "expected": "11",
+        "id": "extended-travel:first"
+      },
+      {
+        "actual": "12",
+        "expected": "12",
+        "id": "extended-travel:second"
+      },
+      {
+        "actual": "14",
+        "expected": "14",
+        "id": "extended-travel:fourth"
+      },
+      {
+        "actual": "(16, 2)",
+        "expected": "(16, 2)",
+        "id": "advantage:advantage"
+      },
+      {
+        "actual": "(3, 1)",
+        "expected": "(3, 1)",
+        "id": "advantage:cancel"
+      },
+      {
+        "actual": "(10, 2)",
+        "expected": "(10, 2)",
+        "id": "advantage:equal"
+      }
+    ],
+    "mechanicalGroupsNotExecuted": [],
+    "catalog": {
+      "approved": [
+        "Acid Arrow:casting-time",
+        "Acid Arrow:range",
+        "Acid Arrow:duration",
+        "Acid Splash:casting-time",
+        "Acid Splash:range",
+        "Acid Splash:duration",
+        "Aid:casting-time",
+        "Aid:range",
+        "Aid:duration",
+        "Alarm:casting-time",
+        "Alarm:range",
+        "Alarm:duration",
+        "Alter Self:casting-time",
+        "Alter Self:range",
+        "Alter Self:duration",
+        "Animal Friendship:casting-time",
+        "Animal Friendship:range",
+        "Animal Friendship:duration",
+        "Aboleth:ac",
+        "Aboleth:hp",
+        "Air Elemental:ac",
+        "Air Elemental:hp"
+      ],
+      "catalogZipSha256": "0919151c82b14fe3aaa10fcbb1bc536ed945c61d2afcd99918533e13f881ed09",
+      "counts": [
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 104,
+          "module": "M01",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 44,
+          "module": "M02",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 358,
+          "module": "M03",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 52,
+          "module": "M04",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 179,
+          "module": "M05",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 65,
+          "module": "M06",
+          "spellHeaders": 314
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 156,
+          "module": "M07",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 81,
+          "module": "M08",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 0,
+          "headingUnits": 297,
+          "module": "M09",
+          "spellHeaders": 0
+        },
+        {
+          "creatureHeaders": 330,
+          "headingUnits": 866,
+          "module": "M10",
+          "spellHeaders": 0
+        }
+      ],
+      "divergent": [],
+      "homologated": false,
+      "importAllowed": false,
+      "lines": 46389,
+      "matchedFields": 22,
+      "pages": 360,
+      "pending": [],
+      "units": 2846
+    },
+    "hubSuiteResults": 203,
+    "extractorSuiteResults": 40
+  },
+  "evidence": {
+    "extractorBaseRun": 46177101712,
+    "extractorModulesRun": 46177101666,
+    "extractorOriginalModulesArtifact": {
+      "run": 46176949148,
+      "id": 15276530237
+    },
+    "extractorCatalogArtifact": {
+      "run": 46177101721,
+      "id": 15276665089
+    },
+    "hubRegressionRun": 46177172702,
+    "hubBaseCrossRun": 46177172644,
+    "hubModulesCrossRun": 46177172630,
+    "hubCatalogCrossRun": 46177172676
+  },
+  "limitations": [
+    "All modules remain pending visual and semantic completeness; ten partial field selections only.",
+    "Catalog units are heuristic candidates, not unique or complete entities. The 22 selected fields were compared with a separate manual visual oracle, not a human external audit.",
+    "The pilot mechanical cases cover four constrained components only, not all mechanics or a complete engine.",
+    "The sidecars are diagnostic extensions, not a production interoperability contract. P0/P1 preserved. Plugin motor not executed."
+  ],
+  "homologated": false,
+  "importAllowed": false
+}

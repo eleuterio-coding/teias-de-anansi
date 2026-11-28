@@ -46,3 +46,6 @@ Ver [BIBLIOTECA-2.0-SRD-INTEGRACAO.md](BIBLIOTECA-2.0-SRD-INTEGRACAO.md). Adapta
 
 ## Resultado piloto cruzado SRD
 191/191 resultados no Hub (185 regressão + 6 novos) e 29/29 no Extractor, conferências reais do PDF e ZIP separadas. Inventário textual: 364 páginas, 20.768 blocos, 44.428 linhas, 244.245 palavras, 3 substituições XML declaradas. 2 registros, 70 valores numéricos confrontados ao oráculo manual; contrato candidato bilateral, não oficial. Ver relatório [SRD-INTEGRACAO](BIBLIOTECA-2.0-SRD-INTEGRACAO.md). Revisão visual e semântica integral, produção e todos os gates permanecem pendentes. Nenhuma importação.
+
+## Ampliação M01–M10
+Ver [relatório e checkpoint](BIBLIOTECA-2.0-SRD-MODULOS.md). 203/203 resultados Hub, 40/40 Extractor, 15 casos mecânicos sobre extração real, 32 campos selecionados + 22 de amostra do catálogo conferidos. 2.846 unidades candidatas, sem homologação integral. Todos os bloqueadores preservados.
