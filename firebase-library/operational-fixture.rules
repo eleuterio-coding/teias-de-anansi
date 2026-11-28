@@ -1,27 +1,41 @@
-// EXCLUSIVELY synthetic emulator model. Never deploy. No real users or real campaign schema.
+// Candidate library authorization, SYNTHETIC emulator only. Never deploy.
+// Fixture identities and collection names intentionally do not match production.
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function verified(c) {
-   return request.auth != null
-    && exists(/databases/$(database)/documents/fixtureProfiles/$(request.auth.uid))
-    && exists(/databases/$(database)/documents/fixtureCampaigns/$(c)/members/$(request.auth.uid))
-    && get(/databases/$(database)/documents/fixtureProfiles/$(request.auth.uid)).data.uid == request.auth.uid
-    && get(/databases/$(database)/documents/fixtureProfiles/$(request.auth.uid)).data.active == true
-    && get(/databases/$(database)/documents/fixtureCampaigns/$(c)/members/$(request.auth.uid)).data.active == true
-    && get(/databases/$(database)/documents/fixtureProfiles/$(request.auth.uid)).data.role == get(/databases/$(database)/documents/fixtureCampaigns/$(c)/members/$(request.auth.uid)).data.role;
+  function signed() { return request.auth != null && request.auth.token.email is string; }
+  function email() { return request.auth.token.email; }
+  function profilePath() { return /databases/$(database)/documents/fixtureProfiles/$(request.auth.uid); }
+  function memberPath(c) { return /databases/$(database)/documents/fixtureMemberships/$(c + '_' + email()); }
+  function campaignPath(c) { return /databases/$(database)/documents/fixtureCampaigns/$(c); }
+  function profile() { return get(profilePath()).data; }
+  function member(c) { return get(memberPath(c)).data; }
+  // Synthetic known-account directory; actual Hub has a separate alias directory.
+  function knownProfile() {
+   return signed() && exists(profilePath()) && profile().uid == request.auth.uid
+    && ((email() == 'master@example.invalid' && profile().username == 'master' && profile().role == 'dm')
+     || (email() == 'player@example.invalid' && profile().username in ['player','player-alias'] && profile().role == 'player')
+     || (email() == 'second@example.invalid' && profile().username == 'second' && profile().role == 'player'));
   }
-  function role() { return get(/databases/$(database)/documents/fixtureProfiles/$(request.auth.uid)).data.role; }
+  function matchesUid(c) {
+   return (('uid' in member(c)) && member(c).uid == request.auth.uid)
+    || (profile().role == 'player' && (!('uid' in member(c)) || member(c).uid == null || member(c).uid == ''));
+  }
+  function verified(c) {
+   return knownProfile() && exists(campaignPath(c)) && exists(memberPath(c))
+    && member(c).active == true && member(c).campaignId == c
+    && member(c).email == email() && member(c).role == profile().role
+    && ((email() == 'player@example.invalid' && member(c).username in ['player','player-alias']) || member(c).username == profile().username)
+    && matchesUid(c);
+  }
   function readRecord(c) {
-   return verified(c)
-    && resource.data.fixtureOnly == true
-    && resource.data.campaignId == c
-    && ((role() == 'dm' && get(/databases/$(database)/documents/fixtureCampaigns/$(c)).data.ownerId == request.auth.uid)
-     || (role() == 'player' && resource.data.visibility == 'shared'));
+   return verified(c) && resource.data.fixtureOnly == true && resource.data.campaignId == c
+    && ((profile().role == 'dm' && get(campaignPath(c)).data.ownerId == request.auth.uid)
+     || (profile().role == 'player' && resource.data.visibility == 'shared'));
   }
   match /fixtureCampaigns/{c}/records/{r} {
    allow get: if readRecord(c);
-   allow list: if request.query.limit != null && request.query.limit <= 100 && readRecord(c);
+   allow list: if request.query.limit != null && request.query.limit > 0 && request.query.limit <= 100 && readRecord(c);
    allow create,update,delete: if false;
   }
   match /{document=**} { allow read, write: if false; }
