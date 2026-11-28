@@ -43,3 +43,6 @@ CI run 46167893761, head 61a10d7499c874c6374e6c2f29d7c5e893a1fc3f: 185/185 resul
 
 ## Integração SRD com Extractor
 Ver [BIBLIOTECA-2.0-SRD-INTEGRACAO.md](BIBLIOTECA-2.0-SRD-INTEGRACAO.md). Adaptador separado, inventário textual granular e piloto de duas tabelas; CI cruzado com commit fixo. Gates continuam bloqueados.
+
+## Resultado piloto cruzado SRD
+191/191 resultados no Hub (185 regressão + 6 novos) e 29/29 no Extractor, conferências reais do PDF e ZIP separadas. Inventário textual: 364 páginas, 20.768 blocos, 44.428 linhas, 244.245 palavras, 3 substituições XML declaradas. 2 registros, 70 valores numéricos confrontados ao oráculo manual; contrato candidato bilateral, não oficial. Ver relatório [SRD-INTEGRACAO](BIBLIOTECA-2.0-SRD-INTEGRACAO.md). Revisão visual e semântica integral, produção e todos os gates permanecem pendentes. Nenhuma importação.
