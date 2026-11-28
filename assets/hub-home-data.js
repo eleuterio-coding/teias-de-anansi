@@ -6,7 +6,7 @@ const array = value => Array.isArray(value) ? value : [];
 const statusKey = value => clean(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[\s_-]+/g,"");
 const activeStatus = new Set(["active","current","inprogress","ongoing","ativo","ativa","emandamento","atual"]);
 const nextStatus = new Set(["upcoming","scheduled","planned","proxima","proximo","agendada","agendado","planejada","planejado"]);
-const completeStatus = new Set(["completed","complete","finished","done","concluida","concluido","finalizada","finalizado","encerrada","encerrado","archived","arquivada","arquivado"]);
+const completeStatus = new Set(["completed","complete","finished","done","concluida","concluido","finalizada","finalizado","encerrada","encerrado","archived","arquivada","arquivado","cancelled","canceled","cancelada","cancelado"]);
 export function toMillis(value) {
   if(value == null) return null;
   try {
@@ -18,20 +18,27 @@ export function toMillis(value) {
   } catch { return null; }
 }
 const firstTime = (...values) => values.map(toMillis).find(value=>value!==null) ?? null;
+function imageSource(value) {
+  // Apenas imagens raster embutidas no registro autorizado. Não carrega hosts externos.
+  return typeof value==="string"&&value.length<=1400000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:null;
+}
 function record(doc,kind,campaignId=null) {
   const d=doc.data;
   return {id:doc.id,campaignId,kind,title:clean(d.name)||clean(d.title)||null,
-    status:statusKey(d.status),updatedAt:firstTime(d.serverUpdatedAt,d.updatedAt),
+    image:[d.coverDataUrl,d.imageDataUrl,d.avatarDataUrl].map(imageSource).find(Boolean)||null,status:statusKey(d.status),updatedAt:firstTime(d.serverUpdatedAt,d.updatedAt),
     scheduledAt:firstTime(d.scheduledAt,d.startAt,d.date,d.startDate),
+    dateOnly:[d.scheduledAt,d.startAt,d.date,d.startDate].find(v=>toMillis(v)!==null&&typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v))||null,
     adventureId:segment(d.adventureId)?d.adventureId:null,
     currentAdventureId:segment(d.currentAdventureId)?d.currentAdventureId:null,
     currentSessionId:segment(d.currentSessionId)?d.currentSessionId:null,
     setting:clean(d.setting)||clean(d.world)||null};
 }
-function bucket() {return {records:[],complete:true};}
+function bucket() {return {records:[],complete:true,issues:[]};}
+function incomplete(b,reason){b.complete=false;if(!b.issues.includes(reason))b.issues.push(reason);}
+function errorKind(error){return String(error?.code||"").endsWith("permission-denied")?"permission-denied":"read-unavailable";}
 function merge(b,docs,kind,campaignId) {
   for(const doc of docs) if(segment(doc.id)&&doc.data&&typeof doc.data==="object") b.records.push(record(doc,kind,campaignId));
-  else b.complete=false;
+  else incomplete(b,"invalid-record");
 }
 function uniqueRecords(records) {
   return [...new Map(records.map(r=>[JSON.stringify([r.campaignId,r.id]),r])).values()];
@@ -43,73 +50,84 @@ function choice(records,predicate) {
 export function summarizeDashboard(data,now=Date.now()) {
   const {campaigns,adventures,sessions,characters}=data;
   const c=campaigns.records,a=adventures.records,s=sessions.records;
-  const byPointer=(records,field)=>choice(records,r=>c.some(campaign=>campaign.id===r.campaignId&&campaign[field]===r.id));
-  const select=(records,field)=>{const explicit=byPointer(records,field);return explicit.state==="unknown"?choice(records,r=>activeStatus.has(r.status)):explicit;};
-  const currentSession=select(s,"currentSessionId"),currentAdventure=select(a,"currentAdventureId");
+  const select=(records,field,campaignId=null)=>{
+    const relevant=c.filter(x=>!campaignId||x.id===campaignId);
+    const pointers=relevant.filter(x=>x[field]);
+    const candidates=records.filter(r=>!campaignId||r.campaignId===campaignId);
+    if(pointers.length){
+      const explicit=choice(candidates,r=>pointers.some(x=>x.id===r.campaignId&&x[field]===r.id)&&!completeStatus.has(r.status));
+      return explicit.state==="unknown"?{record:null,state:"unresolved"}:explicit;
+    }
+    return choice(candidates,r=>activeStatus.has(r.status));
+  };
   let currentCampaign=choice(c,r=>activeStatus.has(r.status));
-  if(currentCampaign.state==="unknown"&&currentSession.record)currentCampaign=choice(c,r=>r.id===currentSession.record.campaignId);
-  if(currentCampaign.state==="unknown"&&currentAdventure.record)currentCampaign=choice(c,r=>r.id===currentAdventure.record.campaignId);
-  const future=s.filter(r=>r.scheduledAt!==null&&r.scheduledAt>=now&&nextStatus.has(r.status)&&r!==currentSession.record).sort((x,y)=>x.scheduledAt-y.scheduledAt||x.id.localeCompare(y.id));
-  const nextSession=future.length?(future.length>1&&future[0].scheduledAt===future[1].scheduledAt?{record:null,state:"multiple"}:{record:future[0],state:"found"}):choice(s,r=>nextStatus.has(r.status)&&!completeStatus.has(r.status)&&r!==currentSession.record&&(r.scheduledAt===null||r.scheduledAt>=now));
+  let currentSession=select(s,"currentSessionId",currentCampaign.record?.id);
+  let currentAdventure=select(a,"currentAdventureId",currentCampaign.record?.id);
+  if(currentCampaign.state==="unknown"){
+    const ids=[...new Set([currentSession.record?.campaignId,currentAdventure.record?.campaignId].filter(Boolean))];
+    if(ids.length===1)currentCampaign=choice(c,r=>r.id===ids[0]&&!completeStatus.has(r.status));
+    else if(ids.length>1)currentCampaign={record:null,state:"multiple"};
+  }
+  if(currentCampaign.state==="multiple"){
+    currentSession={record:null,state:"multiple"};currentAdventure={record:null,state:"multiple"};
+  }
+  if(currentSession.record?.adventureId){
+    const linked=choice(a,r=>r.campaignId===currentSession.record.campaignId&&r.id===currentSession.record.adventureId&&!completeStatus.has(r.status));
+    if(currentAdventure.state==="unknown"&&linked.record)currentAdventure=linked;
+    else if(currentAdventure.record&&currentAdventure.record.id!==currentSession.record.adventureId)currentAdventure={record:null,state:"conflict"};
+  }
+  const today=new Date(now);const day=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  const future=s.filter(r=>r.scheduledAt!==null&&(r.dateOnly?r.dateOnly>=day:r.scheduledAt>=now)&&nextStatus.has(r.status)&&r!==currentSession.record&&(!currentCampaign.record||r.campaignId===currentCampaign.record.id)).sort((x,y)=>x.scheduledAt-y.scheduledAt||x.id.localeCompare(y.id));
+  const nextSession=future.length?(future.length>1&&future[0].scheduledAt===future[1].scheduledAt?{record:null,state:"multiple"}:{record:future[0],state:"found"}):{record:null,state:"unknown"};
   const recent=[...c,...a,...s,...characters.records].filter(r=>r.updatedAt!==null).sort((x,y)=>y.updatedAt-x.updatedAt||x.id.localeCompare(y.id)).slice(0,5);
   return {currentCampaign,currentAdventure,currentSession,nextSession,recent};
 }
-// api fornece consultas server-only. Nunca aceita um papel vindo da interface sem nova verificação.
-export async function loadHomeDashboard(api,expectedUid,expectedRole) {
-  const assertSession=()=>{if(api.identity()?.uid!==expectedUid)throw Error("session-changed");};
-  assertSession();
-  const access=await api.verify(expectedUid);
-  assertSession();
-  if(access.status!=="verified"||access.role!==expectedRole||!["dm","player"].includes(access.role))throw Error("access-denied");
-  const identity=api.identity();
-  const email=clean(identity.email).toLowerCase();
-  if(!email)throw Error("access-denied");
-  const role=access.role;
-  const memberships=await api.query(["memberships"],"email",email);
-  assertSession();
-  if(role==="dm") memberships.push(...await api.query(["memberships"],"uid",expectedUid));
-  assertSession();
+// Escopo derivado exclusivamente da verificação de acesso do aplicativo.
+export function buildHomeScope(access) {
+  if(!Array.isArray(access.memberships)||!access.memberships.length)throw Error("membership-unavailable");
   const groups=new Map();
-  for(const {data:m} of memberships) {
-    if(m.active!==true||m.role!==role||!segment(m.campaignId))continue;
-    if(clean(m.uid)&&m.uid!==expectedUid)continue;
-    if(clean(m.email).toLowerCase()!==email&&!(role==="dm"&&m.uid===expectedUid))continue;
-    const group=groups.get(m.campaignId)||{adventures:[],sessions:[],characters:[],known:{adventures:true,sessions:true,characters:true}};
-    if(role==="player"){group.known.adventures&&=Array.isArray(m.adventureIds);group.known.sessions&&=Array.isArray(m.sessionIds);group.known.characters&&=Object.prototype.hasOwnProperty.call(m,"characterId")&&(m.characterId===null||segment(m.characterId));}
-    group.adventures.push(...array(m.adventureIds));group.sessions.push(...array(m.sessionIds));
-    if(segment(m.characterId))group.characters.push(m.characterId);
-    groups.set(m.campaignId,group);
+  for(const m of access.memberships){
+    if(!segment(m.campaignId))throw Error("membership-invalid");
+    const grant={adventures:unique(array(m.adventureIds)),sessions:unique(array(m.sessionIds)),characters:segment(m.characterId)?[m.characterId]:[],
+      known:{adventures:Array.isArray(m.adventureIds)&&m.adventureIds.every(segment),sessions:Array.isArray(m.sessionIds)&&m.sessionIds.every(segment),characters:m.characterId===null||segment(m.characterId)}};
+    if(access.role==="dm"){groups.set(m.campaignId,{adventures:[],sessions:[],characters:[],known:{adventures:true,sessions:true,characters:true}});continue;}
+    const existing=groups.get(m.campaignId);
+    // Vínculos ativos duplicados não ampliam acesso por união de concessões.
+    if(existing&&JSON.stringify(existing)!==JSON.stringify(grant))throw Error("membership-conflict");
+    groups.set(m.campaignId,grant);
   }
-  if(groups.size===0)throw Error("membership-unavailable");
+  return [...groups].sort(([a],[b])=>a<b?-1:a>b?1:0);
+}
+export async function loadHomeDashboard(api,expectedUid,expectedRole) {
+  const assertSession=()=>{if(api.identity()?.uid!==expectedUid||api.isCurrent?.()===false)throw Error("session-changed");};
+  const verify=async()=>{assertSession();const access=await api.verify(expectedUid);assertSession();if(access.status!=="verified"||access.role!==expectedRole||!["dm","player"].includes(access.role))throw Error(access.status==="unavailable"?"verification-unavailable":"access-denied");return access;};
+  const access=await verify(),groups=buildHomeScope(access),role=access.role;
   const data={campaigns:bucket(),adventures:bucket(),sessions:bucket(),characters:bucket()};
-  // Apenas campanhas dos vínculos verificados; não lê private/shared nem subcoleções desconhecidas.
   for(const [campaignId,group] of groups) {
     assertSession();
     let campaign;
     try {campaign=await api.get(["campaigns",campaignId]);}
-    catch {for(const b of Object.values(data))b.complete=false;continue;}
+    catch(error){assertSession();for(const b of Object.values(data))incomplete(b,errorKind(error));continue;}
     assertSession();
-    if(!campaign || (role==="dm"&&campaign.data.ownerId!==expectedUid)) {for(const b of Object.values(data))b.complete=false;continue;}
+    if(!campaign||campaign.id!==campaignId||(role==="dm"&&campaign.data.ownerId!==expectedUid)){for(const b of Object.values(data))incomplete(b,"campaign-unconfirmed");continue;}
     merge(data.campaigns,[campaign],"campaign",null);
     for(const [key,collection,kind] of [["adventures","adventureViews","adventure"],["sessions","sessions","session"],["characters","characters","character"]]) {
       assertSession();
       const b=data[key],path=["campaigns",campaignId,collection];
-      if(role==="dm") {
-        try {merge(b,await api.list(path),kind,campaignId);}catch{b.complete=false;}
+      if(role==="dm"){
+        try {const docs=await api.list(path);assertSession();merge(b,docs,kind,campaignId);}catch(error){assertSession();incomplete(b,errorKind(error));}
       } else {
-        // Jogador: apenas IDs explícitos concedidos no vínculo. Sem varrer subcoleções.
-        if(!group.known[key]||group[key].some(id=>!segment(id)))b.complete=false;
-        for(const id of unique(group[key])) {
+        if(!group.known[key])incomplete(b,"grant-unconfirmed");
+        for(const id of group[key]){
           assertSession();
-          try {const doc=await api.get([...path,id]);if(doc)merge(b,[doc],kind,campaignId);else b.complete=false;}catch{b.complete=false;}
+          try{const doc=await api.get([...path,id]);assertSession();if(doc&&doc.id===id)merge(b,[doc],kind,campaignId);else incomplete(b,"record-unconfirmed");}catch(error){assertSession();incomplete(b,errorKind(error));}
         }
       }
     }
   }
+  const finalAccess=await verify();
+  if(JSON.stringify(groups)!==JSON.stringify(buildHomeScope(finalAccess)))throw Error("membership-changed");
   assertSession();
-  const finalAccess=await api.verify(expectedUid);
-  assertSession();
-  if(finalAccess.status!=="verified"||finalAccess.role!==role)throw Error("access-denied");
   for(const b of Object.values(data))b.records=uniqueRecords(b.records);
   return {data,summary:summarizeDashboard(data),role,displayName:finalAccess.displayName||null,loadedAt:Date.now()};
 }
