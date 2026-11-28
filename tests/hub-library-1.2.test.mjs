@@ -31,11 +31,12 @@ function fixture({pf=false,alias=false,orphan=false,unblocked=false,badRevision=
  put('multissistemas/manifesto.json',{scope,bloquear_importacao:true,homologacao:'bloqueada'});put('rc4/diagnostico.json',diag);
  const ids=[],native=[],raw=[];
  for(let i=0;i<2;i++){
-  const localId=alias?'r0':'r'+i,legacyId='n'+i,logicalId='l'+i,kind='spell',partition=dependency&&i===1?'dependencia':'principal',evidence={repo:'synthetic',commit:'a'.repeat(40),sourceSha:'b'.repeat(40),path:alias?'fixture0':'fixture'+i,pointer:''},data={name:alias?'Synthetic 0':'Synthetic '+i};
+  const localId=pf?'fixture'+i+'#native'+i:alias?'r0':'r'+i,legacyId='n'+i,logicalId='l'+i,kind='spell',partition=dependency&&i===1?'dependencia':'principal',evidence={repo:'synthetic',commit:'a'.repeat(40),sourceSha:'b'.repeat(40),path:alias?'fixture0':'fixture'+i,pointer:''},data={name:alias?'Synthetic 0':'Synthetic '+i};
+  if(pf)Object.assign(data,{_id:'native'+i,type:kind,system:{publication:{title:scope.publication,remaster:true,license:'test-only'}}});
   const contentSha256=dh(data),revisionId=dh([logicalId,evidence.commit,evidence.path,evidence.pointer,evidence.sourceSha,contentSha256]);
   ids.push({logicalId,legacyId,localId,kind,partition,scope,revisionId:badRevision&&i===0?'0'.repeat(64):revisionId,contentSha256,commit:evidence.commit,sourceSha:evidence.sourceSha,stability:'chave_nativa'});
   native.push({id:legacyId,localId,scope,nativeType:kind,partition,evidence,bloquear_importacao:true});
-  raw.push({id:pf?legacyId:'r'+i,path:evidence.path,pointer:'',category:kind,data});
+  raw.push(pf?{id:legacyId,source:{publication:scope.publication,edition:'remaster',license:'test-only',pointer:'/system/publication'},data}:{id:'r'+i,path:evidence.path,pointer:'',category:kind,data});
  }
  if(orphan)raw.push({...raw[0],id:'orphan'});
  if(duplicate)ids[1]={...ids[0]};
@@ -56,3 +57,10 @@ function zipOne(name,body){const n=encode(name),d=encode(body);let crc=0xfffffff
 test('ZIP STORE válido',()=>assert.equal(decode(readStoredZip(zipOne('a','abc'),decode).get('a')),'abc'));
 test('CRC32 corrompido',()=>{const z=zipOne('a','abc');z[31]^=1;assert.throws(()=>readStoredZip(z,decode),/CRC/)});
 test('caminho perigoso',()=>assert.throws(()=>readStoredZip(zipOne('../a','abc'),decode),/Caminho/));
+
+function reseal(f){f.delete('proveniencia/hashes-sha256.json');f.set('proveniencia/hashes-sha256.json',encode(JSON.stringify(Object.fromEntries([...f].map(([n,b])=>[n,digest(b)])))));return f}
+function mutatePFSource(fn){const f=fixture({pf:true}),n='registros-nativos.jsonl',rows=decode(f.get(n)).split('\n').map(JSON.parse);fn(rows[0]);f.set(n,encode(rows.map(x=>JSON.stringify(x)).join('\n')));return reseal(f)}
+test('contrato diagnóstico versionado e bloqueado',async()=>{for(const pf of [false,true]){const r=await inspectExtractorFiles(fixture({pf}),opts);assert.equal(r.interopVersion,'hub-extractor-diagnostic/1.0');assert.equal(r.importAllowed,false)}});
+test('PF2e metadado de fonte divergente mesmo com selo recalculado',async()=>assert.rejects(inspectExtractorFiles(mutatePFSource(r=>r.source.publication='Other'),opts),/Metadados nativos/));
+test('PF2e localizador de publicação divergente',async()=>assert.rejects(inspectExtractorFiles(mutatePFSource(r=>r.source.pointer='/other'),opts),/Metadados nativos/));
+test('PF2e licença divergente',async()=>assert.rejects(inspectExtractorFiles(mutatePFSource(r=>r.source.license='other'),opts),/Metadados nativos/));
