@@ -15,6 +15,7 @@ export function buildSnapshot({scope,packageSha256,records}){
     require(exact(r,['logicalId','revisionId','visibility'])&&typeof r.logicalId==='string'&&r.logicalId.length<=2048&&hex(r.revisionId)&&['master','shared'].includes(r.visibility),'invalid metadata');
     let parts;try{parts=JSON.parse(r.logicalId)}catch{throw Error('invalid identity')}
     require(Array.isArray(parts)&&parts.length===6&&parts[0]===scope.adapter&&parts[1]===scope.system&&parts[2]===scope.edition&&parts[3]===scope.publication&&parts[4]==='5etools-mirror-3/5etools-src'&&Array.isArray(parts[5])&&parts[5].length>0,'cross scope identity');
+    require(JSON.stringify(parts)===r.logicalId,'noncanonical identity');
     const id=sha(r.logicalId);require(!seen.has(id),'duplicate logical identity');seen.add(id);
     return {id,revisionId:r.revisionId,visibility:r.visibility};
   }).sort((a,b)=>a.id.localeCompare(b.id));
@@ -46,7 +47,8 @@ export function createEmulatorStore({db,doc,runTransaction,emulatorProjectId}){
       return runTransaction(db,async tx=>{
         const h=await tx.get(head);require(h.exists()&&h.data().current===expectedHead&&h.data().importAllowed===false,'head conflict');
         const previous=h.data().previous;require(hex(previous)&&previous!==expectedHead,'no rollback target');
-        const s=await tx.get(ref(db,doc,publication,'snapshots',previous));require(s.exists()&&s.data().snapshotId===previous&&s.data().publication===publication&&s.data().importAllowed===false,'invalid rollback target');
+        const s=await tx.get(ref(db,doc,publication,'snapshots',previous));require(s.exists(),'invalid rollback target');
+        const {snapshotId,...body}=s.data();require(snapshotId===previous&&sha(canonical(body))===previous&&body.publication===publication&&body.importAllowed===false,'invalid rollback target');
         tx.set(head,{current:previous,previous:null,importAllowed:false});return previous;
       });
     }
