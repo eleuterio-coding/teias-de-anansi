@@ -86,8 +86,20 @@ test('browser: synthetic master previews and filters local JSON, rejects invalid
  await visible(preview);
  await visible(main.getByText('Estrutura ou integridade interna conferida. Importação bloqueada.',{exact:true}));
  assert.equal(await preview.locator('article').count(),3);
- await preview.getByLabel('Publicação',{exact:true}).selectOption('xphb');
- await preview.getByLabel('Categoria',{exact:true}).selectOption('magias');
+ // The visible label wraps a select; its accessible name may include option text.
+ // Scope each real select to its own visible label instead of requiring an exact computed name.
+ const publication=preview.locator('label').filter({hasText:/^Publicação/}).locator('select');
+ const category=preview.locator('label').filter({hasText:/^Categoria/}).locator('select');
+ assert.equal(await publication.count(),1);
+ assert.equal(await category.count(),1);
+ await publication.selectOption('xphb');
+ assert.equal(await publication.inputValue(),'xphb');
+ await visible(preview.getByText('1 registros na prévia filtrada · 0 segregados no pacote',{exact:true}));
+ await category.selectOption('criaturas');
+ assert.equal(await category.inputValue(),'criaturas');
+ await visible(preview.getByText('Nenhum registro corresponde aos filtros.'));
+ await category.selectOption('magias');
+ assert.equal(await category.inputValue(),'magias');
  await preview.getByPlaceholder('Título, ID ou localizador').fill('acao');
  await visible(preview.getByText('Ação Alfa',{exact:true}));
  assert.equal(await preview.locator('article').count(),1);
