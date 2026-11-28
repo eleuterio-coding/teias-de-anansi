@@ -37,3 +37,6 @@ Relatório [BIBLIOTECA-2.0-O2-DIREITOS.md](BIBLIOTECA-2.0-O2-DIREITOS.md). Fonte
 Ver [BIBLIOTECA-2.0-SRD.md](BIBLIOTECA-2.0-SRD.md). Inventário inicial por seção, contrato candidato isolado e testes independentes em preparação. Fonte ainda sem hash fixado até evidência CI. XPHB/XDMG/XMM diagnósticos, P0/P1 abertos, importação bloqueada.
 
 Fonte SRD recuperada no run 46167807533 (job 141049144875), digest fixado; 58 casos de oráculo numérico preparados, aguardando nova execução. Ver relatório SRD.
+
+## Resultado SRD — fonte fixada e piloto aprovado
+CI run 46167893761, head 61a10d7499c874c6374e6c2f29d7c5e893a1fc3f: 185/185 resultados, 4 jobs aprovados; SHA-256 da fonte oficial confirmado com pin e marcadores documentais. Relatório [BIBLIOTECA-2.0-SRD.md](BIBLIOTECA-2.0-SRD.md). O2–O4 parcialmente resolvidos; inventário granular, revisão por campo, contrato bilateral, replay independente do Extractor e demais requisitos operacionais ainda pendentes. Nenhum bloqueador integralmente encerrado e nenhuma importação. Alteração exclusivamente documental.
