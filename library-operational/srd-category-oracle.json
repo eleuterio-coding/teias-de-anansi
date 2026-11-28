@@ -1,0 +1,203 @@
+{
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "method": "Manual visual review of PDF physical pages 83,107,293,364 before comparing normalized records. Equipment descriptions compared via distinctive full quantities and names, not asserted complete tokenization.",
+  "backgrounds": [
+    {
+      "title": "Acolyte",
+      "abilities": [
+        "Intelligence",
+        "Wisdom",
+        "Charisma"
+      ],
+      "feat": "Magic Initiate (Cleric)",
+      "skills": [
+        "Insight",
+        "Religion"
+      ],
+      "tool": "Calligrapher's Supplies",
+      "equipment": [
+        "Calligrapher's Supplies",
+        "Book (prayers)",
+        "Holy Symbol",
+        "Parchment (10 sheets)",
+        "Robe",
+        "8 GP",
+        "50 GP"
+      ]
+    },
+    {
+      "title": "Criminal",
+      "abilities": [
+        "Dexterity",
+        "Constitution",
+        "Intelligence"
+      ],
+      "feat": "Alert",
+      "skills": [
+        "Sleight of Hand",
+        "Stealth"
+      ],
+      "tool": "Thieves' Tools",
+      "equipment": [
+        "2 Daggers",
+        "Thieves' Tools",
+        "Crowbar",
+        "2 Pouches",
+        "Traveler's Clothes",
+        "16 GP",
+        "50 GP"
+      ]
+    },
+    {
+      "title": "Sage",
+      "abilities": [
+        "Constitution",
+        "Intelligence",
+        "Wisdom"
+      ],
+      "feat": "Magic Initiate (Wizard)",
+      "skills": [
+        "Arcana",
+        "History"
+      ],
+      "tool": "Calligrapher's Supplies",
+      "equipment": [
+        "Quarterstaff",
+        "Calligrapher's Supplies",
+        "Book (history)",
+        "Parchment (8 sheets)",
+        "Robe",
+        "8 GP",
+        "50 GP"
+      ]
+    },
+    {
+      "title": "Soldier",
+      "abilities": [
+        "Strength",
+        "Dexterity",
+        "Constitution"
+      ],
+      "feat": "Savage Attacker",
+      "skills": [
+        "Athletics",
+        "Intimidation"
+      ],
+      "tool": "Gaming Set",
+      "equipment": [
+        "Spear",
+        "Shortbow",
+        "20 Arrows",
+        "Gaming Set",
+        "Healer's Kit",
+        "Quiver",
+        "Traveler's Clothes",
+        "14 GP",
+        "50 GP"
+      ]
+    }
+  ],
+  "spells": [
+    {
+      "title": "Acid Arrow",
+      "page": 107,
+      "fields": {
+        "level": 2,
+        "school": "Evocation",
+        "classes": [
+          "Wizard"
+        ],
+        "Casting Time": "Action",
+        "Range": "90 feet",
+        "Duration": "Instantaneous"
+      }
+    },
+    {
+      "title": "Acid Splash",
+      "page": 107,
+      "fields": {
+        "level": 0,
+        "school": "Evocation",
+        "classes": [
+          "Sorcerer",
+          "Wizard"
+        ],
+        "Casting Time": "Action",
+        "Range": "60 feet",
+        "Duration": "Instantaneous"
+      }
+    },
+    {
+      "title": "Aid",
+      "page": 107,
+      "fields": {
+        "level": 2,
+        "school": "Abjuration",
+        "classes": [
+          "Bard",
+          "Cleric",
+          "Druid",
+          "Paladin",
+          "Ranger"
+        ],
+        "Casting Time": "Action",
+        "Range": "30 feet",
+        "Duration": "8 hours"
+      }
+    }
+  ],
+  "creatures": [
+    {
+      "title": "Wolf",
+      "page": 364,
+      "fields": {
+        "ac": 12,
+        "hp": 11,
+        "initiative": {
+          "modifier": 2,
+          "score": 12
+        },
+        "speed": "40 ft.",
+        "cr": "1/4",
+        "pb": 2,
+        "hitDice": {
+          "count": 2,
+          "sides": 8,
+          "offset": 2
+        },
+        "str": 14,
+        "dex": 15,
+        "con": 12,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      }
+    },
+    {
+      "title": "Gray Ooze",
+      "page": 293,
+      "fields": {
+        "ac": 9,
+        "hp": 22,
+        "initiative": {
+          "modifier": -2,
+          "score": 13
+        },
+        "speed": "10 ft., Climb 10 ft.",
+        "cr": "1/2",
+        "pb": 2,
+        "hitDice": {
+          "count": 3,
+          "sides": 8,
+          "offset": 9
+        },
+        "str": 12,
+        "dex": 6,
+        "con": 16,
+        "int": 1,
+        "wis": 6,
+        "cha": 2
+      }
+    }
+  ]
+}
