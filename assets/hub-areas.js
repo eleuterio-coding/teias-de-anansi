@@ -15,10 +15,22 @@ export const hubAreas = Object.freeze([
     item("/compendio/regras", "Regras"),
     item("/compendio/livros", "Livros"),
     item("/compendio/classes", "Classes"),
-    item("/compendio/especies", "Espécies"),
+    item("/compendio/especies", "Espécies e raças"),
     item("/compendio/magias", "Magias"),
-    item("/compendio/equipamentos", "Equipamentos"),
-    item("/compendio/criaturas", "Criaturas")
+    item("/compendio/equipamentos", "Equipamentos de aventura"),
+    item("/compendio/criaturas", "Criaturas e monstros"),
+    item("/compendio/antecedentes", "Antecedentes"),
+    item("/compendio/armaduras", "Armaduras"),
+    item("/compendio/armas", "Armas"),
+    item("/compendio/bugigangas", "Bugigangas"),
+    item("/compendio/comercio", "Comércio e despesas"),
+    item("/compendio/ferramentas", "Ferramentas de aventura"),
+    item("/compendio/idiomas", "Idiomas"),
+    item("/compendio/itens-magicos", "Itens mágicos"),
+    item("/compendio/maestrias", "Maestrias de arma"),
+    item("/compendio/montarias-veiculos", "Montarias e veículos"),
+    item("/compendio/subclasses", "Subclasses"),
+    item("/compendio/talentos", "Talentos")
   ]),
   group("/personagens", "Personagens", [
     item("/personagens/fichas", "Fichas"),
@@ -63,3 +75,24 @@ export function visibleHubChildren(area, role) {
 export function hubParent(path) {
   return [homeArea, ...hubAreas].find(area => area.children.some(child => child.path === path));
 }
+
+// Atalhos de navegação para subáreas existentes; não duplicam rotas ou dados.
+const primaryOrder = [
+  "/campanhas", "/campanhas/aventuras", "/campanhas/sessoes",
+  "/personagens", "/campanhas/npcs", "/compendio", "/ferramentas", "/usuarios"
+];
+export function visibleHubNavigation(role) {
+  return primaryOrder.map(path=>hubRoutes.find(area=>area.path===path))
+    .filter(area=>area && area.allowedRoles.includes(role));
+}
+export const areaDescriptions = Object.freeze({
+  "/": "Bem-vindo ao seu Hub de RPG.",
+  "/campanhas": "Organize suas campanhas, aventuras e sessões em um só lugar.",
+  "/campanhas/aventuras": "Organize aventuras por campanha e acompanhe seu progresso.",
+  "/campanhas/sessoes": "Prepare e acompanhe os encontros da sua campanha.",
+  "/personagens": "Gerencie fichas, evoluções e vínculos com campanhas.",
+  "/campanhas/npcs": "Organize os personagens não jogadores das suas campanhas.",
+  "/compendio": "Biblioteca de sistemas, livros, regras e conteúdos de RPG.",
+  "/ferramentas": "Ferramentas para preparar e conduzir suas mesas.",
+  "/usuarios": "Administre usuários, sistemas e validação de dados."
+});
