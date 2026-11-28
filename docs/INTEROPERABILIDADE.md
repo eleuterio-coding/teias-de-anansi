@@ -46,3 +46,18 @@ Execução local nos ZIPs fornecidos, sem publicar conteúdo ou alterar arquivos
 Todos: CRC sem erros, ZIP STORE/UTF-8, versão 2.0.0, plano bloqueado, integração bloqueada; global SHA-256 e seis selos conferidos pelo Python antes de checar casos; no XGE, 1812 casos aprovados e 3 não executados em testes/casos.jsonl. Python nos três aprovados: XPHB 68 schemas, 45512 instâncias, 1259 componentes; XDMG 68 schemas, 55337 instâncias, 2547 componentes; XMM 68 schemas, 59384 instâncias, 3201 componentes. Instâncias somadas: 160233, sem deduplicação. JS XPHB verificou 218 hashes e 4351 identidades vinculadas. Nos demais a leitura ZIP e hash global antecedem a rejeição de escopo; não inferir aprovação de identidades JS. Os hashes de arquivo não comprovam autenticidade de fonte. Nenhum pacote oficialmente importável.
 
 Decisão: etapa 3 de diagnóstico dos originais concluída com incompatibilidades, não homologada. Etapa 3.1 já prevista: adicionar perfis explicitamente verificados XDMG/XMM ao diagnóstico, executar regressões e revalidar os mesmos ZIPs; manter XGE segregado e edição não confirmada, sem converter ou promover três casos não executados. Não relaxar bloqueios ou promover a execução mecânica. Sem Codex, merge, deploy, Firebase ou publicação de ZIPs. PR #290 permanece em auditoria.
+
+## Encerramento da etapa 3.1 — 28/11/2026
+Escopo vigente: D&D 5e revisão 2024, XPHB/XDMG/XMM. XGE explicitamente segregado, inclusive se declarar edição 2024. Preservados código e testes anteriores, sem ampliar escopo. Alterações: 35b03ce9ad52fc108932c03ad1a29bfa5a063e79 (perfis), e9bfb89d5e0ba53088c4e1624c75324eef193135 (sete testes).
+Reexecução local nos quatro ZIPs originais, SHA-256 externos idênticos aos da etapa 3. Node 22.16.0; blobs conferidos via git hash-object: hub-library.js ea9556653d4a8739716b7cba09a48ae92e3715f3, compendio-contract.js 8d0f7948f8ae4e9e209bfcc443c2f7bf9914000e, hub-extractor-structure.py 2e004c39494e30989b5611201dbc121bbd793f34.
+
+| Pacote | Python | JavaScript | Candidatos | Segregados | Hashes internos |
+|---|---|---|---:|---:|---:|
+| XPHB | aprovado (45512 instâncias) | aceito | 736 | 3615 | 218 |
+| XDMG | aprovado (55337 instâncias) | aceito | 3 | 2738 | 197 |
+| XMM | aprovado (59384 instâncias) | aceito | 518 | 1390 | 171 |
+| XGE | rejeitado: casos não executados/aprovados | rejeitado: escopo segregado | — | — | — |
+
+Totais dos três aceitos: 9000 identidades (1257 candidatos, 7743 segregados), sem deduplicação entre pacotes. 160233 instâncias de schemas, seis selos por pacote. Todos os planos bloqueados; zero registros importados. XGE não foi promovido, nem seus casos alterados. Candidatos são prévias consultivas, não conteúdo homologado; a classificação conservadora do XDMG limita a prévia a três candidatos. Não ampliar mapeamento sem evidência. Sem replay mecânico, navegador, verificação externa de direitos ou Firebase.
+CI run 46153722652, job 141005674936, head e9bfb89d5e0ba53088c4e1624c75324eef193135: 47/47 JavaScript e 10/10 Python (57/57), zero falhas, zero ignorados; Python 0,076 s. https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/46153722652/job/141005674936. DEP0040 externo permanece não bloqueante.
+Etapa 3.1 encerrada no escopo diagnóstico. Etapa 4: integração segura com Firebase, condicionada a verificar regras, autorizações, direitos e estratégia de persistência sem liberar importação. Não houve merge, deploy, Codex, alteração Firebase ou publicação de ZIPs. Roadmap fechado termina na etapa 6.
