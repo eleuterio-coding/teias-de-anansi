@@ -1,0 +1,118 @@
+{
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "method": "Manual visual review of selected fragments of official PDF pages 6,23,28,83,89,107,176,192,204,258; values fixed before receiving Extractor output. Partial fields only, not complete records or full page reviews.",
+  "records": [
+    {
+      "module": "M01",
+      "page": 6,
+      "id": "typical-difficulty-classes",
+      "anchor": "Typical Difficulty Classes",
+      "fields": {
+        "very-easy": 5,
+        "easy": 10,
+        "medium": 15,
+        "hard": 20,
+        "very-hard": 25,
+        "nearly-impossible": 30
+      }
+    },
+    {
+      "module": "M02",
+      "page": 23,
+      "id": "fixed-hit-points",
+      "anchor": "Fixed Hit Points by Class",
+      "fields": {
+        "barbarian": 7,
+        "fighter-paladin-ranger": 6,
+        "sorcerer-wizard": 4
+      }
+    },
+    {
+      "module": "M03",
+      "page": 28,
+      "id": "barbarian-core",
+      "anchor": "Core Barbarian Traits",
+      "fields": {
+        "primary-ability": "Strength",
+        "hit-die": 12
+      }
+    },
+    {
+      "module": "M04",
+      "page": 83,
+      "id": "background-common",
+      "anchor": "Parts of a Background",
+      "fields": {
+        "ability-cap": 20,
+        "gold-alternative": 50
+      }
+    },
+    {
+      "module": "M05",
+      "page": 89,
+      "id": "coin-values",
+      "anchor": "Coin Values",
+      "fields": {
+        "cp-denominator": 100,
+        "sp-denominator": 10,
+        "ep-denominator": 2,
+        "gp-value": 1,
+        "pp-value": 10
+      }
+    },
+    {
+      "module": "M06",
+      "page": 107,
+      "id": "acid-arrow-header",
+      "anchor": "Acid Arrow",
+      "fields": {
+        "level": 2,
+        "range-feet": 90,
+        "school": "Evocation"
+      }
+    },
+    {
+      "module": "M07",
+      "page": 176,
+      "id": "advantage",
+      "anchor": "Advantage",
+      "fields": {
+        "two-d20": true,
+        "higher": true,
+        "cancellation": true
+      }
+    },
+    {
+      "module": "M08",
+      "page": 192,
+      "id": "extended-travel",
+      "anchor": "Extended Travel",
+      "fields": {
+        "normal-hours": 8,
+        "base-dc": 10,
+        "dc-increment": 1
+      }
+    },
+    {
+      "module": "M09",
+      "page": 204,
+      "id": "potion-use",
+      "anchor": "Using a Potion",
+      "fields": {
+        "action": "Bonus Action",
+        "immediate": true
+      }
+    },
+    {
+      "module": "M10",
+      "page": 258,
+      "id": "aboleth-core",
+      "anchor": "Aboleth",
+      "fields": {
+        "ac": 17,
+        "hp": 150,
+        "swim-feet": 40
+      }
+    }
+  ]
+}
