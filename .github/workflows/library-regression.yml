@@ -40,3 +40,18 @@ jobs:
         run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.0
       - name: Execute Firestore emulator tests
         run: npx --no-install firebase emulators:exec --only firestore --project demo-hub-library --config emulator.json "node --test diagnostic-store.test.mjs"
+  browser-isolated:
+    if: github.ref == 'refs/heads/audit/biblioteca-1.2' || github.head_ref == 'audit/biblioteca-1.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install isolated browser dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx --no-install playwright install --with-deps chromium
+      - name: Execute isolated browser integration
+        run: node --test tests/hub-library-browser.test.mjs
