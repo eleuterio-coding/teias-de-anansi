@@ -12,5 +12,11 @@ valid true significa diagnóstico estrutural aceito; interopVersion hub-extracto
 D&D dnd5e-5etools / dnd5e / 5e-2024-revisada / XPHB; PF2e pf2e-foundry / pf2e / remaster / Pathfinder Player Core. Reconhecimento não comprova escopo integral. Certificação do Extractor 2.0.0 restringe PF2e a ações básicas, não ao livro inteiro.
 
 ## Evidência e gates
-Fontes: Extractor CERTIFICACAO-2.0.md (blob c1b4882a9506c0e234a4769d298cc8a51602f46d), adapters/pf2e.js (9eefcc68b1a167eb2694c0d96e03358799072ca9), rc1.js (8956315c89c17b5dd260b3290560beb88d931ffa). CI anterior: run 46151466597, 25/25 testes sintéticos aprovados. Ampliação para 29 casos implementada, resultado depende de nova execução. Workflow sem deploy; checkout/setup-node v5 para runtime Node 24, testes Node 22. Avisos devem ser conferidos nos novos logs.
+Fontes: Extractor CERTIFICACAO-2.0.md (blob c1b4882a9506c0e234a4769d298cc8a51602f46d), adapters/pf2e.js (9eefcc68b1a167eb2694c0d96e03358799072ca9), rc1.js (8956315c89c17b5dd260b3290560beb88d931ffa). CI anterior: run 46151466597, 25/25 testes sintéticos aprovados. Ampliação verificada: 29/29 aprovados, zero falhas e zero ignorados, run 46151601608, job 140999225550, head 442118cb52c054bc2d7f0311988cc1c82fee0d48, Node 22.23.5. Workflow sem deploy; checkout/setup-node v5 para runtime Node 24, testes Node 22. Logs confirmam ausência do aviso de runtime Node 20; DEP0040 punycode ainda presente na preparação/finalização do setup-node v5. Não suprimir avisos.
 Pendências: validação integral dos schemas e selos do Extractor, aceitação dos ZIPs originais, comparação executável 1.1/1.2, aprovação bilateral, proveniência/licenças, navegador, autorização Firebase e estratégia de persistência. Não publicar ZIPs nem relaxar bloqueios. PR #290 permanece rascunho.
+
+## Auditoria 2.1 — 28/11/2026
+- Contrato coerente com o código nos invariantes descritos, limitado ao diagnóstico.
+- Lacunas: o leitor não recalcula a identidade lógica/legacy conforme rc1.js; hashes internos recalculados não demonstram autenticidade. Não valida a fonte/commit fixados, todos os schemas, selos ou motores. Escopos de registros fora do principal são segregados, não certificados. PF2e confere metadados internos, não direitos efetivos. Fixtures atuais não representam ZIPs originais nem cobrem todas as variantes de metadados PF2e. Não declarar homologação.
+- Evidência: https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/46151601608/job/140999225550
+- PR #290 rascunho, sem merge. Nenhuma alteração de Firebase ou deploy.
