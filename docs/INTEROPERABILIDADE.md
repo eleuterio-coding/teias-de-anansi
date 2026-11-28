@@ -20,3 +20,11 @@ Pendências: validação integral dos schemas e selos do Extractor, aceitação 
 - Lacunas: o leitor não recalcula a identidade lógica/legacy conforme rc1.js; hashes internos recalculados não demonstram autenticidade. Não valida a fonte/commit fixados, todos os schemas, selos ou motores. Escopos de registros fora do principal são segregados, não certificados. PF2e confere metadados internos, não direitos efetivos. Fixtures atuais não representam ZIPs originais nem cobrem todas as variantes de metadados PF2e. Não declarar homologação.
 - Evidência: https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/46151601608/job/140999225550
 - PR #290 rascunho, sem merge. Nenhuma alteração de Firebase ou deploy.
+
+## Etapa 2.2 — evidências de regressão (28/11/2026)
+- Run 46152048309, job 141000587982: 34/34 aprovados, zero falhas e ignorados.
+- Run 46152131474, job 141000845231, head 491da9fb425e4a5b9659e17cb2a3dcf5b915f0fc: 40/40 aprovados, zero falhas e ignorados. Seis casos adicionais PF2e confirmados.
+- Recálculo RC1 e validação dos índices e perfis fixados implementados; não constituem autenticação independente dos blobs de origem.
+- Validador offline tests/hub-extractor-structure.py e dez testes sintéticos tests/test_hub_extractor_structure.py; workflow integrado no commit a82c8eca757ad3563445a419d937c4fdbe442d3d, run 46152190874 consultado inicialmente na fila. Não declarar aprovação Python sem logs. Schemas internos do pacote não são âncora externa de confiança; cobertura dos arquivos opcionais e completude dos selos requerem conferência com ZIPs reais.
+- DEP0040 punycode permanece na infraestrutura, sem falhas observadas na suíte JS. Nenhum deploy, merge ou autorização de importação.
+- Etapa 3: testar localmente ZIPs originais 2.0.0 de D&D XPHB e PF2e Player Core (escopo certificado: ações básicas), mantendo arquivos protegidos fora do GitHub. Executar python3 tests/hub-extractor-structure.py <DND.zip> <PF2E.zip> em ambiente com jsonschema==4.25.1 e comparar com diagnóstico Hub. Não confundir aceitação estrutural com replay mecânico ou homologação Firebase. Roadmap fechado termina na etapa 6.
