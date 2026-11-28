@@ -1,0 +1,104 @@
+{
+  "scope": "Testes executados em JavaScript sobre módulo publicado, com dados sintéticos em memória e API simulada; inspeções estáticas de integração. Não executa Firebase real nem renderização em navegador.",
+  "blobs": {
+    "module": "309f206bead75c2740b091fbf7556ed09fa9f572",
+    "bundle": "7a4e02d6821364e00c3595dce42ffeae7cbf04f6",
+    "css": "862ccbf3273d923cee32927cb65471b23f7cf28f"
+  },
+  "passed": 23,
+  "total": 23,
+  "tests": [
+    {
+      "name": "Mestre deduplica vínculo e lê campanha uma vez",
+      "pass": true
+    },
+    {
+      "name": "Mestre recebe registros das subcoleções vinculadas",
+      "pass": true
+    },
+    {
+      "name": "contexto por status explicitamente registrado",
+      "pass": true
+    },
+    {
+      "name": "próxima sessão por status e data",
+      "pass": true
+    },
+    {
+      "name": "atividade deriva somente de timestamps reais da fixture",
+      "pass": true
+    },
+    {
+      "name": "Jogador não lista subcoleções",
+      "pass": true
+    },
+    {
+      "name": "Jogador só consulta IDs concedidos",
+      "pass": true
+    },
+    {
+      "name": "nenhuma consulta a private ou shared",
+      "pass": true
+    },
+    {
+      "name": "concessões ausentes não viram zero confirmado",
+      "pass": true
+    },
+    {
+      "name": "falha de leitura não vira zero confirmado",
+      "pass": true
+    },
+    {
+      "name": "proprietário divergente bloqueia leitura de filhos",
+      "pass": true
+    },
+    {
+      "name": "acesso negado",
+      "pass": true
+    },
+    {
+      "name": "sessão alterada durante leitura",
+      "pass": true
+    },
+    {
+      "name": "ausência de vínculos",
+      "pass": true
+    },
+    {
+      "name": "sem contexto inventado em base vazia",
+      "pass": true
+    },
+    {
+      "name": "contexto ambíguo não escolhe arbitrariamente",
+      "pass": true
+    },
+    {
+      "name": "timestamp inválido rejeitado",
+      "pass": true
+    },
+    {
+      "name": "timestamp Firestore convertido",
+      "pass": true
+    },
+    {
+      "name": "sintaxe aplicativo",
+      "pass": true
+    },
+    {
+      "name": "Firebase server-only, sem cache pendente",
+      "pass": true
+    },
+    {
+      "name": "layout global preservado",
+      "pass": true
+    },
+    {
+      "name": "CSS balanceado",
+      "pass": true
+    },
+    {
+      "name": "validador JSON preservado",
+      "pass": true
+    }
+  ]
+}
