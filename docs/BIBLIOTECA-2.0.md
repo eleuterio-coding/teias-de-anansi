@@ -52,3 +52,6 @@ Ver [relatório e checkpoint](BIBLIOTECA-2.0-SRD-MODULOS.md). 203/203 resultados
 
 ## Estruturação semântica e mecânica M01–M10
 Ver [relatório](BIBLIOTECA-2.0-SRD-SEMANTICA.md). 2.846 candidatos preservados, 3.650 campos, 2.979 sinais, 1.537 expressões, 119 referências e 25 colisões ainda em revisão; 4.611 cálculos aprovados, 22 amostras e 330 pares nome/página após alias pontual verificado. 214/214 Hub e 46/46 Extractor. Homologação e importação bloqueadas.
+
+## Normalização por categoria SRD
+[Relatório](BIBLIOTECA-2.0-SRD-CATEGORIAS.md): 648 registros candidatos especializados, 6.750 campos, 826 referências, 2.198 restantes. Quatro antecedentes revisados no recorte de consulta; 48 casos de escolha de atributos, 2 médias de HP; magias e criaturas parciais. Todos os bloqueadores não resolvidos preservados; importação bloqueada.
