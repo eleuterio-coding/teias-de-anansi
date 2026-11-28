@@ -31,11 +31,12 @@ function fixture({pf=false,alias=false,orphan=false,unblocked=false,badRevision=
  put('multissistemas/manifesto.json',{scope,bloquear_importacao:true,homologacao:'bloqueada'});put('rc4/diagnostico.json',diag);
  const ids=[],native=[],raw=[];
  for(let i=0;i<2;i++){
-  const localId=pf?'fixture'+i+'#native'+i:alias?'r0':'r'+i,legacyId='n'+i,logicalId='l'+i,kind='spell',partition=dependency&&i===1?'dependencia':'principal',evidence={repo:'synthetic',commit:'a'.repeat(40),sourceSha:'b'.repeat(40),path:alias?'fixture0':'fixture'+i,pointer:''},data={name:alias?'Synthetic 0':'Synthetic '+i};
+  const path=(pf?'packs/pf2e/':'data/')+'fixture'+(alias?0:i),localId=pf?path+'#native'+i:alias?'r0':'r'+i,kind='spell',partition=dependency&&i===1?'dependencia':'principal',evidence={repo:pf?'foundryvtt/pf2e':'5etools-mirror-3/5etools-src',commit:pf?'edd853bd51a735e60477ab9b56536e1b233dd804':'2512db75eb48ef06f6190b086a82430887906dca',sourceSha:'b'.repeat(40),path,pointer:''},data={name:alias?'Synthetic 0':'Synthetic '+i};
+  const legacyId=alias?'alias'+i:JSON.stringify([scope.system,scope.edition,scope.publication,evidence.repo,evidence.commit,localId]),logicalId=alias?'alias'+i:JSON.stringify([scope.adapter,scope.system,scope.edition,scope.publication,evidence.repo,[kind,pf?'native'+i:data.name.toLowerCase()]]);
   if(pf)Object.assign(data,{_id:'native'+i,type:kind,system:{publication:{title:scope.publication,remaster:true,license:'test-only'}}});
   const contentSha256=dh(data),revisionId=dh([logicalId,evidence.commit,evidence.path,evidence.pointer,evidence.sourceSha,contentSha256]);
-  ids.push({logicalId,legacyId,localId,kind,partition,scope,revisionId:badRevision&&i===0?'0'.repeat(64):revisionId,contentSha256,commit:evidence.commit,sourceSha:evidence.sourceSha,stability:'chave_nativa'});
-  native.push({id:legacyId,localId,scope,nativeType:kind,partition,evidence,bloquear_importacao:true});
+  ids.push({logicalId,legacyId,localId,kind,partition,scope,revisionId:badRevision&&i===0?'0'.repeat(64):revisionId,contentSha256,commit:evidence.commit,sourceSha:evidence.sourceSha,stability:pf?'chave_nativa':'chave_contextual'});
+  native.push({id:legacyId,localId,scope,nativeType:kind,partition,evidence,editionEvidence:'fixture',automation:'consultiva',bloquear_importacao:true});
   raw.push(pf?{id:legacyId,source:{publication:scope.publication,edition:'remaster',license:'test-only',pointer:'/system/publication'},data}:{id:'r'+i,path:evidence.path,pointer:'',category:kind,data});
  }
  if(orphan)raw.push({...raw[0],id:'orphan'});
@@ -45,7 +46,7 @@ function fixture({pf=false,alias=false,orphan=false,unblocked=false,badRevision=
  put('proveniencia/hashes-sha256.json',Object.fromEntries([...files].map(([n,b])=>[n,digest(b)])));return files;
 }
 for(const pf of [false,true])test('pacote sintético '+(pf?'PF2e':'D&D'),async()=>{const r=await inspectExtractorFiles(fixture({pf}),opts);assert.equal(r.valid,true);assert.equal(r.importAllowed,false);assert.equal(r.preview.records.length,2)});
-test('alias bruto com cardinalidade igual',async()=>assert.rejects(inspectExtractorFiles(fixture({alias:true}),opts),/múltiplas identidades/));
+test('alias bruto com cardinalidade igual',async()=>assert.rejects(inspectExtractorFiles(fixture({alias:true}),opts),/Identidade RC1 recalculada divergente|múltiplas identidades/));
 test('registro órfão',async()=>assert.rejects(inspectExtractorFiles(fixture({orphan:true}),opts),/Cobertura/));
 test('bloqueio obrigatório',async()=>assert.rejects(inspectExtractorFiles(fixture({unblocked:true}),opts),/bloqueio/));
 test('revisão divergente',async()=>assert.rejects(inspectExtractorFiles(fixture({badRevision:true}),opts),/revisão divergente/));
@@ -64,3 +65,10 @@ test('contrato diagnóstico versionado e bloqueado',async()=>{for(const pf of [f
 test('PF2e metadado de fonte divergente mesmo com selo recalculado',async()=>assert.rejects(inspectExtractorFiles(mutatePFSource(r=>r.source.publication='Other'),opts),/Metadados nativos/));
 test('PF2e localizador de publicação divergente',async()=>assert.rejects(inspectExtractorFiles(mutatePFSource(r=>r.source.pointer='/other'),opts),/Metadados nativos/));
 test('PF2e licença divergente',async()=>assert.rejects(inspectExtractorFiles(mutatePFSource(r=>r.source.license='other'),opts),/Metadados nativos/));
+
+function editIndex(f,n,fn){const a=decode(f.get(n)).split('\n').map(JSON.parse);fn(a);f.set(n,encode(a.map(x=>JSON.stringify(x)).join('\n')));return reseal(f)}
+test('schema RC1 rejeita campo extra',async()=>assert.rejects(inspectExtractorFiles(editIndex(fixture(),'rc1/identidades.jsonl',a=>a[0].extra=true),opts),/Identidade RC1 inválida/));
+test('schema nativo exige automação consultiva',async()=>assert.rejects(inspectExtractorFiles(editIndex(fixture(),'multissistemas/identidades.jsonl',a=>a[0].automation='executavel'),opts),/Identidade nativa inválida/));
+test('identidade lógica adulterada com revisão recalculada',async()=>{const f=fixture();const n=JSON.parse(decode(f.get('multissistemas/identidades.jsonl')).split('\n')[0]);editIndex(f,'rc1/identidades.jsonl',a=>{const r=a[0];r.logicalId='forged';r.revisionId=dh([r.logicalId,r.commit,n.evidence.path,n.evidence.pointer,r.sourceSha,r.contentSha256])});await assert.rejects(inspectExtractorFiles(f,opts),/recalculada divergente/)});
+test('proveniência repo divergente',async()=>{const f=editIndex(fixture(),'multissistemas/identidades.jsonl',a=>a[0].evidence.repo='other/repo');await assert.rejects(inspectExtractorFiles(f,opts),/Proveniência/)});
+test('estabilidade RC1 divergente',async()=>assert.rejects(inspectExtractorFiles(editIndex(fixture(),'rc1/identidades.jsonl',a=>a[0].stability='somente_revisao'),opts),/recalculada divergente/));
