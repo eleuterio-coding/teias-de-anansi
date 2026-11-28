@@ -55,3 +55,6 @@ Ver [relatório](BIBLIOTECA-2.0-SRD-SEMANTICA.md). 2.846 candidatos preservados,
 
 ## Normalização por categoria SRD
 [Relatório](BIBLIOTECA-2.0-SRD-CATEGORIAS.md): 648 registros candidatos especializados, 6.750 campos, 826 referências, 2.198 restantes. Quatro antecedentes revisados no recorte de consulta; 48 casos de escolha de atributos, 2 médias de HP; magias e criaturas parciais. Todos os bloqueadores não resolvidos preservados; importação bloqueada.
+
+## Categorias prioritárias
+[Relatório](BIBLIOTECA-2.0-SRD-PRIORIDADES.md): 191 registros, 240 linhas de progressão, 133 linhas de equipamento confrontadas, 50 relações e 19 casos mecânicos de referência. Suítes reexecutadas 208/208 Hub e 43/43 Extractor. Homologação integral pendente; importação bloqueada.

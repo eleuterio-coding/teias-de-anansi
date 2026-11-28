@@ -1,0 +1,71 @@
+{
+  "format": "srd-priority-checkpoint/0.1",
+  "date": "2026-11-28",
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "catalogZipSha256": "0919151c82b14fe3aaa10fcbb1bc536ed945c61d2afcd99918533e13f881ed09",
+  "previousCategoryCheckpoint": {
+    "hub": "7133587938d107804036048fb5e330eb90d7f591",
+    "extractor": "a2b722a3bb8b52509b527eebdce14a053a8cb0d1"
+  },
+  "extractorRevision": "fa4b2c1ecf708623650bd870fc2d22fb3cc849e1",
+  "hubRevision": "cd8b43f60d18ff812299ade7f229caca0482182f",
+  "results": {
+    "coreFieldsSampled": 36,
+    "counts": {
+      "armor": 13,
+      "class": 12,
+      "feat": 17,
+      "gear": 82,
+      "mastery": 8,
+      "species": 9,
+      "subclass": 12,
+      "weapon": 38
+    },
+    "featIdentitiesReviewed": 17,
+    "homologated": false,
+    "importAllowed": false,
+    "masteryIdentitiesReviewed": 8,
+    "mechanicalCases": 19,
+    "priorityZipSha256": "ab732d4a5cf3042d5d74a05870cf9c90a216860bc934d289660d90fd07dc24bf",
+    "proficiencyRowsChecked": 240,
+    "progressionEndpointCellsReviewed": 174,
+    "relationsReviewed": 50,
+    "speciesCoreReviewed": 9,
+    "tableRowsReviewed": 133,
+    "records": 191,
+    "hubSuitesExecuted": 208,
+    "extractorSuitesExecuted": 43,
+    "hubNewUnitTests": 5,
+    "extractorNewUnitTests": 3
+  },
+  "runs": {
+    "extractorFailed": [
+      46194406710,
+      46194452905
+    ],
+    "extractorPriority": 46194521471,
+    "hubPriority": 46194756986,
+    "hubRegression": 46194756979,
+    "hubBaseCross": 46194756707,
+    "hubModulesCross": 46194756744,
+    "hubCatalogCross": 46194756768,
+    "extractorBase": 46194521596,
+    "extractorModules": 46194521517,
+    "extractorCatalog": 46194521519
+  },
+  "artifact": {
+    "run": 46194521471,
+    "id": 15282867826,
+    "retentionDays": 7
+  },
+  "limits": [
+    "All 133 weapon/armor/adventuring gear table rows compared to manual visual oracle, not descriptions or effects. Tools/variants and nonadventuring equipment not covered.",
+    "12 class tables extracted with 240 levels, 240 proficiency checks, 174 endpoint resource cells and 36 core fields sampled. Intermediate resource multiset checked against catalog, not independent field-by-field documentary certification; feature effects and multiclassing pending. Core text for Monk, Ranger, Rogue, Sorcerer, Warlock not fully visually reviewed.",
+    "12 subclass identities and links, not feature effects. Species core only; 17 feat and 8 mastery identities, raw source fragments pending full review, including column/page boundaries. 50 relations are 12 subclass-parent and 38 weapon-mastery labels only.",
+    "19 reference calculations over real rows, not integration with existing character creator or combat organizer; no full attack resolver, ammunition, range, criticals, extra attacks, mastery effects, feat effects, equipment effects or combat state.",
+    "Previous 25 identity collision groups and category/semantic sidecars retained; no global merge/deduplication or automatic release. New table IDs are source-locator-based. All P0/P1 unresolved remain open.",
+    "Own pipeline; plugin motor/protocol not executed. No merge, deploy, Firebase, import or Codex."
+  ],
+  "homologated": false,
+  "importAllowed": false
+}
