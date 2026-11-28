@@ -70,7 +70,8 @@ export function readStoredZip(bytes,decode){
   ranges.sort((a,b)=>a[0]-b[0]);let last=0;for(const [a,b] of ranges){if(a!==last)fail("Entradas sobrepostas ou dados não declarados.");last=b;}if(last!==start)fail("Dados não declarados.");
   return files;
 }
-export async function inspectExtractorFiles(files,{decode,digest}){
+const canonical=v=>Array.isArray(v)?"["+v.map(canonical).join(",")+"]":obj(v)?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}":JSON.stringify(v);
+export async function inspectExtractorFiles(files,{decode,encode,digest}){
   const get=n=>{if(!files.has(n))fail("Arquivo obrigatório ausente: "+n);return files.get(n);};
   const json=n=>JSON.parse(decode(get(n)));
   const lines=n=>decode(get(n)).split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));
@@ -78,27 +79,33 @@ export async function inspectExtractorFiles(files,{decode,digest}){
   if(!obj(seal)||Object.keys(seal).length!==files.size-1||Object.hasOwn(seal,sealName))fail("Manifesto global incompleto.");
   for(const [n,bytes] of files){if(n===sealName)continue;if(!Object.hasOwn(seal,n)||!hash(seal[n])||await digest(bytes)!==seal[n])fail("SHA-256 divergente: "+n);}
   const manifest=json("manifesto.json");
-  if(!obj(manifest)||manifest.version!=="2.0.0"||manifest.bloquear_importacao!==true)fail("Versão ou bloqueio de importação incompatível.");
+  if(!obj(manifest)||manifest.version!=="2.0.0"||manifest.bloquear_importacao!==true||manifest.integrationStatus!=="bloqueada_sem_contrato_oficial")fail("Versão ou bloqueio de importação incompatível.");
   const multi=json("multissistemas/manifesto.json"),scope=multi.scope;
   if(!validScope(scope)||!profiles.some(p=>scopeKey(p)===scopeKey(scope))||multi.bloquear_importacao!==true||multi.homologacao!=="bloqueada")fail("Escopo do extrator não reconhecido.");
   const diag=json("rc4/diagnostico.json");
-  if(diag.official!==false||diag.bloquear_importacao!==true||!validScope(diag.scope)||scopeKey(diag.scope)!==scopeKey(scope))fail("Diagnóstico RC4 incompatível.");
+  if(diag.official!==false||diag.bloquear_importacao!==true||!validScope(diag.scope)||scopeKey(diag.scope)!==scopeKey(scope)||!["simulado","bloqueado"].includes(diag.planStatus)||canonical(diag)!==canonical(manifest.rc4))fail("Diagnóstico RC4 incompatível.");
   const ids=lines("rc1/identidades.jsonl"),native=lines("multissistemas/identidades.jsonl");
+  const dnd=scope.system==="dnd5e",rawRows=dnd?[...lines("registros.jsonl"),...lines("dependencias/materializadas.jsonl")]:lines("registros-nativos.jsonl");
+  const rawIndex=new Map();for(const r of rawRows){if(!obj(r)||!str(r.id)||!obj(r.data)||rawIndex.has(r.id))fail("Registro bruto inválido ou duplicado.");rawIndex.set(r.id,r);}
+  const digestObject=v=>digest(encode(canonical(v)));
   const nativeIndex=new Map();
   for(const r of native){if(!obj(r)||!str(r.id)||!str(r.localId)||!validScope(r.scope)||!obj(r.evidence)||!sha(r.evidence.commit)||!sha(r.evidence.sourceSha)||!str(r.evidence.repo)||!str(r.evidence.path)||typeof r.evidence.pointer!=="string"||r.bloquear_importacao!==true||nativeIndex.has(r.id))fail("Identidade nativa inválida ou duplicada.");nativeIndex.set(r.id,r);}
-  const logical=new Set(),revision=new Set(),scopes=new Map(),records=[],pending=[];
+  const logical=new Set(),revision=new Set(),legacy=new Set(),scopes=new Map(),records=[],pending=[];
   for(const r of ids){
-    if(!obj(r)||!str(r.logicalId)||!hash(r.revisionId)||!hash(r.contentSha256)||!str(r.localId)||!str(r.legacyId)||!validScope(r.scope)||!str(r.kind)||!sha(r.commit)||!sha(r.sourceSha)||!["principal","dependencia","auxiliar"].includes(r.partition)||!["chave_nativa","chave_contextual","somente_revisao"].includes(r.stability)||logical.has(r.logicalId)||revision.has(r.revisionId))fail("Identidade RC1 inválida ou duplicada.");
+    if(!obj(r)||!str(r.logicalId)||!hash(r.revisionId)||!hash(r.contentSha256)||!str(r.localId)||!str(r.legacyId)||!validScope(r.scope)||!str(r.kind)||!sha(r.commit)||!sha(r.sourceSha)||!["principal","dependencia","auxiliar"].includes(r.partition)||!["chave_nativa","chave_contextual","somente_revisao"].includes(r.stability)||logical.has(r.logicalId)||revision.has(r.revisionId)||legacy.has(r.legacyId))fail("Identidade RC1 inválida ou duplicada.");
     const n=nativeIndex.get(r.legacyId);
     if(!n||n.localId!==r.localId||scopeKey(n.scope)!==scopeKey(r.scope)||n.nativeType!==r.kind||n.partition!==r.partition||n.evidence.commit!==r.commit||n.evidence.sourceSha!==r.sourceSha)fail("Índices nativo e RC1 divergentes.");
-    logical.add(r.logicalId);revision.add(r.revisionId);
+    const raw=rawIndex.get(dnd?r.localId:r.legacyId);
+    if(!raw||await digestObject(raw.data)!==r.contentSha256||await digestObject([r.logicalId,r.commit,n.evidence.path,n.evidence.pointer,r.sourceSha,r.contentSha256])!==r.revisionId)fail("Conteúdo ou revisão divergente dos registros brutos.");
+    if(dnd&&(raw.path!==n.evidence.path||raw.pointer!==n.evidence.pointer||raw.category!==r.kind))fail("Localizador bruto divergente.");
+    logical.add(r.logicalId);revision.add(r.revisionId);legacy.add(r.legacyId);
     const sk=JSON.stringify([r.scope.system,r.scope.edition]),pk=scopeKey(r.scope);
     scopes.set(pk,{...r.scope,id:pk,systemId:sk});
     const category=candidateCategory(r.kind);
-    const row={id:r.logicalId,revisionId:r.revisionId,systemId:sk,publicationId:pk,category,kind:r.kind,title:r.localId,locator:n.evidence.path+"#"+n.evidence.pointer,partition:r.partition,stability:r.stability};
+    const row={id:r.logicalId,revisionId:r.revisionId,systemId:sk,publicationId:pk,category,kind:r.kind,title:str(raw.data.name)?raw.data.name:r.localId,locator:n.evidence.path+"#"+n.evidence.pointer,partition:r.partition,stability:r.stability};
     if(r.partition==="principal"&&scopeKey(r.scope)===scopeKey(scope)&&category)records.push(row);else pending.push(row);
   }
-  if(ids.length!==native.length)fail("Cobertura dos índices divergente.");
+  if(ids.length!==native.length||ids.length!==rawIndex.size||!ids.length)fail("Cobertura dos índices divergente.");
   const systems=[...new Map([...scopes.values()].map(s=>[s.systemId,{id:s.systemId,name:s.system,edition:s.edition}])).values()];
   const publications=[...scopes.values()].map(s=>({id:s.id,systemId:s.systemId,title:s.publication,source:s.adapter,rights:"Não verificados"}));
   return {valid:true,format:"RPG Extractor 2.0.0",importAllowed:false,errors:[],verifiedFiles:files.size-1,scope,planStatus:diag.planStatus,counts:{candidatos:records.length,segregados:pending.length},preview:{systems,publications,records,pending},limits:["Integridade interna não comprova autenticidade ou homologação.","Índices consultivos apenas; não executa nem importa regras.","Mapeamento provisório; itens genéricos e dependências permanecem segregados."]};
@@ -110,5 +117,5 @@ export async function inspectLibraryFile(file){
   const bytes=new Uint8Array(await file.arrayBuffer()),decode=b=>new TextDecoder("utf-8",{fatal:true}).decode(b);
   if(!zip)return inspectHubJson(JSON.parse(decode(bytes)));
   const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");
-  return inspectExtractorFiles(readStoredZip(bytes,decode),{decode,digest});
+  return inspectExtractorFiles(readStoredZip(bytes,decode),{decode,encode:s=>new TextEncoder().encode(s),digest});
 }
