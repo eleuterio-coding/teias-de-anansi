@@ -151,3 +151,17 @@
 @media(max-width:1250px){.hub-home-grid {grid-template-columns:minmax(0,2.4fr) minmax(180px,1fr);gap:14px;}.hub-dashboard-context-body .ds-link {margin-left:0;}.hub-dashboard-context-copy {flex-basis:100px;}}
 @media(max-width:1023px){.hub-home-grid{grid-template-columns:1fr;}.hub-quick-links .hub-tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));}}
 @media(max-width:640px){.hub-dashboard-metrics,.hub-dashboard-secondary,.hub-dashboard-secondary .hub-tile-grid,.hub-dashboard-context-grid{grid-template-columns:1fr;}.hub-dashboard-secondary>nav{grid-column:auto;}.hub-dashboard-context-body .ds-link{margin-left:auto;}}
+
+/* Biblioteca: os mesmos painéis, cartões, tokens e controles globais. */
+.hub-library-file,.hub-library-filters label {display:grid;gap:6px;color:var(--ds-fg-secondary);font-size:.88rem;min-width:0;}
+.hub-library-file {margin:14px 0;}
+.hub-library-file input {max-width:100%;padding:9px;border:1px solid var(--ds-border-control);border-radius:8px;background:var(--ds-bg-deep);}
+.hub-library-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:18px;}
+.hub-library-filters select,.hub-library-filters input {min-height:44px;width:100%;border:1px solid var(--ds-border-control);border-radius:8px;background:var(--ds-bg-deep);color:var(--ds-fg);padding:9px;}
+.hub-library-report {margin-top:16px;overflow-wrap:anywhere;}
+.hub-library-report ul,.hub-panel details ul {padding-left:20px;list-style:disc;}
+.hub-library-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;}
+.hub-library-results .hub-tile {align-items:flex-start;min-height:90px;}
+.hub-library-results .hub-tile-copy {overflow-wrap:anywhere;}
+.hub-library-pager {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0;}
+.hub-panel details summary {cursor:pointer;}
