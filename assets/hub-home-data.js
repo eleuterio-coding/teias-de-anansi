@@ -49,7 +49,7 @@ export function summarizeDashboard(data,now=Date.now()) {
   let currentCampaign=choice(c,r=>activeStatus.has(r.status));
   if(currentCampaign.state==="unknown"&&currentSession.record)currentCampaign=choice(c,r=>r.id===currentSession.record.campaignId);
   if(currentCampaign.state==="unknown"&&currentAdventure.record)currentCampaign=choice(c,r=>r.id===currentAdventure.record.campaignId);
-  const future=s.filter(r=>r.scheduledAt!==null&&r.scheduledAt>=now&&!completeStatus.has(r.status)&&!activeStatus.has(r.status)&&r!==currentSession.record).sort((x,y)=>x.scheduledAt-y.scheduledAt||x.id.localeCompare(y.id));
+  const future=s.filter(r=>r.scheduledAt!==null&&r.scheduledAt>=now&&nextStatus.has(r.status)&&r!==currentSession.record).sort((x,y)=>x.scheduledAt-y.scheduledAt||x.id.localeCompare(y.id));
   const nextSession=future.length?(future.length>1&&future[0].scheduledAt===future[1].scheduledAt?{record:null,state:"multiple"}:{record:future[0],state:"found"}):choice(s,r=>nextStatus.has(r.status)&&!completeStatus.has(r.status)&&r!==currentSession.record&&(r.scheduledAt===null||r.scheduledAt>=now));
   const recent=[...c,...a,...s,...characters.records].filter(r=>r.updatedAt!==null).sort((x,y)=>y.updatedAt-x.updatedAt||x.id.localeCompare(y.id)).slice(0,5);
   return {currentCampaign,currentAdventure,currentSession,nextSession,recent};
@@ -74,11 +74,13 @@ export async function loadHomeDashboard(api,expectedUid,expectedRole) {
     if(m.active!==true||m.role!==role||!segment(m.campaignId))continue;
     if(clean(m.uid)&&m.uid!==expectedUid)continue;
     if(clean(m.email).toLowerCase()!==email&&!(role==="dm"&&m.uid===expectedUid))continue;
-    const group=groups.get(m.campaignId)||{adventures:[],sessions:[],characters:[]};
+    const group=groups.get(m.campaignId)||{adventures:[],sessions:[],characters:[],known:{adventures:true,sessions:true,characters:true}};
+    if(role==="player"){group.known.adventures&&=Array.isArray(m.adventureIds);group.known.sessions&&=Array.isArray(m.sessionIds);group.known.characters&&=Object.prototype.hasOwnProperty.call(m,"characterId")&&(m.characterId===null||segment(m.characterId));}
     group.adventures.push(...array(m.adventureIds));group.sessions.push(...array(m.sessionIds));
     if(segment(m.characterId))group.characters.push(m.characterId);
     groups.set(m.campaignId,group);
   }
+  if(groups.size===0)throw Error("membership-unavailable");
   const data={campaigns:bucket(),adventures:bucket(),sessions:bucket(),characters:bucket()};
   // Apenas campanhas dos vínculos verificados; não lê private/shared nem subcoleções desconhecidas.
   for(const [campaignId,group] of groups) {
@@ -96,6 +98,7 @@ export async function loadHomeDashboard(api,expectedUid,expectedRole) {
         try {merge(b,await api.list(path),kind,campaignId);}catch{b.complete=false;}
       } else {
         // Jogador: apenas IDs explícitos concedidos no vínculo. Sem varrer subcoleções.
+        if(!group.known[key]||group[key].some(id=>!segment(id)))b.complete=false;
         for(const id of unique(group[key])) {
           assertSession();
           try {const doc=await api.get([...path,id]);if(doc)merge(b,[doc],kind,campaignId);else b.complete=false;}catch{b.complete=false;}
