@@ -4,7 +4,9 @@ export const schemaVersion11="hub-compendio/1.1";
 export const libraryCategories=Object.freeze([...legacyCategories,"antecedentes","armaduras","armas","bugigangas","comercio","ferramentas","idiomas","itens-magicos","maestrias","montarias-veiculos","subclasses","talentos"]);
 export const profiles=Object.freeze([
   Object.freeze({adapter:"dnd5e-5etools",system:"dnd5e",edition:"5e-2024-revisada",publication:"XPHB",label:"D&D 5e — revisão 2024"}),
-  Object.freeze({adapter:"pf2e-foundry",system:"pf2e",edition:"remaster",publication:"Pathfinder Player Core",label:"Pathfinder 2e — Remaster"})
+  Object.freeze({adapter:"pf2e-foundry",system:"pf2e",edition:"remaster",publication:"Pathfinder Player Core",label:"Pathfinder 2e — Remaster"}),
+  Object.freeze({adapter:"dnd5e-5etools",system:"dnd5e",edition:"5e-2024-revisada",publication:"XDMG",label:"D&D 5e — XDMG"}),
+  Object.freeze({adapter:"dnd5e-5etools",system:"dnd5e",edition:"5e-2024-revisada",publication:"XMM",label:"D&D 5e — XMM"})
 ]);
 const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const str=x=>typeof x==="string"&&x.trim().length>0;
@@ -107,6 +109,7 @@ export async function inspectExtractorFiles(files,{decode,encode,digest}){
   const manifest=json("manifesto.json");
   if(!obj(manifest)||manifest.version!=="2.0.0"||manifest.bloquear_importacao!==true||manifest.integrationStatus!=="bloqueada_sem_contrato_oficial")fail("Versão ou bloqueio de importação incompatível.");
   const multi=json("multissistemas/manifesto.json"),scope=multi.scope;
+  if(scope?.system==="dnd5e"&&scope.publication==="XGE")fail("Escopo XGE segregado: edição não confirmada; fora da revisão 2024.");
   if(!validScope(scope)||!profiles.some(p=>scopeKey(p)===scopeKey(scope))||multi.bloquear_importacao!==true||multi.homologacao!=="bloqueada")fail("Escopo do extrator não reconhecido.");
   const diag=json("rc4/diagnostico.json");
   if(diag.official!==false||diag.bloquear_importacao!==true||!validScope(diag.scope)||scopeKey(diag.scope)!==scopeKey(scope)||!["simulado","bloqueado"].includes(diag.planStatus)||canonical(diag)!==canonical(manifest.rc4))fail("Diagnóstico RC4 incompatível.");
