@@ -1,0 +1,20 @@
+name: Library regression 1.2
+on:
+  push:
+    branches: [audit/biblioteca-1.2]
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/audit/biblioteca-1.2' || github.head_ref == 'audit/biblioteca-1.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute regression suite
+        run: node --experimental-default-type=module --test tests/hub-library-1.2.test.mjs
