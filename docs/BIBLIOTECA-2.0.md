@@ -32,3 +32,6 @@ Relatório sanitizado: [BIBLIOTECA-2.0-O1-SEGURANCA.md](BIBLIOTECA-2.0-O1-SEGURA
 
 ## O2 — Proveniência e direitos: avaliação documental
 Relatório [BIBLIOTECA-2.0-O2-DIREITOS.md](BIBLIOTECA-2.0-O2-DIREITOS.md). Fonte técnica D&D fixada, MIT do software verificada na revisão de origem, mas sem comprovação de direitos sobre livros comerciais. SRD 5.2.1 oficial CC BY 4.0 é recorte recomendado sujeito a aprovação e verificação por registro/campo. Hub privado não autoriza reprodução integral automaticamente. P0.03 permanece aberto; zero registros com autorização individual verificada. Escopo diagnóstico e todos os bloqueadores preservados, sem alteração de código/produção/Extractor. Não liberar importação. Última validação funcional de referência 105/105; alteração documental.
+
+## Recorte SRD aprovado
+Ver [BIBLIOTECA-2.0-SRD.md](BIBLIOTECA-2.0-SRD.md). Inventário inicial por seção, contrato candidato isolado e testes independentes em preparação. Fonte ainda sem hash fixado até evidência CI. XPHB/XDMG/XMM diagnósticos, P0/P1 abertos, importação bloqueada.

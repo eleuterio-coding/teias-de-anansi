@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hub:srd-candidate:0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "source",
+    "status",
+    "importAllowed",
+    "records"
+  ],
+  "properties": {
+    "contract": {
+      "const": "hub-srd-candidate/0.1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "publication",
+        "system",
+        "edition",
+        "sha256",
+        "license"
+      ],
+      "properties": {
+        "id": {
+          "const": "wotc-srd-5.2.1-en"
+        },
+        "version": {
+          "const": "5.2.1"
+        },
+        "publication": {
+          "const": "SRD-5.2.1"
+        },
+        "system": {
+          "const": "dnd5e"
+        },
+        "edition": {
+          "const": "5e-2024-revisada"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "license": {
+          "const": "CC-BY-4.0"
+        }
+      }
+    },
+    "status": {
+      "const": "candidate"
+    },
+    "importAllowed": {
+      "const": false
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "language",
+          "attribution",
+          "change",
+          "fields",
+          "dependencies"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          },
+          "category": {
+            "enum": [
+              "regras",
+              "bugigangas",
+              "classes",
+              "subclasses",
+              "magias",
+              "antecedentes",
+              "especies",
+              "idiomas",
+              "talentos",
+              "equipamentos",
+              "armas",
+              "armaduras",
+              "ferramentas",
+              "maestrias",
+              "montarias-veiculos",
+              "comercio",
+              "itens-magicos",
+              "criaturas"
+            ]
+          },
+          "language": {
+            "const": "en"
+          },
+          "attribution": {
+            "const": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+          },
+          "change": {
+            "enum": [
+              "transcription",
+              "structured-adaptation"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 300,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "value",
+                "locator"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 12000
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "locator": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "section",
+                    "first",
+                    "last",
+                    "anchor"
+                  ],
+                  "properties": {
+                    "section": {
+                      "enum": [
+                        "playing",
+                        "creation",
+                        "classes",
+                        "origins",
+                        "feats",
+                        "equipment",
+                        "spells",
+                        "glossary",
+                        "toolbox",
+                        "magic-items",
+                        "monsters",
+                        "animals"
+                      ]
+                    },
+                    "first": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 364
+                    },
+                    "last": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 364
+                    },
+                    "anchor": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "wotc-srd-5.2.1-en",
+  "system": "dnd5e",
+  "edition": "5e-2024-revisada",
+  "publication": "SRD-5.2.1",
+  "language": "en",
+  "version": "5.2.1",
+  "url": "https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf",
+  "landing": "https://www.dndbeyond.com/srd",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+  "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "publicationDate": "2025-05-01",
+  "pages": 364,
+  "sha256": null,
+  "sections": [
+    {
+      "id": "legal",
+      "first": 1,
+      "last": 1,
+      "heading": "Legal Information",
+      "categories": []
+    },
+    {
+      "id": "index",
+      "first": 2,
+      "last": 4,
+      "heading": "Contents",
+      "categories": []
+    },
+    {
+      "id": "playing",
+      "first": 5,
+      "last": 18,
+      "heading": "Playing the Game",
+      "categories": [
+        "regras"
+      ]
+    },
+    {
+      "id": "creation",
+      "first": 19,
+      "last": 27,
+      "heading": "Character Creation",
+      "categories": [
+        "regras",
+        "bugigangas"
+      ]
+    },
+    {
+      "id": "classes",
+      "first": 28,
+      "last": 82,
+      "heading": "Classes",
+      "categories": [
+        "classes",
+        "subclasses",
+        "regras",
+        "magias"
+      ]
+    },
+    {
+      "id": "origins",
+      "first": 83,
+      "last": 86,
+      "heading": "Character Origins",
+      "categories": [
+        "antecedentes",
+        "especies",
+        "idiomas"
+      ]
+    },
+    {
+      "id": "feats",
+      "first": 87,
+      "last": 88,
+      "heading": "Feats",
+      "categories": [
+        "talentos"
+      ]
+    },
+    {
+      "id": "equipment",
+      "first": 89,
+      "last": 103,
+      "heading": "Equipment",
+      "categories": [
+        "equipamentos",
+        "armas",
+        "armaduras",
+        "ferramentas",
+        "maestrias",
+        "montarias-veiculos",
+        "comercio",
+        "regras"
+      ]
+    },
+    {
+      "id": "spells",
+      "first": 104,
+      "last": 175,
+      "heading": "Spells",
+      "categories": [
+        "magias",
+        "regras"
+      ]
+    },
+    {
+      "id": "glossary",
+      "first": 176,
+      "last": 191,
+      "heading": "Rules Glossary",
+      "categories": [
+        "regras"
+      ]
+    },
+    {
+      "id": "toolbox",
+      "first": 192,
+      "last": 203,
+      "heading": "Gameplay Toolbox",
+      "categories": [
+        "regras",
+        "antecedentes",
+        "equipamentos"
+      ]
+    },
+    {
+      "id": "magic-items",
+      "first": 204,
+      "last": 253,
+      "heading": "Magic Items",
+      "categories": [
+        "itens-magicos",
+        "regras"
+      ]
+    },
+    {
+      "id": "monsters",
+      "first": 254,
+      "last": 343,
+      "heading": "Monsters",
+      "categories": [
+        "criaturas",
+        "regras"
+      ]
+    },
+    {
+      "id": "animals",
+      "first": 344,
+      "last": 364,
+      "heading": "Animals",
+      "categories": [
+        "criaturas"
+      ]
+    }
+  ],
+  "inventoryStatus": "section-level-only",
+  "importAllowed": false
+}
