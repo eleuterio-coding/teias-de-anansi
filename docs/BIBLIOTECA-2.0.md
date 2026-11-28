@@ -35,3 +35,5 @@ Relatório [BIBLIOTECA-2.0-O2-DIREITOS.md](BIBLIOTECA-2.0-O2-DIREITOS.md). Fonte
 
 ## Recorte SRD aprovado
 Ver [BIBLIOTECA-2.0-SRD.md](BIBLIOTECA-2.0-SRD.md). Inventário inicial por seção, contrato candidato isolado e testes independentes em preparação. Fonte ainda sem hash fixado até evidência CI. XPHB/XDMG/XMM diagnósticos, P0/P1 abertos, importação bloqueada.
+
+Fonte SRD recuperada no run 46167807533 (job 141049144875), digest fixado; 58 casos de oráculo numérico preparados, aguardando nova execução. Ver relatório SRD.

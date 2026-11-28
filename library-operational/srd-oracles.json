@@ -1,0 +1,597 @@
+{
+  "sourceId": "wotc-srd-5.2.1-en",
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "method": "Visual review of original PDF tables p.6 and p.23; numerical examples derived manually from formulas on p.23. No commercial source or Extractor results used.",
+  "scope": "reference pilot only; no full engine replay",
+  "cases": [
+    {
+      "id": "mod-1",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 1
+      },
+      "expected": -5,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-2",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 2
+      },
+      "expected": -4,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-3",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 3
+      },
+      "expected": -4,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-4",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 4
+      },
+      "expected": -3,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-5",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 5
+      },
+      "expected": -3,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-6",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 6
+      },
+      "expected": -2,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-7",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 7
+      },
+      "expected": -2,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-8",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 8
+      },
+      "expected": -1,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-9",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 9
+      },
+      "expected": -1,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-10",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 10
+      },
+      "expected": 0,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-11",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 11
+      },
+      "expected": 0,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-12",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 12
+      },
+      "expected": 1,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-13",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 13
+      },
+      "expected": 1,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-14",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 14
+      },
+      "expected": 2,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-15",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 15
+      },
+      "expected": 2,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-16",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 16
+      },
+      "expected": 3,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-17",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 17
+      },
+      "expected": 3,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-18",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 18
+      },
+      "expected": 4,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-19",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 19
+      },
+      "expected": 4,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-20",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 20
+      },
+      "expected": 5,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-21",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 21
+      },
+      "expected": 5,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-22",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 22
+      },
+      "expected": 6,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-23",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 23
+      },
+      "expected": 6,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-24",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 24
+      },
+      "expected": 7,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-25",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 25
+      },
+      "expected": 7,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-26",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 26
+      },
+      "expected": 8,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-27",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 27
+      },
+      "expected": 8,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-28",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 28
+      },
+      "expected": 9,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-29",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 29
+      },
+      "expected": 9,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "mod-30",
+      "mechanic": "ability_modifier",
+      "input": {
+        "score": 30
+      },
+      "expected": 10,
+      "page": 6,
+      "anchor": "Ability Modifiers"
+    },
+    {
+      "id": "pb-1",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 1
+      },
+      "expected": 2,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-2",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 2
+      },
+      "expected": 2,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-3",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 3
+      },
+      "expected": 2,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-4",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 4
+      },
+      "expected": 2,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-5",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 5
+      },
+      "expected": 3,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-6",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 6
+      },
+      "expected": 3,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-7",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 7
+      },
+      "expected": 3,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-8",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 8
+      },
+      "expected": 3,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-9",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 9
+      },
+      "expected": 4,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-10",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 10
+      },
+      "expected": 4,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-11",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 11
+      },
+      "expected": 4,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-12",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 12
+      },
+      "expected": 4,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-13",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 13
+      },
+      "expected": 5,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-14",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 14
+      },
+      "expected": 5,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-15",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 15
+      },
+      "expected": 5,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-16",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 16
+      },
+      "expected": 5,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-17",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 17
+      },
+      "expected": 6,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-18",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 18
+      },
+      "expected": 6,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-19",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 19
+      },
+      "expected": 6,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "pb-20",
+      "mechanic": "proficiency_bonus",
+      "input": {
+        "level": 20
+      },
+      "expected": 6,
+      "page": 23,
+      "anchor": "Character Advancement"
+    },
+    {
+      "id": "dc-1",
+      "mechanic": "spell_save_dc",
+      "input": {
+        "modifier": 0,
+        "bonus": 2
+      },
+      "expected": 10,
+      "page": 23,
+      "anchor": "Spell save DC"
+    },
+    {
+      "id": "attack-1",
+      "mechanic": "spell_attack_bonus",
+      "input": {
+        "modifier": 0,
+        "bonus": 2
+      },
+      "expected": 2,
+      "page": 23,
+      "anchor": "Spell attack bonus"
+    },
+    {
+      "id": "dc-2",
+      "mechanic": "spell_save_dc",
+      "input": {
+        "modifier": -1,
+        "bonus": 2
+      },
+      "expected": 9,
+      "page": 23,
+      "anchor": "Spell save DC"
+    },
+    {
+      "id": "attack-2",
+      "mechanic": "spell_attack_bonus",
+      "input": {
+        "modifier": -1,
+        "bonus": 2
+      },
+      "expected": 1,
+      "page": 23,
+      "anchor": "Spell attack bonus"
+    },
+    {
+      "id": "dc-3",
+      "mechanic": "spell_save_dc",
+      "input": {
+        "modifier": 3,
+        "bonus": 4
+      },
+      "expected": 15,
+      "page": 23,
+      "anchor": "Spell save DC"
+    },
+    {
+      "id": "attack-3",
+      "mechanic": "spell_attack_bonus",
+      "input": {
+        "modifier": 3,
+        "bonus": 4
+      },
+      "expected": 7,
+      "page": 23,
+      "anchor": "Spell attack bonus"
+    },
+    {
+      "id": "dc-4",
+      "mechanic": "spell_save_dc",
+      "input": {
+        "modifier": 5,
+        "bonus": 6
+      },
+      "expected": 19,
+      "page": 23,
+      "anchor": "Spell save DC"
+    },
+    {
+      "id": "attack-4",
+      "mechanic": "spell_attack_bonus",
+      "input": {
+        "modifier": 5,
+        "bonus": 6
+      },
+      "expected": 11,
+      "page": 23,
+      "anchor": "Spell attack bonus"
+    }
+  ]
+}

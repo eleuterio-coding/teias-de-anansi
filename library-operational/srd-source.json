@@ -12,7 +12,7 @@
   "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
   "publicationDate": "2025-05-01",
   "pages": 364,
-  "sha256": null,
+  "sha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
   "sections": [
     {
       "id": "legal",
@@ -156,5 +156,11 @@
     }
   ],
   "inventoryStatus": "section-level-only",
-  "importAllowed": false
+  "importAllowed": false,
+  "bytes": 6031375,
+  "pinEvidence": {
+    "run": 46167807533,
+    "job": 141049144875,
+    "commit": "e42c76620adceae8f3d2cfb9224cf5e1ca34d351"
+  }
 }

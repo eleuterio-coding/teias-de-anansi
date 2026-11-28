@@ -26,6 +26,8 @@ jobs:
         run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_hub_extractor_structure.py -v'
       - name: Execute SRD candidate independent contract tests
         run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_srd_candidate.py -v'
+      - name: Replay independent SRD numerical reference pilot
+        run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_srd_oracles.py -v'
   srd-source:
     if: github.ref == 'refs/heads/dev/biblioteca-2.0' || github.head_ref == 'dev/biblioteca-2.0'
     runs-on: ubuntu-latest
