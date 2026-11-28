@@ -51,3 +51,6 @@ Contrato estrutural inicial `hub-compendio/1.0` em `assets/compendio-contract.js
 
 ## Layout de referência
 Busca global limitada a nomes das áreas autorizadas e filtro local de categorias da Biblioteca. Nenhuma consulta de conteúdo adicional, edição de campanha, criação de NPC, filtro de registros, atividade recente ou contador fictício foi implementado. A identidade visual usa gradientes CSS e ícones locais; não inclui as ilustrações dos mockups. Ver `tests/hub-layout-results.json` para as 20 verificações executadas. A renderização real e o acesso autenticado no GitHub Pages não foram testados.
+
+## Página Início — painel de leitura
+Implementação em `assets/hub-home-data.js` e componentes do layout compartilhado. Consulta autenticada server-only em campanhas vinculadas e subcoleções identificadas; Jogador limitado aos IDs concedidos. Sem dados fictícios, gravação ou mudança de regras. Atalhos abrem áreas existentes. Consulte `docs/INICIO.md` e `tests/hub-home-results.json` (23 verificações isoladas/estáticas). A integração com os formatos e regras reais do Firebase e a renderização autenticada ainda não foram homologadas; não declarar funcionalidade integral em produção até esses testes.
