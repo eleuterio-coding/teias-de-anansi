@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: eleuterio-coding/rpg-extractor
-          ref: dbe92bab1b3523ffa3507983cac733f0e19ba97e
+          ref: c0488da4bbba7365b36ffe42fe12cbbebd3ef78e
           path: extractor-pinned
           persist-credentials: false
       - name: Independent category review
