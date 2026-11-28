@@ -24,10 +24,11 @@ function imageSource(value) {
 }
 function record(doc,kind,campaignId=null) {
   const d=doc.data;
+  const scheduled=[d.scheduledAt,d.startAt,d.date,d.startDate].find(v=>toMillis(v)!==null);
   return {id:doc.id,campaignId,kind,title:clean(d.name)||clean(d.title)||null,
     image:[d.coverDataUrl,d.imageDataUrl,d.avatarDataUrl].map(imageSource).find(Boolean)||null,status:statusKey(d.status),updatedAt:firstTime(d.serverUpdatedAt,d.updatedAt),
-    scheduledAt:firstTime(d.scheduledAt,d.startAt,d.date,d.startDate),
-    dateOnly:[d.scheduledAt,d.startAt,d.date,d.startDate].find(v=>toMillis(v)!==null&&typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v))||null,
+    scheduledAt:toMillis(scheduled),
+    dateOnly:typeof scheduled==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(scheduled)?scheduled:null,
     adventureId:segment(d.adventureId)?d.adventureId:null,
     currentAdventureId:segment(d.currentAdventureId)?d.currentAdventureId:null,
     currentSessionId:segment(d.currentSessionId)?d.currentSessionId:null,
@@ -37,7 +38,7 @@ function bucket() {return {records:[],complete:true,issues:[]};}
 function incomplete(b,reason){b.complete=false;if(!b.issues.includes(reason))b.issues.push(reason);}
 function errorKind(error){return String(error?.code||"").endsWith("permission-denied")?"permission-denied":"read-unavailable";}
 function merge(b,docs,kind,campaignId) {
-  for(const doc of docs) if(segment(doc.id)&&doc.data&&typeof doc.data==="object") b.records.push(record(doc,kind,campaignId));
+  for(const doc of docs) if(doc&&segment(doc.id)&&doc.data&&typeof doc.data==="object"&&!Array.isArray(doc.data)) b.records.push(record(doc,kind,campaignId));
   else incomplete(b,"invalid-record");
 }
 function uniqueRecords(records) {
@@ -55,6 +56,7 @@ export function summarizeDashboard(data,now=Date.now()) {
     const pointers=relevant.filter(x=>x[field]);
     const candidates=records.filter(r=>!campaignId||r.campaignId===campaignId);
     if(pointers.length){
+      if(pointers.some(x=>!candidates.some(r=>r.campaignId===x.id&&r.id===x[field]&&!completeStatus.has(r.status))))return {record:null,state:"unresolved"};
       const explicit=choice(candidates,r=>pointers.some(x=>x.id===r.campaignId&&x[field]===r.id)&&!completeStatus.has(r.status));
       return explicit.state==="unknown"?{record:null,state:"unresolved"}:explicit;
     }
@@ -79,7 +81,7 @@ export function summarizeDashboard(data,now=Date.now()) {
   const today=new Date(now);const day=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
   const future=s.filter(r=>r.scheduledAt!==null&&(r.dateOnly?r.dateOnly>=day:r.scheduledAt>=now)&&nextStatus.has(r.status)&&r!==currentSession.record&&(!currentCampaign.record||r.campaignId===currentCampaign.record.id)).sort((x,y)=>x.scheduledAt-y.scheduledAt||x.id.localeCompare(y.id));
   const nextSession=future.length?(future.length>1&&future[0].scheduledAt===future[1].scheduledAt?{record:null,state:"multiple"}:{record:future[0],state:"found"}):{record:null,state:"unknown"};
-  const recent=[...c,...a,...s,...characters.records].filter(r=>r.updatedAt!==null).sort((x,y)=>y.updatedAt-x.updatedAt||x.id.localeCompare(y.id)).slice(0,5);
+  const recent=[...c,...a,...s,...characters.records].filter(r=>r.updatedAt!==null&&r.updatedAt<=now).sort((x,y)=>y.updatedAt-x.updatedAt||x.id.localeCompare(y.id)).slice(0,5);
   return {currentCampaign,currentAdventure,currentSession,nextSession,recent};
 }
 // Escopo derivado exclusivamente da verificação de acesso do aplicativo.
@@ -109,7 +111,7 @@ export async function loadHomeDashboard(api,expectedUid,expectedRole) {
     try {campaign=await api.get(["campaigns",campaignId]);}
     catch(error){assertSession();for(const b of Object.values(data))incomplete(b,errorKind(error));continue;}
     assertSession();
-    if(!campaign||campaign.id!==campaignId||(role==="dm"&&campaign.data.ownerId!==expectedUid)){for(const b of Object.values(data))incomplete(b,"campaign-unconfirmed");continue;}
+    if(!campaign||campaign.id!==campaignId||!campaign.data||typeof campaign.data!=="object"||Array.isArray(campaign.data)||(role==="dm"&&campaign.data.ownerId!==expectedUid)){for(const b of Object.values(data))incomplete(b,"campaign-unconfirmed");continue;}
     merge(data.campaigns,[campaign],"campaign",null);
     for(const [key,collection,kind] of [["adventures","adventureViews","adventure"],["sessions","sessions","session"],["characters","characters","character"]]) {
       assertSession();
