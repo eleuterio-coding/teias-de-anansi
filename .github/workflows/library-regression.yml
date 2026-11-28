@@ -18,3 +18,9 @@ jobs:
           node-version: '22'
       - name: Execute regression suite
         run: node --experimental-default-type=module --test tests/hub-library-1.2.test.mjs
+      - name: Prepare Python validator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hub-validator"
+          "$RUNNER_TEMP/hub-validator/bin/python" -m pip install jsonschema==4.25.1
+      - name: Execute structural validator tests
+        run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_hub_extractor_structure.py -v'
