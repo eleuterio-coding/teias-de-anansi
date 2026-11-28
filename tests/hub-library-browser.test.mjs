@@ -18,6 +18,9 @@ async function withPage(role,fn){
  try{
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  const diagnostics=[];
+  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')diagnostics.push(m.text().slice(0,500))});
+  page.on('response',r=>{if(r.status()>=400)diagnostics.push('HTTP '+r.status()+' '+new URL(r.url()).pathname)});
   await context.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.origin!==origin||route.request().method()!=='GET')return route.abort();
@@ -33,11 +36,14 @@ async function withPage(role,fn){
    try{return route.fulfill({status:200,contentType:mime[extname(name)]||'application/octet-stream',headers,body:await readFile(path)})}
    catch{return route.fulfill({status:404,body:'not found'})}
   });
-  await fn(page);
-  assert.deepEqual(errors,[]);
+  try{await fn(page);assert.deepEqual(errors,[])}catch(e){
+   console.error('Browser failure diagnostics',JSON.stringify({role,url:page.url(),errors,diagnostics:diagnostics.slice(-12),body:(await page.locator('body').innerText().catch(()=>'' )).slice(0,1500)}));
+   throw e;
+  }
  }finally{await context.close()}
 }
-async function go(page,path){await page.goto(origin+path,{waitUntil:'domcontentloaded'})}
+// QT/XI in the actual bundle use hash history, not pathname history.
+async function go(page,path){await page.goto(origin+'/teias-de-anansi/#'+path,{waitUntil:'domcontentloaded'});assert.equal(new URL(page.url()).hash,'#'+path)}
 async function visible(locator){await locator.waitFor({state:'visible',timeout:15000})}
 const fixture={schemaVersion:'hub-compendio/1.1',systems:[{id:'dnd2024',name:'D&D',edition:'5e-2024-revisada'}],publications:['xphb','xdmg','xmm'].map(id=>({id,systemId:'dnd2024',title:id.toUpperCase(),source:'fixture',rights:'synthetic only'})),records:[{id:'a',publicationId:'xphb',category:'magias',title:'Ação Alfa'},{id:'b',publicationId:'xdmg',category:'regras',title:'Ação Beta'},{id:'c',publicationId:'xmm',category:'criaturas',title:'Criatura Gama'}].map(r=>({...r,systemId:'dnd2024',locator:'fixture/'+r.id,visibility:'master',data:{synthetic:true}}))};
 test('browser: unmodified bundle denies protected route without a session',async()=>withPage(null,async p=>{
