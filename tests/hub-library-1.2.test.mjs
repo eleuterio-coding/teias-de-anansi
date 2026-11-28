@@ -130,3 +130,27 @@ test('auditoria final: candidatos e dependências permanecem distintos nos três
   assert.equal(r.preview.publications.every(p=>p.rights==='Não verificados'),true);
  }
 });
+
+// Etapa 5: registro central de rotas; não substitui Auth ou regras Firestore.
+test('auditoria final: matriz de navegação sem visitante e administração exclusiva do Mestre',async()=>{
+ const {homeArea,hubRoutes,hubAreas,visibleHubAreas,visibleHubChildren,visibleHubNavigation}=await import('../assets/hub-areas.js');
+ assert.equal(new Set(hubRoutes.map(r=>r.path)).size,hubRoutes.length);
+ const admin=hubAreas.find(r=>r.path==='/usuarios');
+ const library=hubAreas.find(r=>r.path==='/compendio');
+ assert.ok(admin&&library);
+ assert.equal(visibleHubChildren(library,'dm').length,20);
+ assert.equal(visibleHubChildren(library,'player').length,20);
+ assert.deepEqual(visibleHubChildren(admin,'player'),[]);
+ assert.equal(visibleHubChildren(admin,'dm').length,4);
+ for(const r of hubRoutes.filter(r=>r.path==='/usuarios'||r.path.startsWith('/usuarios/')))assert.deepEqual(r.allowedRoles,['dm']);
+ for(const role of [null,undefined,'','visitor','guest','unknown']){
+  assert.equal(homeArea.allowedRoles.includes(role),false);
+  assert.deepEqual(visibleHubAreas(role),[]);
+  assert.deepEqual(visibleHubNavigation(role),[]);
+  assert.deepEqual(visibleHubChildren(library,role),[]);
+  assert.deepEqual(visibleHubChildren(admin,role),[]);
+  assert.equal(hubRoutes.some(r=>r.allowedRoles.includes(role)),false);
+ }
+ assert.equal(visibleHubNavigation('dm').some(r=>r.path==='/usuarios'),true);
+ assert.equal(visibleHubNavigation('player').some(r=>r.path==='/usuarios'),false);
+});
