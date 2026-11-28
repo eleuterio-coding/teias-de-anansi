@@ -93,3 +93,40 @@ for(const publication of ['XDMG','XMM']) {
 test('XGE edição não confirmada permanece segregado',async()=>assert.rejects(inspectExtractorFiles(fixture({publication:'XGE',edition:'nao_confirmada'}),opts),/XGE segregado/));
 test('XGE não é promovido por edição 2024 declarada',async()=>assert.rejects(inspectExtractorFiles(fixture({publication:'XGE'}),opts),/XGE segregado/));
 test('publicação desconhecida não entra no escopo',async()=>assert.rejects(inspectExtractorFiles(fixture({publication:'OTHER'}),opts),/Escopo/));
+
+ 
+// Etapa 5: catálogo sintético, exclusivamente em memória; não representa conteúdo publicado.
+test('auditoria final: pesquisa e filtros combinados em catálogo D&D 2024',()=>{
+ const h={schemaVersion:'hub-compendio/1.1',systems:[{id:'dnd2024',name:'D&D',edition:'5e-2024-revisada'}],publications:['xphb','xdmg','xmm'].map(id=>({id,systemId:'dnd2024',title:id.toUpperCase(),source:'fixture',rights:'synthetic only'})),records:[
+  {id:'a',publicationId:'xphb',category:'magias',title:'Ação Alfa',visibility:'master'},
+  {id:'b',publicationId:'xphb',category:'talentos',title:'Ação Beta',visibility:'shared'},
+  {id:'c',publicationId:'xdmg',category:'regras',title:'Ação Gama',visibility:'master'},
+  {id:'d',publicationId:'xmm',category:'criaturas',title:'Criatura Delta',visibility:'shared'}
+ ].map(r=>({...r,systemId:'dnd2024',locator:'fixture/'+r.id,data:{synthetic:true}}))};
+ const r=inspectHubJson(h);assert.equal(r.valid,true);assert.equal(r.importAllowed,false);
+ const rows=r.preview.records, ids=filters=>filterCatalog(rows,filters).map(x=>x.id);
+ assert.deepEqual(ids({query:' ACAO '}),['a','b','c']);
+ assert.deepEqual(ids({systemId:'dnd2024',publicationId:'xphb',category:'talentos',query:'acao'}),['b']);
+ assert.deepEqual(ids({publicationId:'xmm',category:'magias'}),[]);
+ assert.deepEqual(ids({query:'inexistente'}),[]);
+ assert.deepEqual(ids({}),['a','b','c','d']);
+ assert.deepEqual(filterCatalog([],{}),[]);
+ assert.equal(rows[0].visibility,'master');assert.equal(rows[1].visibility,'shared');
+ assert.equal(rows.some(x=>Object.hasOwn(x,'data')),false);
+ assert.equal(r.counts.magias,1);assert.equal(r.counts.talentos,1);assert.equal(r.counts.regras,1);assert.equal(r.counts.criaturas,1);
+});
+test('auditoria final: pacote inválido não apresenta prévia parcial',()=>{
+ const h=hub('1.1',['magias','talentos']);h.records[1].publicationId='inexistente';
+ const r=inspectHubJson(h);assert.equal(r.valid,false);assert.equal(r.preview,null);assert.equal(r.importAllowed,false);
+});
+test('auditoria final: candidatos e dependências permanecem distintos nos três perfis',async()=>{
+ for(const publication of ['XPHB','XDMG','XMM']){
+  const r=await inspectExtractorFiles(fixture({publication,dependency:true}),opts);
+  assert.equal(r.importAllowed,false);assert.equal(r.scope.publication,publication);
+  assert.equal(r.preview.records[0].partition,'principal');assert.equal(r.preview.pending[0].partition,'dependencia');
+  assert.equal(r.preview.records[0].category,'magias');
+  assert.deepEqual(filterCatalog(r.preview.records,{category:'criaturas'}),[]);
+  assert.equal(filterCatalog(r.preview.records,{category:'magias',query:'synthetic'}).length,1);
+  assert.equal(r.preview.publications.every(p=>p.rights==='Não verificados'),true);
+ }
+});
