@@ -23,6 +23,24 @@ export function buildSnapshot({scope,packageSha256,records}){
   require(Buffer.byteLength(canonical(body))<=600000,'snapshot exceeds conservative size limit');
   return {...body,snapshotId:sha(canonical(body))};
 }
+// Revalidate persisted metadata, not just a self-consistent digest.
+function validSnapshot(s,publication,id){
+  if(!exact(s,['schema','publication','edition','packageSha256','entries','importAllowed','snapshotId'])||
+    s.schema!=='hub-library-staging/1.0'||s.publication!==publication||!pubs.has(publication)||
+    s.edition!=='5e-2024-revisada'||!hex(s.packageSha256)||s.importAllowed!==false||
+    !hex(id)||s.snapshotId!==id||!Array.isArray(s.entries)||!s.entries.length||s.entries.length>10000)return false;
+  let last='';
+  for(const e of s.entries){
+    if(!exact(e,['id','revisionId','visibility'])||!hex(e.id)||!hex(e.revisionId)||
+      !['master','shared'].includes(e.visibility)||e.id<=last)return false;
+    last=e.id;
+  }
+  const {snapshotId,...body}=s;
+  const serialized=canonical(body);
+  return Buffer.byteLength(serialized)<=600000&&sha(serialized)===id;
+}
+const validHead=h=>exact(h,['current','previous','importAllowed'])&&hex(h.current)&&
+  (h.previous===null||(hex(h.previous)&&h.previous!==h.current))&&h.importAllowed===false;
 const ref=(db,doc,pub,...rest)=>doc(db,'libraryDiagnosticV1',pub,...rest);
 export function createEmulatorStore({db,doc,runTransaction,emulatorProjectId}){
   // Explicit demo-only guard; no production adapter, credentials or UI connection.
@@ -33,7 +51,7 @@ export function createEmulatorStore({db,doc,runTransaction,emulatorProjectId}){
       const s=buildSnapshot(input),p=s.publication,head=ref(db,doc,p),snap=ref(db,doc,p,'snapshots',s.snapshotId);
       return runTransaction(db,async tx=>{
         const h=await tx.get(head),old=await tx.get(snap),current=h.exists()?h.data().current:null;
-        require(!h.exists()||h.data().importAllowed===false,'invalid head');
+        require(!h.exists()||validHead(h.data()),'invalid head');
         require(current===expectedHead,'head conflict');
         if(old.exists())require(same(old.data(),s),'immutable snapshot conflict');
         else tx.set(snap,s);
@@ -45,10 +63,10 @@ export function createEmulatorStore({db,doc,runTransaction,emulatorProjectId}){
       require(pubs.has(publication)&&hex(expectedHead),'invalid rollback');
       const head=ref(db,doc,publication);
       return runTransaction(db,async tx=>{
-        const h=await tx.get(head);require(h.exists()&&h.data().current===expectedHead&&h.data().importAllowed===false,'head conflict');
+        const h=await tx.get(head);require(h.exists()&&validHead(h.data())&&h.data().current===expectedHead,'head conflict');
         const previous=h.data().previous;require(hex(previous)&&previous!==expectedHead,'no rollback target');
         const s=await tx.get(ref(db,doc,publication,'snapshots',previous));require(s.exists(),'invalid rollback target');
-        const {snapshotId,...body}=s.data();require(snapshotId===previous&&sha(canonical(body))===previous&&body.publication===publication&&body.importAllowed===false,'invalid rollback target');
+        require(validSnapshot(s.data(),publication,previous),'invalid rollback target');
         tx.set(head,{current:previous,previous:null,importAllowed:false});return previous;
       });
     }
