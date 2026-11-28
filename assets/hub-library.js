@@ -11,7 +11,7 @@ const str=x=>typeof x==="string"&&x.trim().length>0;
 const hash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
 const scopeKeys=["adapter","system","edition","publication"];
-const validScope=x=>obj(x)&&Object.keys(x).length===4&&scopeKeys.every(k=>str(x[k]));
+const validScope=x=>obj(x)&&Object.keys(x).length===4&&scopeKeys.every(k=>str(x[k]))&&/^[a-z][a-z0-9-]{1,63}$/.test(x.adapter)&&/^[a-z][a-z0-9-]{1,63}$/.test(x.system);
 const scopeKey=x=>JSON.stringify(scopeKeys.map(k=>x[k]));
 const normalize=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const mapping=Object.freeze({class:"classes",subclass:"subclasses",race:"especies",subrace:"especies",ancestry:"especies",heritage:"especies",spell:"magias",monster:"criaturas",npc:"criaturas",background:"antecedentes",feat:"talentos",language:"idiomas",weapon:"armas",armor:"armaduras",equipment:"equipamentos",vehicle:"montarias-veiculos",action:"regras",condition:"regras",variantrule:"regras"});
@@ -71,6 +71,32 @@ export function readStoredZip(bytes,decode){
   return files;
 }
 const canonical=v=>Array.isArray(v)?"["+v.map(canonical).join(",")+"]":obj(v)?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}":JSON.stringify(v);
+// RC1 identity derivation, based on the pinned Extractor rc1.js algorithm.
+const exact=(v,keys)=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const rcKeys="logicalId revisionId legacyId localId scope kind contentSha256 sourceSha commit stability partition".split(" ");
+const nativeKeys="id localId scope evidence nativeType partition editionEvidence automation bloquear_importacao".split(" ");
+const evidenceKeys="repo commit path pointer sourceSha".split(" ");
+const token=x=>typeof x==="string"&&/^[a-z][a-z0-9-]{1,63}$/.test(x);
+function rcIdentity(r,n,d){
+  const s=r.scope,c=r.kind,e=n.evidence;
+  const norm=x=>typeof x==="string"?x.trim().normalize("NFC").toLowerCase():x??null;
+  let key=null;
+  if(r.partition!=="auxiliar"&&s.edition!=="nao_confirmada"){
+    if(s.system==="pf2e"&&typeof d._id==="string"&&d._id)key=[c,d._id];
+    if(s.system==="dnd5e"){
+      const name=["itemType","itemProperty"].includes(c)?d.abbreviation:d.name;
+      const ctx=c==="subclassFeature"?["className","classSource","subclassShortName","subclassSource","level"]:c==="classFeature"?["className","classSource","level"]:c==="subclass"?["className","classSource"]:c==="subrace"?["raceName","raceSource"]:[];
+      if(str(name)&&!ctx.some(k=>d[k]===undefined||d[k]===null||d[k]===""))key=[c,norm(name),...ctx.map(k=>norm(d[k]))];
+    }
+  }
+  return {legacyId:JSON.stringify([s.system,s.edition,s.publication,e.repo,e.commit,r.localId]),logicalId:JSON.stringify([s.adapter,s.system,s.edition,s.publication,e.repo,key||["revision-only",e.commit,r.localId]]),stability:key?(s.system==="pf2e"?"chave_nativa":"chave_contextual"):"somente_revisao"};
+}
+function checkProvenance(r,n,dnd){
+  const e=n.evidence,s=r.scope;
+  const repo=dnd?"5etools-mirror-3/5etools-src":"foundryvtt/pf2e",commit=dnd?"2512db75eb48ef06f6190b086a82430887906dca":"edd853bd51a735e60477ab9b56536e1b233dd804";
+  const prefix=dnd?"data/":"packs/pf2e/";
+  if(e.repo!==repo||e.commit!==commit||!e.path.startsWith(prefix)||e.path.split("/").some(x=>!x||x==="."||x==="..")||/[\\\\\x00-\x1f]/.test(e.path)||s.adapter!==(dnd?"dnd5e-5etools":"pf2e-foundry")||s.system!==(dnd?"dnd5e":"pf2e"))fail("Proveniência fora do perfil fixado.");
+}
 export async function inspectExtractorFiles(files,{decode,encode,digest}){
   const get=n=>{if(!files.has(n))fail("Arquivo obrigatório ausente: "+n);return files.get(n);};
   const json=n=>JSON.parse(decode(get(n)));
@@ -89,10 +115,10 @@ export async function inspectExtractorFiles(files,{decode,encode,digest}){
   const rawIndex=new Map();for(const r of rawRows){if(!obj(r)||!str(r.id)||!obj(r.data)||rawIndex.has(r.id))fail("Registro bruto inválido ou duplicado.");rawIndex.set(r.id,r);}
   const digestObject=v=>digest(encode(canonical(v)));
   const nativeIndex=new Map();
-  for(const r of native){if(!obj(r)||!str(r.id)||!str(r.localId)||!validScope(r.scope)||!obj(r.evidence)||!sha(r.evidence.commit)||!sha(r.evidence.sourceSha)||!str(r.evidence.repo)||!str(r.evidence.path)||typeof r.evidence.pointer!=="string"||r.bloquear_importacao!==true||nativeIndex.has(r.id))fail("Identidade nativa inválida ou duplicada.");nativeIndex.set(r.id,r);}
+  for(const r of native){if(!exact(r,nativeKeys)||!str(r.editionEvidence)||r.automation!=="consultiva"||!str(r.id)||!str(r.localId)||!validScope(r.scope)||!exact(r.evidence,evidenceKeys)||!sha(r.evidence.commit)||!sha(r.evidence.sourceSha)||!str(r.evidence.repo)||!str(r.evidence.path)||typeof r.evidence.pointer!=="string"||! /^(?:\/.*)?$/.test(r.evidence.pointer)||r.bloquear_importacao!==true||nativeIndex.has(r.id))fail("Identidade nativa inválida ou duplicada.");nativeIndex.set(r.id,r);}
   const usedRaw=new Set(),logical=new Set(),revision=new Set(),legacy=new Set(),scopes=new Map(),records=[],pending=[];
   for(const r of ids){
-    if(!obj(r)||!str(r.logicalId)||!hash(r.revisionId)||!hash(r.contentSha256)||!str(r.localId)||!str(r.legacyId)||!validScope(r.scope)||!str(r.kind)||!sha(r.commit)||!sha(r.sourceSha)||!["principal","dependencia","auxiliar"].includes(r.partition)||!["chave_nativa","chave_contextual","somente_revisao"].includes(r.stability)||logical.has(r.logicalId)||revision.has(r.revisionId)||legacy.has(r.legacyId))fail("Identidade RC1 inválida ou duplicada.");
+    if(!exact(r,rcKeys)||!str(r.logicalId)||!hash(r.revisionId)||!hash(r.contentSha256)||!str(r.localId)||!str(r.legacyId)||!validScope(r.scope)||!str(r.kind)||!sha(r.commit)||!sha(r.sourceSha)||!["principal","dependencia","auxiliar"].includes(r.partition)||!["chave_nativa","chave_contextual","somente_revisao"].includes(r.stability)||logical.has(r.logicalId)||revision.has(r.revisionId)||legacy.has(r.legacyId))fail("Identidade RC1 inválida ou duplicada.");
     const n=nativeIndex.get(r.legacyId);
     if(!n||n.localId!==r.localId||scopeKey(n.scope)!==scopeKey(r.scope)||n.nativeType!==r.kind||n.partition!==r.partition||n.evidence.commit!==r.commit||n.evidence.sourceSha!==r.sourceSha)fail("Índices nativo e RC1 divergentes.");
     const rawKey=dnd?r.localId:r.legacyId;
@@ -109,6 +135,9 @@ export async function inspectExtractorFiles(files,{decode,encode,digest}){
         canonical(raw.source)!==canonical({publication:p.title,edition:p.remaster?"remaster":"legacy",license:p.license,pointer:t?"/system/publication":"/system/details/publication"}))
         fail("Metadados nativos PF2e divergentes.");
     }
+    checkProvenance(r,n,dnd);
+    const expected=rcIdentity(r,n,raw.data);
+    if(r.logicalId!==expected.logicalId||r.legacyId!==expected.legacyId||r.stability!==expected.stability)fail("Identidade RC1 recalculada divergente.");
     logical.add(r.logicalId);revision.add(r.revisionId);legacy.add(r.legacyId);
     const sk=JSON.stringify([r.scope.system,r.scope.edition]),pk=scopeKey(r.scope);
     scopes.set(pk,{...r.scope,id:pk,systemId:sk});
