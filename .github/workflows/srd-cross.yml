@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: eleuterio-coding/rpg-extractor
-          ref: 33383ff7f1ac912fa268ea0426b3d7b095160fb3
+          ref: b69a5099585553d4e7144bae5d188bb4d2bd2af2
           path: extractor-pinned
           persist-credentials: false
       - name: Verify shared contract files

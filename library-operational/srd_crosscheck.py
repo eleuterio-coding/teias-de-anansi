@@ -1,5 +1,5 @@
 """Independent Hub acceptance of an actual diagnostic ZIP, never persistence."""
-import argparse, collections, hashlib, json, math, subprocess, zipfile
+import argparse, collections, hashlib, json, math, re, subprocess, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from srd_candidate import SOURCE, assess, digest_record
@@ -42,7 +42,8 @@ def check_candidate(package,pdf):
 def check_inventory(data,pdf):
     # Independent invocation without layout grouping; compare every text word and its geometry.
     raw=subprocess.check_output(["pdftotext","-bbox","-enc","UTF-8",str(pdf),"-"],timeout=120)
-    physical=ET.fromstring(raw).findall(".//{*}page")
+    clean,repairs=re.subn(r"[^\x09\x0a\x0d\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]","\ufffd",raw.decode("utf-8",errors="strict"))
+    physical=ET.fromstring(clean).findall(".//{*}page")
     rows=[read_json(l) for l in data.splitlines()]
     if len(rows)!=SOURCE["pages"] or len(physical)!=len(rows): raise ValueError("page count mismatch")
     blocks=lines=words=empty=0
@@ -66,16 +67,17 @@ def check_inventory(data,pdf):
         reference=collections.Counter((w.text or "",*(w.attrib[k] for k in ("xMin","yMin","xMax","yMax"))) for w in p.findall(".//{*}word"))
         if actual!=reference: raise ValueError(f"text geometry divergence page {i}")
         empty+=not r["blocks"]
-    return {"pages":len(rows),"blocks":blocks,"lines":lines,"words":words,"emptyPages":empty}
+    return {"pages":len(rows),"blocks":blocks,"lines":lines,"words":words,"emptyPages":empty,"independentXmlReplacementCount":repairs}
 def verify(zip_path,pdf_path):
     pdf=Path(pdf_path).read_bytes()
     if len(pdf)!=SOURCE["bytes"] or sha(pdf)!=SOURCE["sha256"]: raise ValueError("official PDF mismatch")
     files=read_zip(zip_path)
     report=read_json(files["diagnostic.json"])
     if report.get("format")!="rpg-extractor-srd-diagnostic/0.1" or report.get("sourceSha256")!=SOURCE["sha256"] or report.get("attribution")!=SOURCE["attribution"] or report.get("importAllowed") is not False or report.get("homologated") is not False or report.get("inventoryStatus")!="text-geometry-only" or report.get("visualReview")!="pending" or report.get("semanticReview")!="pending": raise ValueError("diagnostic gate mismatch")
+    if type(report.get("xmlReplacementCount")) is not int or report["xmlReplacementCount"]<0 or not re.fullmatch(r"[a-f0-9]{64}",str(report.get("rawBboxSha256"))): raise ValueError("XML repair evidence missing")
     pkg=read_json(files["candidate.json"])
     accepted=check_candidate(pkg,pdf)
     counts=check_inventory(files["inventory.jsonl"],pdf_path)
-    return {**counts,**accepted,"fields":sum(len(r["fields"]) for r in pkg["records"]),"numericValues":70,"zipSha256":sha(Path(zip_path).read_bytes()),"official":False,"importAllowed":False}
+    return {**counts,**accepted,"fields":sum(len(r["fields"]) for r in pkg["records"]),"numericValues":70,"extractorXmlReplacementCount":report["xmlReplacementCount"],"zipSha256":sha(Path(zip_path).read_bytes()),"official":False,"importAllowed":False}
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("zip");a.add_argument("pdf");args=a.parse_args();print(json.dumps(verify(args.zip,args.pdf),sort_keys=True))
