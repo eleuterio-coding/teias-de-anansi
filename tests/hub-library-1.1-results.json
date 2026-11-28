@@ -1,0 +1,121 @@
+{
+  "scope": "Fixtures sintéticas geradas com função ZIP real do RPG Extractor; SHA-256 independente em JS validado por vetores conhecidos; testes executados e inspeções estáticas. Sem ZIPs de livros reais, WebCrypto/browser ou Firebase.",
+  "passed": 27,
+  "total": 27,
+  "checks": [
+    {
+      "name": "SHA-256 abc",
+      "pass": true
+    },
+    {
+      "name": "SHA-256 vazio",
+      "pass": true
+    },
+    {
+      "name": "dnd5e ZIP real do gerador, dados sintéticos",
+      "pass": true
+    },
+    {
+      "name": "pf2e ZIP real do gerador, dados sintéticos",
+      "pass": true
+    },
+    {
+      "name": "bloqueio ausente",
+      "pass": true
+    },
+    {
+      "name": "edição não reconhecida",
+      "pass": true
+    },
+    {
+      "name": "hash revisão divergente",
+      "pass": true
+    },
+    {
+      "name": "conteúdo divergente",
+      "pass": true
+    },
+    {
+      "name": "identidade duplicada",
+      "pass": true
+    },
+    {
+      "name": "hash global divergente",
+      "pass": true
+    },
+    {
+      "name": "CRC/cabeçalho adulterado",
+      "pass": true
+    },
+    {
+      "name": "caminho ../evil rejeitado",
+      "pass": true
+    },
+    {
+      "name": "caminho same rejeitado",
+      "pass": true
+    },
+    {
+      "name": "1.0 retrocompatível",
+      "pass": true
+    },
+    {
+      "name": "1.1 aceita 18 categorias",
+      "pass": true
+    },
+    {
+      "name": "1.0 não aceita novas categorias",
+      "pass": true
+    },
+    {
+      "name": "1.1 rejeita duplicatas",
+      "pass": true
+    },
+    {
+      "name": "1.1 rejeita ID inválido",
+      "pass": true
+    },
+    {
+      "name": "1.1 rejeita referência cruzada",
+      "pass": true
+    },
+    {
+      "name": "1.1 rejeita campos extras",
+      "pass": true
+    },
+    {
+      "name": "busca sem acentos e filtros",
+      "pass": true
+    },
+    {
+      "name": "tipos ambíguos segregados",
+      "pass": true
+    },
+    {
+      "name": "bundle sintaticamente válido",
+      "pass": true
+    },
+    {
+      "name": "admin somente Mestre",
+      "pass": true
+    },
+    {
+      "name": "layout único",
+      "pass": true
+    },
+    {
+      "name": "home preservado",
+      "pass": true
+    },
+    {
+      "name": "CSS balanceado",
+      "pass": true
+    }
+  ],
+  "blobs": {
+    "module": "9e891b3c136170e96cc6993d0b549f614fe1b549",
+    "bundle": "c7f5787eeb8ac67edbe15ce3d04b2926a08ecb61",
+    "css": "6906852c15619a2e126fa8dcc8ffac885993ab14",
+    "extractorZip": "60dcf904025cad2ca8f1edca027e05dd5716177a"
+  }
+}
