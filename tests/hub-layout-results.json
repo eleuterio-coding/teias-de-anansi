@@ -1,0 +1,93 @@
+{
+  "checks": [
+    {
+      "name": "seis áreas principais preservadas",
+      "pass": true
+    },
+    {
+      "name": "39 subáreas",
+      "pass": true
+    },
+    {
+      "name": "44 rotas protegidas únicas",
+      "pass": true
+    },
+    {
+      "name": "18 categorias e dois catálogos da Biblioteca",
+      "pass": true
+    },
+    {
+      "name": "atalhos para aventuras, sessões e NPCs",
+      "pass": true
+    },
+    {
+      "name": "Mestre vê todos os atalhos",
+      "pass": true
+    },
+    {
+      "name": "Jogador sem Administração",
+      "pass": true
+    },
+    {
+      "name": "visitante não recebe atalhos privados",
+      "pass": true
+    },
+    {
+      "name": "rotas administrativas não acessíveis ao Jogador",
+      "pass": true
+    },
+    {
+      "name": "todos os pais válidos",
+      "pass": true
+    },
+    {
+      "name": "sintaxe aplicativo",
+      "pass": true
+    },
+    {
+      "name": "layout único",
+      "pass": true
+    },
+    {
+      "name": "proteção de rotas existente",
+      "pass": true
+    },
+    {
+      "name": "validação JSON preservada",
+      "pass": true
+    },
+    {
+      "name": "administração de usuários preservada",
+      "pass": true
+    },
+    {
+      "name": "busca limitada por papel",
+      "pass": true
+    },
+    {
+      "name": "folha de estilos global ativa",
+      "pass": true
+    },
+    {
+      "name": "estilos desktop e mobile",
+      "pass": true
+    },
+    {
+      "name": "sem carregamento externo de imagem",
+      "pass": true
+    },
+    {
+      "name": "chaves CSS balanceadas",
+      "pass": true
+    }
+  ],
+  "passed": 20,
+  "total": 20,
+  "scope": "Execução da lógica de navegação e validação sintática JavaScript; inspeções estáticas de integração e CSS. Sem browser autenticado, renderização ou teste Firebase.",
+  "blobs": {
+    "areas": "a7fdfaff63c3e2dab1ae7c9838128adbe55408bc",
+    "app": "7ef4602c355e415a420404fb1ac341d467c22985",
+    "css": "37f2cba6350fe7a6608a3ecc60935df96be69fa9",
+    "html": "c641bbab0a0322e4a67b87c7864ea250314a553a"
+  }
+}
