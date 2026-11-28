@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: eleuterio-coding/rpg-extractor
-          ref: c0488da4bbba7365b36ffe42fe12cbbebd3ef78e
+          ref: cad4d876190360019626277d7379c86bebe4a2c6
           path: extractor-pinned
           persist-credentials: false
       - name: Independent category review
@@ -32,3 +32,5 @@ jobs:
           "$RUNNER_TEMP/srd-cat/bin/python" extractor-pinned/adapters/srd521/catalog.py "$RUNNER_TEMP/srd.pdf" "$RUNNER_TEMP/base.zip" "$RUNNER_TEMP/catalog.zip"
           "$RUNNER_TEMP/srd-cat/bin/python" extractor-pinned/adapters/srd521/categories.py "$RUNNER_TEMP/catalog.zip" "$RUNNER_TEMP/categories.zip"
           "$RUNNER_TEMP/srd-cat/bin/python" library-operational/srd_category_audit.py "$RUNNER_TEMP/catalog.zip" "$RUNNER_TEMP/categories.zip"
+          cmp library-operational/srd-background-choice.json extractor-pinned/adapters/srd521/background-choice.json
+          "$RUNNER_TEMP/srd-cat/bin/python" library-operational/srd_background_review.py "$RUNNER_TEMP/categories.zip" "$RUNNER_TEMP/catalog.zip" extractor-pinned/adapters/srd521
