@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {inspectHubJson,inspectLibraryFile,inspectExtractorFiles,readStoredZip,libraryCategories,filterCatalog,candidateCategory,profiles} from '../assets/hub-library.js';
+import {MAX_BYTES} from '../assets/compendio-contract.js';
+const encode=s=>new TextEncoder().encode(s),decode=b=>new TextDecoder('utf-8',{fatal:true}).decode(b);
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+const dh=v=>digest(encode(canonical(v)));
+const opts={encode,decode,digest};
+function hub(version='1.1',cats=['regras']){
+ return {schemaVersion:'hub-compendio/'+version,systems:[{id:'s',name:'Synthetic',edition:'e'}],publications:[{id:'p',systemId:'s',title:'Fixture',source:'synthetic',rights:'test only'}],records:cats.map((category,i)=>({id:'r'+i,systemId:'s',publicationId:'p',category,title:'Ação '+i,visibility:'master',locator:'fixture',data:{}}))};
+}
+test('JSON 1.0',()=>{const r=inspectHubJson(hub('1.0'));assert.equal(r.valid,true);assert.equal(r.importAllowed,false)});
+test('18 categorias 1.1',()=>{assert.equal(libraryCategories.length,18);const r=inspectHubJson(hub('1.1',libraryCategories));assert.equal(r.valid,true);assert.equal(r.preview.records.length,18);assert.equal(r.importAllowed,false)});
+test('1.0 rejeita novas categorias',()=>assert.equal(inspectHubJson(hub('1.0',['talentos'])).valid,false));
+test('versão desconhecida',()=>{const r=inspectHubJson(hub('9.9'));assert.equal(r.valid,false);assert.equal(r.format,'JSON incompatível')});
+test('identidade JSON duplicada',()=>{const h=hub();h.records.push({...h.records[0]});assert.equal(inspectHubJson(h).valid,false)});
+test('ID inválido',()=>{const h=hub();h.records[0].id='BAD';assert.equal(inspectHubJson(h).valid,false)});
+test('referência cruzada',()=>{const h=hub();h.systems.push({id:'other',name:'Other',edition:'e'});h.records[0].systemId='other';assert.equal(inspectHubJson(h).valid,false)});
+test('campos extras',()=>{const h=hub();h.records[0].extra=true;assert.equal(inspectHubJson(h).valid,false)});
+test('filtro sem acentos',()=>{const rows=inspectHubJson(hub()).preview.records;assert.equal(filterCatalog(rows,{query:'acao',systemId:'s',publicationId:'p',category:'regras'}).length,1);assert.equal(filterCatalog(rows,{systemId:'other'}).length,0)});
+test('tipos ambíguos',()=>{assert.equal(candidateCategory('item'),null);assert.equal(candidateCategory('spell'),'magias')});
+test('JSON acima do limite real',async()=>{const b=encode(JSON.stringify({...hub(),padding:' '.repeat(MAX_BYTES)}));await assert.rejects(inspectLibraryFile({name:'x.json',size:1,arrayBuffer:async()=>b.buffer}),/após leitura/)});
+test('limite declarado antes da leitura',async()=>{await assert.rejects(inspectLibraryFile({name:'x.json',size:MAX_BYTES+1,arrayBuffer:async()=>{assert.fail('leitura indevida')}}),/limite/)});
+function fixture({pf=false,alias=false,orphan=false,unblocked=false,badRevision=false,duplicate=false,dependency=false,badScope=false}={}){
+ const {label,...scope}=profiles[pf?1:0];if(badScope)scope.edition='unknown';
+ const diag={official:false,bloquear_importacao:true,scope,planStatus:'simulado'};
+ const files=new Map(),put=(n,v)=>files.set(n,encode(JSON.stringify(v))),lines=(n,v)=>files.set(n,encode(v.map(x=>JSON.stringify(x)).join('\n')));
+ put('manifesto.json',{version:'2.0.0',bloquear_importacao:!unblocked,integrationStatus:'bloqueada_sem_contrato_oficial',rc4:diag});
+ put('multissistemas/manifesto.json',{scope,bloquear_importacao:true,homologacao:'bloqueada'});put('rc4/diagnostico.json',diag);
+ const ids=[],native=[],raw=[];
+ for(let i=0;i<2;i++){
+  const localId=alias?'r0':'r'+i,legacyId='n'+i,logicalId='l'+i,kind='spell',partition=dependency&&i===1?'dependencia':'principal',evidence={repo:'synthetic',commit:'a'.repeat(40),sourceSha:'b'.repeat(40),path:alias?'fixture0':'fixture'+i,pointer:''},data={name:alias?'Synthetic 0':'Synthetic '+i};
+  const contentSha256=dh(data),revisionId=dh([logicalId,evidence.commit,evidence.path,evidence.pointer,evidence.sourceSha,contentSha256]);
+  ids.push({logicalId,legacyId,localId,kind,partition,scope,revisionId:badRevision&&i===0?'0'.repeat(64):revisionId,contentSha256,commit:evidence.commit,sourceSha:evidence.sourceSha,stability:'chave_nativa'});
+  native.push({id:legacyId,localId,scope,nativeType:kind,partition,evidence,bloquear_importacao:true});
+  raw.push({id:pf?legacyId:'r'+i,path:evidence.path,pointer:'',category:kind,data});
+ }
+ if(orphan)raw.push({...raw[0],id:'orphan'});
+ if(duplicate)ids[1]={...ids[0]};
+ lines('rc1/identidades.jsonl',ids);lines('multissistemas/identidades.jsonl',native);
+ if(pf)lines('registros-nativos.jsonl',raw);else{lines('registros.jsonl',raw);lines('dependencias/materializadas.jsonl',[])}
+ put('proveniencia/hashes-sha256.json',Object.fromEntries([...files].map(([n,b])=>[n,digest(b)])));return files;
+}
+for(const pf of [false,true])test('pacote sintético '+(pf?'PF2e':'D&D'),async()=>{const r=await inspectExtractorFiles(fixture({pf}),opts);assert.equal(r.valid,true);assert.equal(r.importAllowed,false);assert.equal(r.preview.records.length,2)});
+test('alias bruto com cardinalidade igual',async()=>assert.rejects(inspectExtractorFiles(fixture({alias:true}),opts),/múltiplas identidades/));
+test('registro órfão',async()=>assert.rejects(inspectExtractorFiles(fixture({orphan:true}),opts),/Cobertura/));
+test('bloqueio obrigatório',async()=>assert.rejects(inspectExtractorFiles(fixture({unblocked:true}),opts),/bloqueio/));
+test('revisão divergente',async()=>assert.rejects(inspectExtractorFiles(fixture({badRevision:true}),opts),/revisão divergente/));
+test('identidade duplicada',async()=>assert.rejects(inspectExtractorFiles(fixture({duplicate:true}),opts),/duplicada/));
+test('edição desconhecida',async()=>assert.rejects(inspectExtractorFiles(fixture({badScope:true}),opts),/Escopo/));
+test('dependência segregada',async()=>{const r=await inspectExtractorFiles(fixture({dependency:true}),opts);assert.equal(r.preview.records.length,1);assert.equal(r.preview.pending.length,1)});
+test('SHA-256 global divergente',async()=>{const f=fixture();f.set('manifesto.json',encode('{}'));await assert.rejects(inspectExtractorFiles(f,opts),/SHA-256 divergente/)});
+function zipOne(name,body){const n=encode(name),d=encode(body);let crc=0xffffffff;for(const b of d){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}crc=(crc^0xffffffff)>>>0;const local=30+n.length+d.length,central=46+n.length,b=new Uint8Array(local+central+22),v=new DataView(b.buffer),u16=(p,x)=>v.setUint16(p,x,true),u32=(p,x)=>v.setUint32(p,x,true);u32(0,0x04034b50);u16(4,20);u16(6,0x800);u32(14,crc);u32(18,d.length);u32(22,d.length);u16(26,n.length);b.set(n,30);b.set(d,30+n.length);u32(local,0x02014b50);u16(local+4,20);u16(local+6,20);u16(local+8,0x800);u32(local+16,crc);u32(local+20,d.length);u32(local+24,d.length);u16(local+28,n.length);b.set(n,local+46);const e=local+central;u32(e,0x06054b50);u16(e+8,1);u16(e+10,1);u32(e+12,central);u32(e+16,local);return b}
+test('ZIP STORE válido',()=>assert.equal(decode(readStoredZip(zipOne('a','abc'),decode).get('a')),'abc'));
+test('CRC32 corrompido',()=>{const z=zipOne('a','abc');z[31]^=1;assert.throws(()=>readStoredZip(z,decode),/CRC/)});
+test('caminho perigoso',()=>assert.throws(()=>readStoredZip(zipOne('../a','abc'),decode),/Caminho/));
