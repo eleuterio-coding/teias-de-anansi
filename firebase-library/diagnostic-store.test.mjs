@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,runTransaction} from 'firebase/firestore';
+import {buildSnapshot,createEmulatorStore} from './diagnostic-store.mjs';
+const projectId='demo-hub-library';
+const scope={adapter:'dnd5e-5etools',system:'dnd5e',edition:'5e-2024-revisada',publication:'XPHB'};
+const row={logicalId:JSON.stringify([scope.adapter,scope.system,scope.edition,scope.publication,'5etools-mirror-3/5etools-src',['spell','synthetic']]),revisionId:'a'.repeat(64),visibility:'master'};
+const input={scope,packageSha256:'b'.repeat(64),records:[row]};
+test('snapshot deterministic, locked, no raw content',()=>{const a=buildSnapshot(input);assert.deepEqual(a,buildSnapshot(input));assert.equal(a.importAllowed,false);assert.equal(a.entries[0].id.length,64);assert.equal('logicalId' in a.entries[0],false)});
+test('duplicate identity denied',()=>assert.throws(()=>buildSnapshot({...input,records:[row,row]}),/duplicate/));
+test('cross publication denied',()=>assert.throws(()=>buildSnapshot({...input,scope:{...scope,publication:'XMM'}}),/cross scope/));
+test('XGE denied',()=>assert.throws(()=>buildSnapshot({...input,scope:{...scope,publication:'XGE'}}),/scope denied/));
+test('raw content and unknown visibility denied',()=>{assert.throws(()=>buildSnapshot({...input,records:[{...row,data:{}}]}),/invalid metadata/);assert.throws(()=>buildSnapshot({...input,records:[{...row,visibility:'public'}]}),/invalid metadata/)});
+test('production adapter denied',()=>assert.throws(()=>createEmulatorStore({db:{app:{options:{projectId:'production'}}},emulatorProjectId:'production'}),/emulator only/));
+test('Firestore emulator: role matrix, immutable revisions, conflict and rollback',async t=>{
+ const env=await initializeTestEnvironment({projectId,firestore:{rules:readFileSync(new URL('./emulator.rules',import.meta.url),'utf8')}});
+ try{
+  await env.clearFirestore();
+  let first,second;
+  await env.withSecurityRulesDisabled(async c=>{
+    const db=c.firestore(), store=createEmulatorStore({db,doc,runTransaction,emulatorProjectId:projectId});
+    for(const [uid,role,active] of [['master','dm',true],['player','player',true],['revoked','dm',false],['unknown','other',true],['ungranted','dm',null]]){
+      await setDoc(doc(db,'users',uid),{uid,role});
+      if(active!==null)await setDoc(doc(db,'libraryDiagnosticGrants',uid),{uid,role,email:uid+'@example.invalid',active});
+    }
+    first=await store.stage(input);
+    assert.equal(await store.stage(input,first),first);
+    second=await store.stage({...input,packageSha256:'c'.repeat(64)},first);
+    await assert.rejects(store.stage(input,first),/head conflict/);
+    await assert.rejects(store.rollback('XPHB',first),/head conflict/);
+    assert.equal(await store.rollback('XPHB',second),first);
+    await assert.rejects(store.rollback('XPHB',first),/no rollback target/);
+    assert.equal((await getDoc(doc(db,'libraryDiagnosticV1','XPHB','snapshots',second))).exists(),true);
+    assert.equal((await getDoc(doc(db,'libraryDiagnosticV1','XPHB'))).data().importAllowed,false);
+  });
+  const dbFor=uid=>env.authenticatedContext(uid,{email:uid+'@example.invalid'}).firestore();
+  const master=dbFor('master'),head=db=>doc(db,'libraryDiagnosticV1','XPHB'),snap=db=>doc(db,'libraryDiagnosticV1','XPHB','snapshots',first);
+  await t.test('verified master may get diagnostic only',async()=>{await assertSucceeds(getDoc(head(master)));await assertSucceeds(getDoc(snap(master)));await assertFails(getDocs(collection(master,'libraryDiagnosticV1')));});
+  await t.test('player, visitor, revoked, unknown and missing grant denied',async()=>{for(const db of [dbFor('player'),env.unauthenticatedContext().firestore(),dbFor('revoked'),dbFor('unknown'),dbFor('ungranted'),env.authenticatedContext('master',{email:'other@example.invalid'}).firestore()]){await assertFails(getDoc(head(db)));await assertFails(getDoc(snap(db)));}});
+  await t.test('no client writes or role escalation even master',async()=>{for(const db of [master,dbFor('player'),env.unauthenticatedContext().firestore()]){await assertFails(setDoc(doc(db,'libraryDiagnosticV1','XMM'),{importAllowed:false}));await assertFails(updateDoc(head(db),{importAllowed:true}));await assertFails(deleteDoc(snap(db)));}await assertFails(updateDoc(doc(dbFor('player'),'users','player'),{role:'dm'}));await assertFails(setDoc(doc(master,'libraryDiagnosticGrants','master'),{active:true}));});
+ }finally{await env.cleanup()}
+});
