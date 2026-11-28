@@ -1,0 +1,2 @@
+# Prioridades de criação e combate
+Oráculo visual independente das tabelas p.91,92,95 e amostras de progressão das 12 classes. Comparação de registros reais, rastreabilidade, regras de bônus de ataque e CA em implementação de referência isolada. Não comprova automação completa de arma/armadura, efeitos de talento ou classe, condições, alcance/munição, maestrias ou revisão integral de descrições; não é motor do Organizador. Sem produção, todos os gates preservados. Resultados sujeitos a logs.
