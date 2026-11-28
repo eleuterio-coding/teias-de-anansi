@@ -23,8 +23,8 @@ test('filtro sem acentos',()=>{const rows=inspectHubJson(hub()).preview.records;
 test('tipos ambíguos',()=>{assert.equal(candidateCategory('item'),null);assert.equal(candidateCategory('spell'),'magias')});
 test('JSON acima do limite real',async()=>{const b=encode(JSON.stringify({...hub(),padding:' '.repeat(MAX_BYTES)}));await assert.rejects(inspectLibraryFile({name:'x.json',size:1,arrayBuffer:async()=>b.buffer}),/após leitura/)});
 test('limite declarado antes da leitura',async()=>{await assert.rejects(inspectLibraryFile({name:'x.json',size:MAX_BYTES+1,arrayBuffer:async()=>{assert.fail('leitura indevida')}}),/limite/)});
-function fixture({pf=false,alias=false,orphan=false,unblocked=false,badRevision=false,duplicate=false,dependency=false,badScope=false}={}){
- const {label,...scope}=profiles[pf?1:0];if(badScope)scope.edition='unknown';
+function fixture({pf=false,alias=false,orphan=false,unblocked=false,badRevision=false,duplicate=false,dependency=false,badScope=false,publication="XPHB",edition=null}={}){
+ const {label,...scope}=profiles[pf?1:0];if(!pf)scope.publication=publication;if(edition!==null)scope.edition=edition;if(badScope)scope.edition='unknown';
  const diag={official:false,bloquear_importacao:true,scope,planStatus:'simulado'};
  const files=new Map(),put=(n,v)=>files.set(n,encode(JSON.stringify(v))),lines=(n,v)=>files.set(n,encode(v.map(x=>JSON.stringify(x)).join('\n')));
  put('manifesto.json',{version:'2.0.0',bloquear_importacao:!unblocked,integrationStatus:'bloqueada_sem_contrato_oficial',rc4:diag});
@@ -85,3 +85,11 @@ test('PF2e rejeita metadados duplos conflitantes',async()=>assert.rejects(inspec
 test('PF2e rejeita tipo divergente com hashes recalculados',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data.type='feat'),opts),/Metadados nativos/));
 test('PF2e rejeita edição divergente com hashes recalculados',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data.system.publication.remaster=false),opts),/Metadados nativos/));
 test('PF2e rejeita identificador nativo divergente',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data._id='other'),opts),/Metadados nativos/));
+
+for(const publication of ['XDMG','XMM']) {
+ test(publication+' diagnóstico aceito e importação bloqueada',async()=>{const r=await inspectExtractorFiles(fixture({publication,dependency:true}),opts);assert.equal(r.valid,true);assert.equal(r.scope.publication,publication);assert.equal(r.importAllowed,false);assert.equal(r.preview.records.length,1);assert.equal(r.preview.pending.length,1)});
+ test(publication+' edição não confirmada rejeitada',async()=>assert.rejects(inspectExtractorFiles(fixture({publication,edition:'nao_confirmada'}),opts),/Escopo/));
+}
+test('XGE edição não confirmada permanece segregado',async()=>assert.rejects(inspectExtractorFiles(fixture({publication:'XGE',edition:'nao_confirmada'}),opts),/XGE segregado/));
+test('XGE não é promovido por edição 2024 declarada',async()=>assert.rejects(inspectExtractorFiles(fixture({publication:'XGE'}),opts),/XGE segregado/));
+test('publicação desconhecida não entra no escopo',async()=>assert.rejects(inspectExtractorFiles(fixture({publication:'OTHER'}),opts),/Escopo/));
