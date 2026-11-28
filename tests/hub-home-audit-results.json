@@ -1,0 +1,160 @@
+{
+  "scope": "JavaScript executado sobre os blobs publicados; Firestore e Auth simulados, verificador hx extraído do bundle real, conferências estáticas. Sem sessão Firebase real ou renderização.",
+  "blobs": {
+    "module": "5c84bff0a50134758dea895277afd10d19e6d5fb",
+    "bundle": "a6d40f3ad00eaa4737f31bb27a5d4095554dcec1",
+    "css": "decd1bec783dc6cdfc3fc7ba055e9d029ffd2885"
+  },
+  "passed": 37,
+  "total": 37,
+  "tests": [
+    {
+      "name": "Mestre consulta somente campanha vinculada",
+      "pass": true
+    },
+    {
+      "name": "Mestre lista somente subcoleções previstas",
+      "pass": true
+    },
+    {
+      "name": "contagens provenientes dos documentos",
+      "pass": true
+    },
+    {
+      "name": "contexto coerente",
+      "pass": true
+    },
+    {
+      "name": "próxima sessão confirmada",
+      "pass": true
+    },
+    {
+      "name": "atualizações datadas",
+      "pass": true
+    },
+    {
+      "name": "miniatura real raster embutida aceita",
+      "pass": true
+    },
+    {
+      "name": "URL externa rejeitada",
+      "pass": true
+    },
+    {
+      "name": "Jogador não lista coleções",
+      "pass": true
+    },
+    {
+      "name": "Jogador só lê IDs concedidos",
+      "pass": true
+    },
+    {
+      "name": "sem acesso a private/shared",
+      "pass": true
+    },
+    {
+      "name": "concessão ausente diferente de zero explícito",
+      "pass": true
+    },
+    {
+      "name": "diagnóstico de permissão",
+      "pass": true
+    },
+    {
+      "name": "propriedade divergente bloqueia filhos",
+      "pass": true
+    },
+    {
+      "name": "referência explícita ausente sem fallback enganoso",
+      "pass": true
+    },
+    {
+      "name": "acesso negado",
+      "pass": true
+    },
+    {
+      "name": "identidade alterada",
+      "pass": true
+    },
+    {
+      "name": "requisição obsoleta cancelada",
+      "pass": true
+    },
+    {
+      "name": "ausência de vínculos",
+      "pass": true
+    },
+    {
+      "name": "revogação de concessão com mesmo papel",
+      "pass": true
+    },
+    {
+      "name": "concessões duplicadas divergentes",
+      "pass": true
+    },
+    {
+      "name": "conflito bloqueia antes de leitura",
+      "pass": true
+    },
+    {
+      "name": "deduplicação determinística de concessões equivalentes",
+      "pass": true
+    },
+    {
+      "name": "timestamp impossível rejeitado",
+      "pass": true
+    },
+    {
+      "name": "timestamp Firestore aceito",
+      "pass": true
+    },
+    {
+      "name": "sem contexto em base vazia",
+      "pass": true
+    },
+    {
+      "name": "sessão sem data não é próxima confirmada",
+      "pass": true
+    },
+    {
+      "name": "atividade futura excluída",
+      "pass": true
+    },
+    {
+      "name": "data civil de hoje não vira sessão vencida",
+      "pass": true
+    },
+    {
+      "name": "sintaxe do aplicativo",
+      "pass": true
+    },
+    {
+      "name": "verificador existente retorna concessões verificadas",
+      "pass": true
+    },
+    {
+      "name": "perfil de cache não autoriza",
+      "pass": true
+    },
+    {
+      "name": "vínculo ativo de UID divergente negado",
+      "pass": true
+    },
+    {
+      "name": "layout único mantido",
+      "pass": true
+    },
+    {
+      "name": "validação do compêndio mantida",
+      "pass": true
+    },
+    {
+      "name": "diagnóstico integrado",
+      "pass": true
+    },
+    {
+      "name": "CSS balanceado",
+      "pass": true
+    }
+  ]
+}
