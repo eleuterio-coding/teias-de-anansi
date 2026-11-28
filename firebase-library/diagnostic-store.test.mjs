@@ -81,6 +81,27 @@ test('Firestore emulator: role matrix, immutable revisions, conflict and rollbac
       }finally{await setDoc(headRef,original)}
     });
   });
+  await t.test('stage rejects missing or tampered current snapshot without changing head',async()=>{
+    await env.withSecurityRulesDisabled(async c=>{
+      const db=c.firestore(),store=createEmulatorStore({db,doc,runTransaction,emulatorProjectId:projectId});
+      const headRef=head(db),currentRef=snap(db),originalHead=(await getDoc(headRef)).data(),originalSnapshot=(await getDoc(currentRef)).data();
+      const next={...input,packageSha256:'e'.repeat(64)};
+      const nextRef=doc(db,'libraryDiagnosticV1','XPHB','snapshots',buildSnapshot(next).snapshotId);
+      try{
+        await deleteDoc(currentRef);
+        await assert.rejects(store.stage(next,first),/invalid current snapshot/);
+        await assert.rejects(store.stage(input,first),/invalid current snapshot/);
+        assert.deepEqual((await getDoc(headRef)).data(),originalHead);
+        assert.equal((await getDoc(currentRef)).exists(),false);
+        assert.equal((await getDoc(nextRef)).exists(),false);
+        await setDoc(currentRef,{...originalSnapshot,packageSha256:'f'.repeat(64)});
+        await assert.rejects(store.stage(next,first),/invalid current snapshot/);
+        assert.deepEqual((await getDoc(headRef)).data(),originalHead);
+        assert.equal((await getDoc(nextRef)).exists(),false);
+      }finally{await setDoc(currentRef,originalSnapshot)}
+      assert.equal(await store.stage(input,first),first);
+    });
+  });
   await t.test('revocation after authorization and snapshot enumeration denied',async()=>{
     await assertFails(getDocs(collection(master,'libraryDiagnosticV1','XPHB','snapshots')));
     await assertSucceeds(getDoc(head(master)));
