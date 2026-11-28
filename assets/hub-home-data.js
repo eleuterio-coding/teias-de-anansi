@@ -14,6 +14,7 @@ export function toMillis(value) {
       value instanceof Date ? value.getTime() :
       typeof value === "string" && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value) ? Date.parse(value) :
       typeof value === "object" && Number.isFinite(value.seconds) ? value.seconds*1000 + (Number(value.nanoseconds)||0)/1e6 : NaN;
+    if(typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&(!Number.isFinite(n)||new Date(n).toISOString().slice(0,10)!==value))return null;
     return Number.isFinite(n) && Math.abs(n)<=8640000000000000 ? n : null;
   } catch { return null; }
 }
@@ -63,6 +64,7 @@ export function summarizeDashboard(data,now=Date.now()) {
     return choice(candidates,r=>activeStatus.has(r.status));
   };
   let currentCampaign=choice(c,r=>activeStatus.has(r.status));
+  if(currentCampaign.record)currentCampaign.source="status";
   let currentSession=select(s,"currentSessionId",currentCampaign.record?.id);
   let currentAdventure=select(a,"currentAdventureId",currentCampaign.record?.id);
   if(currentCampaign.state==="unknown"){
@@ -76,7 +78,7 @@ export function summarizeDashboard(data,now=Date.now()) {
   if(currentSession.record?.adventureId){
     const linked=choice(a,r=>r.campaignId===currentSession.record.campaignId&&r.id===currentSession.record.adventureId&&!completeStatus.has(r.status));
     if(currentAdventure.state==="unknown"&&linked.record)currentAdventure=linked;
-    else if(currentAdventure.record&&currentAdventure.record.id!==currentSession.record.adventureId)currentAdventure={record:null,state:"conflict"};
+    else if(currentAdventure.record&&(currentAdventure.record.id!==currentSession.record.adventureId||currentAdventure.record.campaignId!==currentSession.record.campaignId))currentAdventure={record:null,state:"conflict"};
   }
   const today=new Date(now);const day=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
   const future=s.filter(r=>r.scheduledAt!==null&&(r.dateOnly?r.dateOnly>=day:r.scheduledAt>=now)&&nextStatus.has(r.status)&&r!==currentSession.record&&(!currentCampaign.record||r.campaignId===currentCampaign.record.id)).sort((x,y)=>x.scheduledAt-y.scheduledAt||x.id.localeCompare(y.id));
@@ -89,7 +91,7 @@ export function buildHomeScope(access) {
   if(!Array.isArray(access.memberships)||!access.memberships.length)throw Error("membership-unavailable");
   const groups=new Map();
   for(const m of access.memberships){
-    if(!segment(m.campaignId))throw Error("membership-invalid");
+    if(!m||!segment(m.campaignId))throw Error("membership-invalid");
     const grant={adventures:unique(array(m.adventureIds)),sessions:unique(array(m.sessionIds)),characters:segment(m.characterId)?[m.characterId]:[],
       known:{adventures:Array.isArray(m.adventureIds)&&m.adventureIds.every(segment),sessions:Array.isArray(m.sessionIds)&&m.sessionIds.every(segment),characters:m.characterId===null||segment(m.characterId)}};
     if(access.role==="dm"){groups.set(m.campaignId,{adventures:[],sessions:[],characters:[],known:{adventures:true,sessions:true,characters:true}});continue;}
