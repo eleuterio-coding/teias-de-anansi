@@ -54,3 +54,6 @@ Busca global limitada a nomes das áreas autorizadas e filtro local de categoria
 
 ## Página Início — painel de leitura
 Implementação em `assets/hub-home-data.js` e componentes do layout compartilhado. Consulta autenticada server-only em campanhas vinculadas e subcoleções identificadas; Jogador limitado aos IDs concedidos. Sem dados fictícios, gravação ou mudança de regras. Atalhos abrem áreas existentes. Consulte `docs/INICIO.md` e `tests/hub-home-results.json` (23 verificações isoladas/estáticas). A integração com os formatos e regras reais do Firebase e a renderização autenticada ainda não foram homologadas; não declarar funcionalidade integral em produção até esses testes.
+
+## Revisão 2 da página Início
+Escopo derivado dos vínculos verificados por hx, revalidado ao fim da leitura; concessões duplicadas conflitantes bloqueadas, snapshots não confirmados rejeitados e diagnósticos por área. Miniaturas raster somente dos registros autorizados, com ícone de fallback. 37 verificações isoladas/estáticas aprovadas (`tests/hub-home-audit-results.json`), sem teste Firebase autenticado. Nenhuma gravação, mudança de regras ou novo tema. A fonte real de NPCs, Biblioteca e formatos internos de registros ainda requer conferência; não declarar homologação. Consulte `docs/INICIO.md`.
