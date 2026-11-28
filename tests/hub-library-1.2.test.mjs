@@ -72,3 +72,16 @@ test('schema nativo exige automação consultiva',async()=>assert.rejects(inspec
 test('identidade lógica adulterada com revisão recalculada',async()=>{const f=fixture();const n=JSON.parse(decode(f.get('multissistemas/identidades.jsonl')).split('\n')[0]);editIndex(f,'rc1/identidades.jsonl',a=>{const r=a[0];r.logicalId='forged';r.revisionId=dh([r.logicalId,r.commit,n.evidence.path,n.evidence.pointer,r.sourceSha,r.contentSha256])});await assert.rejects(inspectExtractorFiles(f,opts),/recalculada divergente/)});
 test('proveniência repo divergente',async()=>{const f=editIndex(fixture(),'multissistemas/identidades.jsonl',a=>a[0].evidence.repo='other/repo');await assert.rejects(inspectExtractorFiles(f,opts),/Proveniência/)});
 test('estabilidade RC1 divergente',async()=>assert.rejects(inspectExtractorFiles(editIndex(fixture(),'rc1/identidades.jsonl',a=>a[0].stability='somente_revisao'),opts),/recalculada divergente/));
+
+function editPFData(fn){
+ const f=fixture({pf:true}),p='registros-nativos.jsonl',a=decode(f.get(p)).split('\n').map(JSON.parse);
+ fn(a[0]);f.set(p,encode(a.map(x=>JSON.stringify(x)).join('\n')));
+ const n=JSON.parse(decode(f.get('multissistemas/identidades.jsonl')).split('\n')[0]);
+ return editIndex(f,'rc1/identidades.jsonl',rows=>{const r=rows[0];r.contentSha256=dh(a[0].data);r.revisionId=dh([r.logicalId,r.commit,n.evidence.path,n.evidence.pointer,r.sourceSha,r.contentSha256])});
+}
+test('PF2e aceita publicação em system.details',async()=>{const f=editPFData(r=>{r.data.system.details={publication:r.data.system.publication};delete r.data.system.publication;r.source.pointer='/system/details/publication'});assert.equal((await inspectExtractorFiles(f,opts)).valid,true)});
+test('PF2e aceita metadados duplos equivalentes',async()=>{const f=editPFData(r=>r.data.system.details={publication:{...r.data.system.publication}});assert.equal((await inspectExtractorFiles(f,opts)).valid,true)});
+test('PF2e rejeita metadados duplos conflitantes',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data.system.details={publication:{...r.data.system.publication,title:'Other'}}),opts),/Metadados nativos/));
+test('PF2e rejeita tipo divergente com hashes recalculados',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data.type='feat'),opts),/Metadados nativos/));
+test('PF2e rejeita edição divergente com hashes recalculados',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data.system.publication.remaster=false),opts),/Metadados nativos/));
+test('PF2e rejeita identificador nativo divergente',async()=>assert.rejects(inspectExtractorFiles(editPFData(r=>r.data._id='other'),opts),/Metadados nativos/));
