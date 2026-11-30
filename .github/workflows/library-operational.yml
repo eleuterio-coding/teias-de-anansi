@@ -24,21 +24,6 @@ jobs:
           "$RUNNER_TEMP/hub-validator/bin/python" -m pip install jsonschema==4.25.1
       - name: Execute structural validator tests
         run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_hub_extractor_structure.py -v'
-      - name: Execute SRD candidate independent contract tests
-        run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_srd_candidate.py -v'
-      - name: Replay independent SRD numerical reference pilot
-        run: '"$RUNNER_TEMP/hub-validator/bin/python" -m unittest discover -s tests -p test_srd_oracles.py -v'
-  srd-source:
-    if: github.ref == 'refs/heads/dev/biblioteca-2.0' || github.head_ref == 'dev/biblioteca-2.0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-      - name: Download official SRD and verify external evidence
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y poppler-utils
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 31457280 'https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf' -o "$RUNNER_TEMP/srd.pdf"
-          python3 library-operational/audit_srd_source.py "$RUNNER_TEMP/srd.pdf"
   firestore-emulator:
     if: github.ref == 'refs/heads/dev/biblioteca-2.0' || github.head_ref == 'dev/biblioteca-2.0'
     runs-on: ubuntu-latest

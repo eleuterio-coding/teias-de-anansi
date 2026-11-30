@@ -1,0 +1,21 @@
+{
+  "format": "hub-extractor-source-policy/1.0",
+  "date": "2026-11-30",
+  "mode": "user-supplied-books-only",
+  "allowedOrigin": "user-provided-original-book",
+  "excludedSources": [
+    "SRD",
+    "System Reference Document",
+    "5etools as primary source",
+    "external replacement or fallback"
+  ],
+  "approvedSources": [],
+  "houseRules": "separate; user-provided only",
+  "allowExternalDownloads": false,
+  "allowPublicBookPayload": false,
+  "importAllowed": false,
+  "homologated": false,
+  "productionAdapter": false,
+  "legacyDiagnosticOnly": true,
+  "previousExperimentalSource": "withdrawn; historical evidence only; no inheritance of content or certification"
+}
