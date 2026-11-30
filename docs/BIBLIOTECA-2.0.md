@@ -61,3 +61,6 @@ Ver [relatório](BIBLIOTECA-2.0-SRD-SEMANTICA.md). 2.846 candidatos preservados,
 
 ## Integração funcional experimental SRD
 [Relatório](BIBLIOTECA-2.0-SRD-FUNCIONAL.md): projeção revisada, criação parcial e integração em memória com S.change do Organizador. 15/15 testes Hub, 14/14 Extractor, 164/164 verificações do motor. Regras da Casa segregadas, efeitos pendentes e importação bloqueados. Sem integração de interface, Firebase ou produção.
+
+## Interface experimental SRD
+[Relatório](BIBLIOTECA-2.0-SRD-INTERFACE.md): montagem offline com layout global e rotas protegidas, 6/6 testes Chromium e 185/185 verificações de regressão. Sem site publicado, sessão real, persistência ou importação. Bloqueadores preservados.

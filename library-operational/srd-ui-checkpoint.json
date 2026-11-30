@@ -1,0 +1,73 @@
+{
+  "format": "srd-ui-checkpoint/0.1",
+  "date": "2026-11-30",
+  "sourceSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+  "hubTestedRevision": "3872aceb9730ca00dd2eb021a51cc6ec16973602",
+  "extractorPinnedRevision": "5bc99f39aafd7c2a90e236e0ed43f5d3813b9267",
+  "previousFunctionalCheckpoint": {
+    "hub": "a14e8eb83a7bdb2741776ae188b7639574b8eb91",
+    "extractor": "5bc99f39aafd7c2a90e236e0ed43f5d3813b9267"
+  },
+  "evidence": {
+    "browser": {
+      "run": 46471836532,
+      "job": 142035461505,
+      "engine": "Chromium via Playwright 1.56.1",
+      "passed": 6,
+      "failed": 0,
+      "scenarios": [
+        "deny signed-out/unknown/no-session",
+        "player library search and class selection, original shell and admin denial",
+        "master partial character to actual organizer, damage/undo/turn/end",
+        "invalid attribute distribution, invalid attack ability and current HP above max rejected",
+        "house note blocks transfer, reload clears notes and combat",
+        "390x844 viewport, no document horizontal overflow"
+      ]
+    },
+    "regression": {
+      "run": 46471836519,
+      "js": 67,
+      "python": [
+        10,
+        20,
+        60
+      ],
+      "existingBrowser": 4,
+      "emulator": 24,
+      "total": 185,
+      "passed": 185,
+      "sourcePinVerified": true
+    },
+    "initialRun": {
+      "id": 46471762188,
+      "statusAtLastCheck": "in_progress; not counted"
+    }
+  },
+  "assembly": {
+    "output": "temporary directory outside checkout",
+    "routes": [
+      "/personagens/criacao",
+      "/ferramentas/combate"
+    ],
+    "layout": "original Hub bundle and global CSS; isolated route insertion",
+    "network": "CSP connect-src none plus test request interception; synthetic auth only in harness",
+    "state": "memory only",
+    "extractorEngine": "actual pinned schema S.change via guarded adapter"
+  },
+  "houseRules": {
+    "mode": "session note only, nonempty blocks transfer, not applied",
+    "actualRulesPublished": false
+  },
+  "limits": [
+    "No authenticated production test, no deployment, no actual Firebase access; existing emulator only demo project.",
+    "No real website availability: staging build must be assembled and run via isolated harness; no auth bypass added to tracked production assets.",
+    "No screenshot artifact generated. Desktop and one mobile viewport interaction tested, not a comprehensive visual or accessibility audit.",
+    "No complete character sheet, unreviewed features, full progression, automated damage or spell/feat/mastery effects. HP, order and training manual. No equipment ownership checks, no automatic import or persistence.",
+    "No actual consolidated house-rule document located; no personal data or house rules published.",
+    "Initial test script corrected to reuse previously prepared weapon instead of creating an empty weapon; superseded initial run not counted.",
+    "All unresolved P0/P1 remain active. No Codex, merge, deployment, production Firebase changes or import."
+  ],
+  "homologated": false,
+  "importAllowed": false,
+  "complete": false
+}
