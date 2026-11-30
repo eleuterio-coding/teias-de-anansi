@@ -64,3 +64,6 @@ Ver [relatório](BIBLIOTECA-2.0-SRD-SEMANTICA.md). 2.846 candidatos preservados,
 
 ## Interface experimental SRD
 [Relatório](BIBLIOTECA-2.0-SRD-INTERFACE.md): montagem offline com layout global e rotas protegidas, 6/6 testes Chromium e 185/185 verificações de regressão. Sem site publicado, sessão real, persistência ou importação. Bloqueadores preservados.
+
+## Parecer consolidado de prontidão — 30/11/2026
+[Auditoria de prontidão](BIBLIOTECA-2.0-PRONTIDAO.md): aprovação experimental com ressalvas; nenhum P0/P1 integralmente encerrado. Roadmap restante O1–O4, O5–O7 e O8 separado. Sem importação.
