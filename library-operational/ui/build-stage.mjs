@@ -1,0 +1,20 @@
+// Creates a temporary, offline staging assembly; never edits tracked Hub assets.
+import {readFile,writeFile,cp,mkdir,realpath} from 'node:fs/promises';
+import {resolve,join,relative,sep} from 'node:path';
+import assert from 'node:assert/strict';
+const root=process.cwd(),extractor=resolve(process.argv[2]??''),out=resolve(process.argv[3]??'');
+assert.ok(process.argv.length===4&&out!==root&&!out.startsWith(root+sep),'use a new output directory outside checkout');
+await mkdir(out,{recursive:false});
+const copy=async(src,dest)=>{await mkdir(resolve(dest,'..'),{recursive:true});await cp(src,dest,{recursive:true,errorOnExist:true,force:false})};
+for(const p of ['assets','index.html','library-operational/functional'])await copy(join(root,p),join(out,p));
+for(const p of ['adapters/srd521/functional','organizador-combate/src'])await copy(join(extractor,p),join(out,'extractor-pinned',p));
+for(const f of ['reviewed-data.mjs','functional.mjs'])assert.equal(await readFile(join(out,'library-operational/functional',f),'utf8'),await readFile(join(out,'extractor-pinned/adapters/srd521/functional',f),'utf8'),'shared module mismatch');
+await copy(join(root,'library-operational/ui/experimental-page.mjs'),join(out,'assets/experimental-page.mjs'));
+const path=join(out,'assets/index-reset20261125.js'),s=await readFile(path,'utf8'),anchor='function HubAreaContent({area,role}){';
+assert.equal(s.split(anchor).length,2,'route anchor changed');
+const patch=anchor+'if(area.path==="/personagens/criacao")return Q.jsx(ExperimentalSrdPage,{});if(area.path==="/ferramentas/combate")return Q.jsx("section",{className:"hub-panel",children:Q.jsx(Si,{to:"/personagens/criacao",variant:"primary",children:"Abrir laboratório SRD de criação e combate"})});';
+await writeFile(path,'import {makeExperimentalPage} from "./experimental-page.mjs";\n'+s.replace(anchor,'const ExperimentalSrdPage=makeExperimentalPage(ne);'+patch));
+const html=join(out,'index.html'),doc=await readFile(html,'utf8');
+assert.ok(doc.includes('<head>'));
+await writeFile(html,doc.replace('<head>',"<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"connect-src 'none'; form-action 'none'; worker-src 'none'; frame-src 'none'\">"));
+console.log('Isolated staging build assembled: original route guard and global CSS preserved; network connections denied.');
