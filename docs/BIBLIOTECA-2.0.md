@@ -58,3 +58,6 @@ Ver [relatório](BIBLIOTECA-2.0-SRD-SEMANTICA.md). 2.846 candidatos preservados,
 
 ## Categorias prioritárias
 [Relatório](BIBLIOTECA-2.0-SRD-PRIORIDADES.md): 191 registros, 240 linhas de progressão, 133 linhas de equipamento confrontadas, 50 relações e 19 casos mecânicos de referência. Suítes reexecutadas 208/208 Hub e 43/43 Extractor. Homologação integral pendente; importação bloqueada.
+
+## Integração funcional experimental SRD
+[Relatório](BIBLIOTECA-2.0-SRD-FUNCIONAL.md): projeção revisada, criação parcial e integração em memória com S.change do Organizador. 15/15 testes Hub, 14/14 Extractor, 164/164 verificações do motor. Regras da Casa segregadas, efeitos pendentes e importação bloqueados. Sem integração de interface, Firebase ou produção.
