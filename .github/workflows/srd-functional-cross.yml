@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: eleuterio-coding/rpg-extractor
-          ref: 9c4a6567bb0152cbb537e3bc117f685416b52cad
+          ref: 188b6f7b3b655eba81415c78778b6813d4625c28
           path: extractor-pinned
           persist-credentials: false
       - uses: actions/setup-node@v5
@@ -22,5 +22,5 @@ jobs:
       - run: |
           cmp library-operational/functional/reviewed-data.mjs extractor-pinned/adapters/srd521/functional/reviewed-data.mjs
           cmp library-operational/functional/functional.mjs extractor-pinned/adapters/srd521/functional/functional.mjs
-          node --test library-operational/functional/functional.test.mjs
+          node --test library-operational/functional/*.test.mjs
           node --test extractor-pinned/adapters/srd521/functional/organizer.test.mjs
