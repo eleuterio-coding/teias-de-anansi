@@ -1,0 +1,102 @@
+{
+  "formato": "hub-fichas-livros-checkpoint/1.0",
+  "data": "2026-12-01",
+  "contrato": "hub-extractor-livros/1.0-candidato",
+  "revisao_hub_testada": "50778cc4244abd3dcf3b7c13b71eef2c6c36eab9",
+  "revisao_extractor_fixada": "99d4ce46114757f1c484380e808db21911e0e2f2",
+  "idioma": "pt-BR",
+  "resultados": {
+    "workflow_fichas": 46704191123,
+    "job": 142845652523,
+    "estado_job": "in_progress",
+    "conclusao_job": null,
+    "etapas": [
+      {
+        "nome": "Set up job",
+        "estado": "completed",
+        "conclusao": "success"
+      },
+      {
+        "nome": "Run actions/checkout@v5",
+        "estado": "completed",
+        "conclusao": "success"
+      },
+      {
+        "nome": "Run actions/setup-node@v5",
+        "estado": "completed",
+        "conclusao": "success"
+      },
+      {
+        "nome": "Run actions/setup-python@v5",
+        "estado": "completed",
+        "conclusao": "success"
+      },
+      {
+        "nome": "Run actions/checkout@v5",
+        "estado": "completed",
+        "conclusao": "success"
+      },
+      {
+        "nome": "Run diff -r contrato-livros extractor-pinned/contrato-livros",
+        "estado": "completed",
+        "conclusao": "success"
+      },
+      {
+        "nome": "Run npm install --no-save --no-package-lock playwright@1.56.1",
+        "estado": "in_progress",
+        "conclusao": null
+      },
+      {
+        "nome": "Run BIBLIOTECA_STAGE=\"$RUNNER_TEMP/biblioteca-stage\" node --test tests/fichas-browser.test.mjs tests/biblioteca-livros-browser.test.mjs",
+        "estado": "pending",
+        "conclusao": null
+      },
+      {
+        "nome": "Post Run actions/checkout@v5",
+        "estado": "pending",
+        "conclusao": null
+      },
+      {
+        "nome": "Post Run actions/setup-python@v5",
+        "estado": "pending",
+        "conclusao": null
+      },
+      {
+        "nome": "Post Run actions/setup-node@v5",
+        "estado": "pending",
+        "conclusao": null
+      },
+      {
+        "nome": "Post Run actions/checkout@v5",
+        "estado": "pending",
+        "conclusao": null
+      }
+    ],
+    "logs_confirmados": null,
+    "regressao_hub": {
+      "run": 46704191022,
+      "total": 105,
+      "aprovados": 105,
+      "js": 67,
+      "python": 10,
+      "emulador": 24,
+      "chromium": 4
+    },
+    "regressao_biblioteca": {
+      "run": 46704190545,
+      "conclusao": "success"
+    },
+    "politica_fontes": {
+      "run": 46704190850,
+      "conclusao": "success"
+    }
+  },
+  "limites": [
+    "Somente 4 entidades fictícias do contrato, 3 escopos; sem classes, espécies ou regras reais extraídas. Seletor genérico por escopo e módulo; não é perfil mecânico completo.",
+    "Um rascunho por aba em sessionStorage, não persistência de produção ou autorização real. Rotas em montagem descartável; dados não devem ser privados ou reais.",
+    "Relações documentais não equivalem a pré-requisitos; escolhas, atributos, progressão e anotações manuais. Sem cálculos, efeitos ou ficha final.",
+    "Sem motor nativo do plugin, sem admissão de livros reais, direitos, schemas específicos e homologação. Todos os P0/P1 preservados. Sem Codex, merge, deploy, importação ou alteração Firebase."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true
+}
