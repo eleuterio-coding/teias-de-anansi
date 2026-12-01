@@ -13,3 +13,6 @@ Localização preliminar na Biblioteca pessoal: arquivos intitulados Livro do Jo
 2. **O5–O7 — Operação isolada.** Reutilizar infraestrutura genérica; integrar apenas registros admitidos, persistência autorizada em homologação, consulta, criação e combate; validar regras, Regras da Casa segregadas, permissões e regressões. Saída: cadeia completa testada sem produção.
 3. **O8 — Decisão final separada.** Auditoria dos gates aplicáveis, aprovação expressa, estratégia de reversão; nenhuma publicação/importação nesta operação.
 Todos os P0/P1 anteriores não resolvidos continuam ativos. Os avanços de infraestrutura continuam evidência no escopo testado, mas os resultados específicos da fonte excluída são retirados da matriz de homologação. Não alterar Firebase, main, PR histórico ou publicação. Sem Codex, merge, deploy ou importação.
+
+## Etapa 3 — Biblioteca experimental de livros
+[Relatório e evidências](BIBLIOTECA-2.0-LIVROS.md). 10/10 armazenamento, 3/3 novos testes Chromium, 105/105 regressão. Infraestrutura isolada, fontes reais bloqueadas, sem homologação operacional. Próximo: admissão documental e validação da primeira exportação real em ambiente privado; integração de autorização e consulta dinâmica antes de produção.
