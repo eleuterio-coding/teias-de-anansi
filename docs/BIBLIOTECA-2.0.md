@@ -30,3 +30,6 @@ Próxima etapa: infraestrutura experimental de integração do Organizador de Co
 
 ## Etapa 7 — Auditoria de prontidão
 [Relatório consolidado](BIBLIOTECA-2.0-PRONTIDAO.md): operação real bloqueada; 6 frentes parciais, 5 abertas, 0 encerradas. Caminho mínimo dentro da etapa 7; nenhuma publicação ou liberação. Checkpoint na raiz.
+
+## Etapa 7 — avanço técnico isolado
+[BIBLIOTECA-2.0-OPERACAO.md](BIBLIOTECA-2.0-OPERACAO.md): catálogo unificado, serviço persistente por contexto, 80/80 estruturais e 12/12 Chromium. Integração UI-escritor e produção continuam bloqueadas.

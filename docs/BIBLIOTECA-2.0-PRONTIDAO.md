@@ -42,3 +42,6 @@ Proposta consultiva para reduzir escopo, não aprovação automática de conteú
 
 ## Consolidação dos logs da auditoria — 01/12/2026
 Execução 46709415885: 70/70 Node (25 contrato, 40 integrados, 5 auditoria — 3 caracterizam limites), zero falhas/ignorados/cancelados; schema independente e divergência das projeções 4/4/7 confirmados nos logs. O job não concluiu com sucesso: instalação Chromium ultrapassou o timeout de 3 minutos, sem executar a nova suíte de navegador. Os 12 cenários da Etapa 6 permanecem evidência anterior, não nova contagem. Regressão geral independente nesta rodada 105/105, incluindo 4 Chromium do Hub. Alteração exclusivamente no workflow, timeout de instalação para 6 min e job para 12 min, revisão 6a07ecdc3b9ce559d629c731d0d224de59403681. [Reexecução](https://github.com/eleuterio-coding/teias-de-anansi/actions/runs/46710270027): estado consultado in_progress, conclusão pendente. Não declarar aprovação sem logs. Parecer de não prontidão e bloqueadores inalterados. Advertência de runtime de setup-python observada; manutenção P2.
+
+## Atualização técnica
+Reexecução 46710270027 aprovada: 70/70 Node, 12/12 Chromium. Nova operação isolada 46712453830: 80/80 Node, 12/12 Chromium. Ver docs/BIBLIOTECA-2.0-OPERACAO.md e operacao-livros-checkpoint.json. Parecer de não prontidão e gates inalterados.
