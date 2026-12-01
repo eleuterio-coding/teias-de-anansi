@@ -24,3 +24,6 @@ Próxima etapa: infraestrutura experimental de integração do Organizador de Co
 
 ## Etapa 5 — Organizador integrado
 [Relatório](BIBLIOTECA-2.0-COMBATE.md): 30/30 estruturais e 9/9 Chromium, modo manual isolado e dados fictícios. Motor existente reutilizado sem mecânica presumida; todos os gates mantidos. Próximo: camada de Regras da Casa com segregação e validação estrutural, sem aplicar conteúdo não revisado.
+
+## Etapa 6 — Regras da Casa
+[Relatório](BIBLIOTECA-2.0-CASA.md): 40/40 estruturais, 12/12 Chromium, regressão 105/105. Ativação consultiva experimental; sem regras reais ou aplicação mecânica. Próximo: auditoria consolidada de prontidão, admissão documental privada e resolução dos gates aplicáveis antes de homologação/publicação separada.
