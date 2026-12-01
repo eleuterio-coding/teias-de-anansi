@@ -21,3 +21,6 @@ Todos os P0/P1 anteriores não resolvidos continuam ativos. Os avanços de infra
 [Relatório](BIBLIOTECA-2.0-FICHAS.md): infraestrutura estrutural validada no escopo sintético: 21/21 estruturais e 6/6 Chromium, confirmados em duas execuções. Nenhum cálculo ou conteúdo real; todos os gates mantidos.
 
 Próxima etapa: infraestrutura experimental de integração do Organizador de Combate, sem mecânicas não revisadas. A validação da Etapa 4 não fecha os bloqueadores de produção.
+
+## Etapa 5 — Organizador integrado
+[Relatório](BIBLIOTECA-2.0-COMBATE.md): 30/30 estruturais e 9/9 Chromium, modo manual isolado e dados fictícios. Motor existente reutilizado sem mecânica presumida; todos os gates mantidos. Próximo: camada de Regras da Casa com segregação e validação estrutural, sem aplicar conteúdo não revisado.
