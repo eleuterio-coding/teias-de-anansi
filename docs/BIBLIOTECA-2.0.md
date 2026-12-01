@@ -33,3 +33,6 @@ Próxima etapa: infraestrutura experimental de integração do Organizador de Co
 
 ## Etapa 7 — avanço técnico isolado
 [BIBLIOTECA-2.0-OPERACAO.md](BIBLIOTECA-2.0-OPERACAO.md): catálogo unificado, serviço persistente por contexto, 80/80 estruturais e 12/12 Chromium. Integração UI-escritor e produção continuam bloqueadas.
+
+## Etapa 7 — interface persistente de laboratório
+[Relatório](BIBLIOTECA-2.0-REMOTO.md): 80/80 Node, 5/5 HTTP, 4/4 Chromium remoto, 12/12 Chromium anterior, 105/105 regressão. Sem fontes reais ou publicação. Bloqueadores mantidos.
