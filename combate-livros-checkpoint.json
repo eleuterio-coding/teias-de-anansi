@@ -87,13 +87,13 @@
     },
     "regressao_hub": {
       "run": 46707087992,
-      "conclusao_confirmada": false,
+      "conclusao_confirmada": true,
       "jobs": [
         {
           "id": 142856076448,
           "nome": "browser-isolated",
-          "estado": "in_progress",
-          "conclusao": null
+          "estado": "completed",
+          "conclusao": "success"
         },
         {
           "id": 142856076972,
@@ -129,8 +129,20 @@
             "# cancelled 0",
             "# skipped 0"
           ]
+        },
+        {
+          "job": 142856076448,
+          "linhas": [
+            "# tests 4",
+            "# pass 4",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
         }
-      ]
+      ],
+      "total": 105,
+      "aprovados": 105
     },
     "politica_fontes": {
       "run": 46707075874,
