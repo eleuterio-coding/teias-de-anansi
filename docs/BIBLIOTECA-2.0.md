@@ -18,4 +18,6 @@ Todos os P0/P1 anteriores não resolvidos continuam ativos. Os avanços de infra
 [Relatório e evidências](BIBLIOTECA-2.0-LIVROS.md). 10/10 armazenamento, 3/3 novos testes Chromium, 105/105 regressão. Infraestrutura isolada, fontes reais bloqueadas, sem homologação operacional. Próximo: admissão documental e validação da primeira exportação real em ambiente privado; integração de autorização e consulta dinâmica antes de produção.
 
 ## Etapa 4 — Fichas experimentais
-[Relatório](BIBLIOTECA-2.0-FICHAS.md): infraestrutura estrutural implementada, validação Chromium nova não confirmada. Nenhum cálculo ou conteúdo real; todos os gates mantidos.
+[Relatório](BIBLIOTECA-2.0-FICHAS.md): infraestrutura estrutural validada no escopo sintético: 21/21 estruturais e 6/6 Chromium, confirmados em duas execuções. Nenhum cálculo ou conteúdo real; todos os gates mantidos.
+
+Próxima etapa: infraestrutura experimental de integração do Organizador de Combate, sem mecânicas não revisadas. A validação da Etapa 4 não fecha os bloqueadores de produção.
