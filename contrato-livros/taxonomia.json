@@ -1,0 +1,108 @@
+{
+  "versao": "hub-taxonomia/1.0-candidata",
+  "escopo": "dnd",
+  "base": "Especificação e Taxonomia de Dados, baseline 17/08/2026, matriz p.31; leitura parcial",
+  "modulos": [
+    {
+      "id": "M01",
+      "nome": "Regras"
+    },
+    {
+      "id": "M02",
+      "nome": "Classes"
+    },
+    {
+      "id": "M03",
+      "nome": "Subclasses"
+    },
+    {
+      "id": "M04",
+      "nome": "Espécies"
+    },
+    {
+      "id": "M05",
+      "nome": "Antecedentes"
+    },
+    {
+      "id": "M06",
+      "nome": "Talentos"
+    },
+    {
+      "id": "M07",
+      "nome": "Maestrias de Arma"
+    },
+    {
+      "id": "M08",
+      "nome": "Monstros"
+    },
+    {
+      "id": "M09",
+      "nome": "Armaduras"
+    },
+    {
+      "id": "M10",
+      "nome": "Armas"
+    },
+    {
+      "id": "M11",
+      "nome": "Equipamentos de Aventura"
+    },
+    {
+      "id": "M12",
+      "nome": "Ferramentas"
+    },
+    {
+      "id": "M13",
+      "nome": "Montarias e Veículos"
+    },
+    {
+      "id": "M14",
+      "nome": "Comércio e Despesas"
+    },
+    {
+      "id": "M15",
+      "nome": "Bugigangas"
+    },
+    {
+      "id": "M16",
+      "nome": "Itens Mágicos"
+    },
+    {
+      "id": "M17",
+      "nome": "Magias"
+    },
+    {
+      "id": "M18",
+      "nome": "Planos e Cosmologia"
+    },
+    {
+      "id": "M19",
+      "nome": "Grupos e Facções"
+    },
+    {
+      "id": "M20",
+      "nome": "Idiomas"
+    },
+    {
+      "id": "M21",
+      "nome": "Lendas & Personalidades"
+    },
+    {
+      "id": "M22",
+      "nome": "Locais & Assentamentos"
+    },
+    {
+      "id": "M23",
+      "nome": "Divindades, Religiões & Cultos"
+    },
+    {
+      "id": "M24",
+      "nome": "História & Cronologia"
+    },
+    {
+      "id": "M25",
+      "nome": "Bastiões"
+    }
+  ],
+  "observacao": "Perfil D&D; outros sistemas preservam seus próprios módulos e não são classificados automaticamente."
+}
