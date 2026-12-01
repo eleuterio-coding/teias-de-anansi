@@ -1,0 +1,265 @@
+{
+  "formato": "hub-prontidao-livros-checkpoint/1.0",
+  "data": "2026-12-01",
+  "idioma": "pt-BR",
+  "revisoes": {
+    "hub_auditado": "65dad2adca3e7b49c033e4e206bf94664a7a9dfe",
+    "hub_testado": "06e03dc1f343cc95e327483e06f0cd868f005126",
+    "extractor": "d764a0782c1ed22fec12393d835024d6b470bdce",
+    "auditoria_historica": "18771cca667a24ea8ae8da2e1c91d3e9ac03e65c"
+  },
+  "parecer": "infraestrutura_experimental_validada_sem_prontidao_operacional",
+  "gates": [
+    {
+      "prioridade": "P0",
+      "frente": "Autenticação e autorização por vínculos reais",
+      "estado": "parcial",
+      "evidencia": "O1 histórico, operational-fixture.rules, testes de perfis/revogação no demo e guard de rota; sessões NF/OF sintéticas.",
+      "criterio": "Definir visibilidade e política de campanha expressamente; testar perfil, vínculo, revogação e negações reais em ambiente autorizado."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Regras efetivas de backend",
+      "estado": "parcial",
+      "evidencia": "Modelo de emulador separado, não regras efetivamente publicadas; leitura da versão efetiva atual não realizada.",
+      "criterio": "Obter revisão efetiva, confrontar regras combinadas, IAM/Storage quando aplicáveis; testar autorização do escritor e leitura por vínculo."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Proveniência externa e direitos",
+      "estado": "aberto",
+      "evidencia": "SOURCE-POLICY.json approvedSources vazio; origem declarada/hash não autenticam livro; acesso aos originais recusado.",
+      "criterio": "Identificar bytes, idioma PT-BR, edição, publicação, páginas, hash e direito de uso/distribuição por recorte; repositórios públicos sem material privado."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Contrato bilateral oficial",
+      "estado": "parcial",
+      "evidencia": "Sete arquivos contrato-livros idênticos; schema, validador, gerador Python sintético e testes. Idioma declarado não prova idioma do livro.",
+      "criterio": "Revisar especificação integral e exportação nativa do plugin; tipos específicos do recorte, relações entre pacotes/revisões, aceite explícito e controle de aprovação externo."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Testes independentes das regras oficiais",
+      "estado": "aberto",
+      "evidencia": "Testes de transporte/estrutura e schema independente aprovados; nenhuma regra de livro confrontada com original.",
+      "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Ponte confiável diagnóstico–persistência",
+      "estado": "parcial",
+      "evidencia": "store.mjs valida bytes e documento sintético, CAS, histórico, rollback; ponte legada diagnostic-bridge apenas metadados de diagnóstico.",
+      "criterio": "Admissão independente, escritor autorizado, persistência transacional privada e auditoria; nenhuma confiança em flag do cliente."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Adaptador de produção/escritor confiável",
+      "estado": "aberto",
+      "evidencia": "createEmulatorStore demo-only; backend real inexistente para fluxo PT-BR; nenhuma mudança produção.",
+      "criterio": "Escolher backend confiável, políticas efetivas, revogação, auditoria, backup e rollback testados em homologação."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Consulta persistente de registros reais",
+      "estado": "parcial",
+      "evidencia": "Arquivo local reaberto; UI usa projeções estáticas, não consulta dinâmica; fichas e regras por aba, combate memória.",
+      "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Categorização, pesquisa, filtros, apresentação e inconsistências",
+      "estado": "parcial",
+      "evidencia": "25 módulos no candidato e filtros sintéticos; outros sistemas namespace provisório.",
+      "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Fidelidade documental e execução mecânica",
+      "estado": "aberto",
+      "evidencia": "Atributos/escolhas/PV/ataques manuais e regras consultivas; não existe ficha final ou execução validada em livro.",
+      "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Mapeamento conservador XDMG (histórico)",
+      "estado": "aberto",
+      "evidencia": "Diagnóstico legado 3 candidatos de 2741; não constitui livro original, nem fonte admissível.",
+      "criterio": "Manter segregado; revisar somente se o Livro do Mestre original for admitido e o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza."
+    }
+  ],
+  "contagem": {
+    "parcial": 6,
+    "aberto": 5,
+    "encerrado": 0
+  },
+  "fontes": {
+    "admitidas": 0,
+    "leituras_recusadas": [
+      "Livro do Jogador.pdf",
+      "Hub de RPG - Especificação e Taxonomia de Dados -DnD 5e e 5.5e.docx",
+      "Regras da Casa 5.5eE.docx"
+    ],
+    "motivo": "This Project file does not have an authorized raw-byte materialization path.",
+    "conteudo_real_incorporado": false
+  },
+  "checkpoints_anteriores_identicos": 5,
+  "arquivos_contrato_identicos": 7,
+  "resultados": {
+    "auditoria": {
+      "run": 46709415885,
+      "job": 142864482589,
+      "estado": "in_progress",
+      "conclusao": null,
+      "etapas": [
+        {
+          "nome": "Set up job",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/setup-node@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/setup-python@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Validar contrato e fluxo estrutural",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Montar ambiente isolado",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Instalar Playwright",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Instalar Chromium",
+          "estado": "in_progress",
+          "conclusao": null
+        },
+        {
+          "nome": "Interações reais Chromium",
+          "estado": "pending",
+          "conclusao": null
+        },
+        {
+          "nome": "Post Run actions/checkout@v5",
+          "estado": "pending",
+          "conclusao": null
+        },
+        {
+          "nome": "Post Run actions/setup-python@v5",
+          "estado": "pending",
+          "conclusao": null
+        },
+        {
+          "nome": "Post Run actions/setup-node@v5",
+          "estado": "pending",
+          "conclusao": null
+        },
+        {
+          "nome": "Post Run actions/checkout@v5",
+          "estado": "pending",
+          "conclusao": null
+        }
+      ],
+      "logs_confirmados": null,
+      "estruturais_confirmados": null,
+      "chromium_confirmados": null,
+      "aprovada_integralmente": false
+    },
+    "regressao": {
+      "run": 46709429308,
+      "aprovados": 105,
+      "jobs": [
+        {
+          "job": 142864531189,
+          "nome": "browser-isolated",
+          "conclusao": "success",
+          "logs": [
+            "# tests 4",
+            "# pass 4",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142864531539,
+          "nome": "firestore-emulator",
+          "conclusao": "success",
+          "logs": [
+            "# tests 24",
+            "# pass 24",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142864531837,
+          "nome": "regression",
+          "conclusao": "success",
+          "logs": [
+            "# tests 67",
+            "# pass 67",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "Ran 10 tests in 0.081s"
+          ]
+        }
+      ]
+    },
+    "politica": {
+      "run": 46709415525,
+      "conclusao": "success"
+    },
+    "extractor_contrato_historico": {
+      "run": 46698397844,
+      "job": 142824732639,
+      "aprovados": 25,
+      "observacao": "logs anteriores relidos; mesmos blobs, revalidação cruzada na CI do Hub; não é regressão integral do motor Extractor"
+    }
+  },
+  "achados": [
+    "Projeções montadas em gerações diferentes: Biblioteca/ficha 4 registros e geração 1; combate 7 e geração 2. Consulta não dinâmica.",
+    "Revisão de entidade invalida ficha e validação de histórico de regras; reversão pode restabelecer referência. Dependência do contrato exige alvo local no pacote e não fixa revisão do alvo. Combatente preparado mantém revisão anterior; ação start não reconcilia catálogo atualizado. Definir snapshot consistente e política de atualização/revogação.",
+    "Contexto consultivo por campanha não é vínculo permanente de ficha/sessão. Regras históricas dependem do catálogo corrente, sem migração silenciosa. Prioridade não resolve conflito semântico.",
+    "Validador exige fixture e flags; guarda de fontes verifica política e caminhos/workflows, não comprova origem documental nem idioma. Conteúdo real deve passar por admissão independente. Política de origem ainda não tem campo de idioma; contrato exige pt-BR.",
+    "Armazenamento local sem banco multiusuário, autenticação sintética sem verificação real; limite 32 MiB/200 eventos e trava manual após falha abrupta. Nenhuma implantação, integração efetiva Firebase ou segurança de produção certificada."
+  ],
+  "caminho_minimo": [
+    "Admissão privada: disponibilizar Livro do Jogador em PT-BR da edição escolhida e especificação integral; documento Regras da Casa se necessário ao recorte. Registrar hash, idioma, páginas e direitos, separar edições. Não exigir todos os livros nem todos os módulos para piloto.",
+    "Executar extrator nativo em lote pequeno do livro, validar contrato e fidelidade contra páginas; aprovar formalmente escopo e contrato, sem exportar texto privado ao GitHub público. Proposta de piloto consultivo apenas, sem cálculos/efeitos.",
+    "Em paralelo, aprovar visibilidade; obter regras efetivas e montar escritor/consulta em homologação autorizada, unificar catálogo, política de snapshots e vínculos campanha; persistência, autorização, auditoria/rollback.",
+    "Teste integrado com primeiro pacote real autorizado em ambiente isolado: Mestre/Jogador, negações/revogação, consulta e recuperação, revisões, dependências, visual e acessibilidade; somente automatizar efeitos com oráculos revisados. Não liberar produção antes da decisão explícita separada."
+  ],
+  "decisoes": [
+    "Proposta de primeiro piloto consultivo delimitado por livro e módulo, não autorização de publicação.",
+    "Desdobramento temático dos P0/P1 históricos preservado; nenhuma frente encerrada. P2 DEP0040/manutenção continua acompanhamento.",
+    "Auditoria adiciona testes e workflow, não corrige ou habilita funcionalidades. Caracterizações de limites não contam como gates aprovados."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true
+}

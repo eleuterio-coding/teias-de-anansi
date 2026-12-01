@@ -27,3 +27,6 @@ Próxima etapa: infraestrutura experimental de integração do Organizador de Co
 
 ## Etapa 6 — Regras da Casa
 [Relatório](BIBLIOTECA-2.0-CASA.md): 40/40 estruturais, 12/12 Chromium, regressão 105/105. Ativação consultiva experimental; sem regras reais ou aplicação mecânica. Próximo: auditoria consolidada de prontidão, admissão documental privada e resolução dos gates aplicáveis antes de homologação/publicação separada.
+
+## Etapa 7 — Auditoria de prontidão
+[Relatório consolidado](BIBLIOTECA-2.0-PRONTIDAO.md): operação real bloqueada; 6 frentes parciais, 5 abertas, 0 encerradas. Caminho mínimo dentro da etapa 7; nenhuma publicação ou liberação. Checkpoint na raiz.
