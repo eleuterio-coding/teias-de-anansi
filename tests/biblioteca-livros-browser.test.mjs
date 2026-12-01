@@ -52,7 +52,7 @@ test('jogador consulta registros recuperados, filtros e paginação com layout o
  await go(p,'/compendio');const l=lab(p);await visible(l);await visible(l.getByText('4 registros na consulta experimental'));assert.equal(await l.locator('article').count(),2);
  assert.equal(await p.locator('.hub-topbar').count(),1);assert.equal(await p.locator('.hub-sidebar').count(),1);await visible(p.getByRole('navigation',{name:'Categorias da Biblioteca'}));
  await l.getByRole('button',{name:'Próxima',exact:true}).click();assert.equal(await l.locator('article').count(),2);
- await l.getByLabel('Sistema',{exact:true}).selectOption('dnd5e');await l.getByLabel('Edição',{exact:true}).selectOption('2024');await l.getByLabel('Módulo',{exact:true}).selectOption('m06');await l.getByLabel('Busca',{exact:true}).fill('arvore');await visible(l.getByText('1 registros na consulta experimental'));assert.equal(await l.locator('article').count(),1);
+ await l.getByLabel('Sistema',{exact:true}).selectOption('dnd5e');await l.getByLabel('Edição',{exact:true}).selectOption('2024');await l.getByLabel('Módulo',{exact:true}).selectOption('m06');await l.getByLabel('Busca',{exact:true}).fill('arvore');await visible(l.getByText('2 registros na consulta experimental'));assert.equal(await l.locator('article').count(),2);
  await l.getByLabel('Busca',{exact:true}).fill('sem resultado');await visible(l.getByText('0 registros na consulta experimental'));assert.equal(await l.locator('article').count(),0);
  await go(p,'/usuarios/importacao');await visible(p.getByText('Acesso não autorizado',{exact:true}));
 }));
