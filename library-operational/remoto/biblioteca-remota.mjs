@@ -3,7 +3,7 @@ export function paginaBibliotecaRemota(R){
  const h=R.createElement,init={sistema:'',edicao:'',publicacao:'',modulo:'',busca:'',offset:0,limite:2};
  return function Biblioteca({d,camp}){
   const [f,sf]=R.useState(init),[q,sq]=R.useState(null),[err,se]=R.useState('');
-  R.useEffect(()=>{let live=true;sq(null);se('');pedir('consulta',{campanha:camp,filtros:f}).then(v=>{if(live)sq(v)}).catch(e=>{if(live)se(e.message)});return()=>{live=false}},[camp,d.estado.geracao,d.catalogo.geracao,f]);
+  R.useEffect(()=>{let live=true;sq(null);se('');pedir('consulta',{campanha:camp,filtros:f}).then(v=>{if(live){if(v.geracao!==d.catalogo.geracao)se('Catálogo mudou; atualize do servidor.');else sq(v)}}).catch(e=>{if(live)se(e.message)});return()=>{live=false}},[camp,d.estado.geracao,d.catalogo.geracao,f]);
   const opts=xs=>[...new Set(xs)].sort().map(x=>[x,x]);
   const select=(l,k,options)=>h('label',null,l,h('select',{'aria-label':l,value:f[k],onChange:e=>sf({...f,[k]:e.target.value,offset:0})},h('option',{value:''},'Todos'),...options.map(([v,n])=>h('option',{key:v,value:v},n))));
   const items=d.projection.itens;

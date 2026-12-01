@@ -6,7 +6,7 @@ export function paginaCasaRemota(R){
  return function Casa({papel,d,x,camp,send,busy}){
   const catalogo=d.catalogo,area='biblioteca',e={campanha:camp,sistema:x.meta.sistema,ruleset:x.meta.ruleset,edicao:x.meta.edicao},s={geracao:x.meta.geracao_regras},match=true,escopoAtual=null;
   const admin=papel==='dm'&&!x.desatualizado;
-  [form,sf]=R.useState(blank),[editing,sd]=R.useState(null),[err,sr]=R.useState('');
+  const [form,sf]=R.useState(blank),[editing,sd]=R.useState(null),[err,sr]=R.useState('');
   const run=f=>{sr('');try{f()}catch(x){sr(x.message)}};
   const set=(k,v)=>sf(old=>({...old,[k]:v}));
   const rows=x.regras;

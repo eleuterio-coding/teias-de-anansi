@@ -15,9 +15,9 @@ const fill=(l,n,v)=>l.getByLabel(n,{exact:true}).fill(String(v));
 const select=(l,n,v)=>l.getByLabel(n,{exact:true}).selectOption(v);
 async function go(x,p,route){await p.goto(x.http.origin+'/teias-de-anansi/#'+route,{waitUntil:'domcontentloaded'});await visible(lab(p))}
 async function use(fn){const x=await ambiente(process.env.REMOTO_STAGE),contexts=[],errors=[];try{
- async function page(uid){const c=await browser.newContext({serviceWorkers:'block'});contexts.push(c);if(uid)await c.addCookies([x.http.emitir(uid)]);await c.route('**/*',route=>new URL(route.request().url()).origin===x.http.origin?route.continue():route.abort());const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));return p}
+ async function page(uid){const c=await browser.newContext({serviceWorkers:'block'});contexts.push(c);if(uid)await c.addCookies([x.http.emitir(uid)]);await c.route('**/*',route=>new URL(route.request().url()).origin===x.http.origin?route.continue():route.abort());const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')console.error('Console remoto:',m.text().slice(0,600))});return p}
  await fn(x,page);assert.deepEqual(errors,[]);
- }catch(e){for(const c of contexts)for(const p of c.pages())console.error('Diagnóstico remoto',p.url(),(await p.locator('body').innerText().catch(()=>'' )).slice(0,2200));throw e}finally{for(const c of contexts)await c.close();await x.fechar()}}
+ }catch(e){console.error('Erros da página:',JSON.stringify(errors));for(const c of contexts)for(const p of c.pages())console.error('Diagnóstico remoto',p.url(),(await p.locator('body').innerText().catch(()=>'' )).slice(0,2200));throw e}finally{for(const c of contexts)await c.close();await x.fechar()}}
 async function nova(p,n){const f=ficha(p);await visible(f);await fill(f,'Nome fictício',n);await click(f,'Criar rascunho');await select(f,'Entidade da Biblioteca',{label:'Vínculo fictício · m06'});await click(f,'Vincular entidade')}
 async function save(p){await click(ficha(p),'Guardar ficha no servidor');await visible(ficha(p).getByText('Ficha gravada no servidor.'))}
 test('Chromium HTTP: rota protegida e consulta dinâmica de catálogo, filtros e layout',()=>use(async(x,page)=>{
