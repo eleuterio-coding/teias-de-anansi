@@ -83,5 +83,15 @@ export function abrirBiblioteca(diretorio,{criar=false}={}){
   return {geracao:s.geracao,total:rows.length,itens:rows.slice(offset,offset+limite),publicacoes:[...a.publicacoesAtivas.values()].filter(p=>p.camada===camada),fontes:[...a.ativas.values()].filter(f=>f.camada===camada),ultimo_digest:a.pilhas.get(camada).at(-1)?.digest??null,bloquear_importacao:true,homologado:false};
  }
  function revisoes(camada,id){exigir(['biblioteca','regras_da_casa'].includes(camada)&&hex(id),'identidade inválida');return [...(reconstruir(read(path)).historico.get(key(camada,id))?.values()??[])].map(i=>({id,revisao:i.identidade.revisao_sha256,nome:i.identidade.nome,bloquear_importacao:true}))}
- return Object.freeze({registrar,reverter,consulta,revisoes});
+ function catalogoCriacao(){
+  const s=read(path),a=reconstruir(s);
+  const itens=[...a.catalogo.values()].filter(v=>v.camada==='biblioteca').map(({item:i})=>({
+   id:i.identidade.id,revisao:i.identidade.revisao_sha256,nome:i.identidade.nome,modulo:i.identidade.modulo,subtipo:i.identidade.subtipo,
+   sistema:i.compatibilidade.sistema,ruleset:i.compatibilidade.ruleset,edicao:i.compatibilidade.edicao,
+   publicacao:i.fonte.publicacao_id,fonte:i.fonte.fonte_id,localizadores:i.fonte.localizadores,
+   pendencias:i.controle.pendencias,relacoes:i.relacoes,bloquear_importacao:true
+  }));
+  return {formato:'hub-catalogo-criacao/1.0',modo:'teste_sintetico',geracao:s.geracao,itens,bloquear_importacao:true,homologado:false};
+ }
+ return Object.freeze({registrar,reverter,consulta,revisoes,catalogoCriacao});
 }
