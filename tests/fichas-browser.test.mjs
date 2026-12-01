@@ -54,7 +54,7 @@ async function criar(p){await go(p,'/personagens/criacao');await visible(lab(p))
 test('rota de ficha protegida sem sessão',async()=>withPage('signed-out',async p=>{await go(p,'/personagens/criacao');await visible(p.getByRole('region',{name:'Área protegida do Hub'}));assert.equal(await lab(p).count(),0)}));
 test('jogador cria rascunho por etapas e recupera na rota Fichas',async()=>withPage('player',async p=>{
  await criar(p);assert.equal(await p.locator('.hub-topbar').count(),1);assert.equal(await p.locator('.hub-sidebar').count(),1);
- const sel=lab(p).getByLabel('Entidade da Biblioteca',{exact:true});assert.equal(await sel.locator('option').count(),3);await sel.selectOption({label:'Vínculo fictício · m06'});await click(p,'Vincular entidade');await visible(lab(p).getByText('Página PDF: 1'));
+ const sel=lab(p).getByLabel('Entidade da Biblioteca',{exact:true});assert.equal(await sel.locator('option').count(),process.env.CATALOGO_UNICO==='1'?6:3);await sel.selectOption({label:'Vínculo fictício · m06'});await click(p,'Vincular entidade');await visible(lab(p).getByText('Página PDF: 1'));
  await click(p,'Atributos');await fill(p,'Nome do atributo','Medida fictícia');await fill(p,'Valor informado','17');await click(p,'Adicionar atributo');await visible(lab(p).getByText('17 (informado)'));
  await click(p,'Escolhas');await fill(p,'Nome da escolha','Cor fictícia');await fill(p,'Opções separadas por |','Azul|Verde');await click(p,'Adicionar escolha');await lab(p).getByLabel('Resposta Cor fictícia',{exact:true}).selectOption('Verde');
  await click(p,'Progressão');await fill(p,'Nome do registro','Marco fictício');await fill(p,'Patamar informado','Etapa A');await fill(p,'Notas de progressão','Sem efeito');await click(p,'Adicionar progressão');
