@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {ambiente,A,B,DM,PA,PC,PB,dados,cmd,preparar} from '../library-operational/remoto/harness.mjs';
+const browser=await chromium.launch({headless:true,args:['--disable-background-networking']});
+test.after(()=>browser.close());
+const visible=l=>l.waitFor({state:'visible',timeout:15000});
+const lab=p=>p.getByRole('region',{name:'Operação persistente experimental'});
+const ficha=p=>p.getByRole('region',{name:'Criação experimental PT-BR'});
+const combate=p=>p.getByRole('region',{name:'Organizador experimental PT-BR'});
+const casa=p=>p.getByRole('region',{name:'Regras da Casa experimentais'});
+const lib=p=>p.getByRole('region',{name:'Biblioteca experimental PT-BR'});
+const click=(l,n)=>l.getByRole('button',{name:n,exact:true}).click();
+const fill=(l,n,v)=>l.getByLabel(n,{exact:true}).fill(String(v));
+const select=(l,n,v)=>l.getByLabel(n,{exact:true}).selectOption(v);
+async function go(x,p,route){await p.goto(x.http.origin+'/teias-de-anansi/#'+route,{waitUntil:'domcontentloaded'});await visible(lab(p))}
+async function use(fn){const x=await ambiente(process.env.REMOTO_STAGE),contexts=[],errors=[];try{
+ async function page(uid){const c=await browser.newContext({serviceWorkers:'block'});contexts.push(c);if(uid)await c.addCookies([x.http.emitir(uid)]);await c.route('**/*',route=>new URL(route.request().url()).origin===x.http.origin?route.continue():route.abort());const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));return p}
+ await fn(x,page);assert.deepEqual(errors,[]);
+ }catch(e){for(const c of contexts)for(const p of c.pages())console.error('Diagnóstico remoto',p.url(),(await p.locator('body').innerText().catch(()=>'' )).slice(0,2200));throw e}finally{for(const c of contexts)await c.close();await x.fechar()}}
+async function nova(p,n){const f=ficha(p);await visible(f);await fill(f,'Nome fictício',n);await click(f,'Criar rascunho');await select(f,'Entidade da Biblioteca',{label:'Vínculo fictício · m06'});await click(f,'Vincular entidade')}
+async function save(p){await click(ficha(p),'Guardar ficha no servidor');await visible(ficha(p).getByText('Ficha gravada no servidor.'))}
+test('Chromium HTTP: rota protegida e consulta dinâmica de catálogo, filtros e layout',()=>use(async(x,page)=>{
+ const anon=await page(null);await anon.goto(x.http.origin+'/teias-de-anansi/#/compendio');await visible(anon.getByRole('region',{name:'Área protegida do Hub'}));assert.equal(await lab(anon).count(),0);
+ await preparar(x);const p=await page(PA);await go(x,p,'/compendio');await visible(lib(p).getByText('7 registros na consulta experimental'));assert.equal(await p.locator('.hub-sidebar').count(),1);assert.equal(await p.locator('.hub-topbar').count(),1);await visible(p.getByRole('navigation',{name:'Categorias da Biblioteca'}));
+ await select(lib(p),'Módulo','m08');await visible(lib(p).getByText('1 registros na consulta experimental'));await visible(lib(p).getByText('Criatura fictícia',{exact:true}));await select(lib(p),'Módulo','');await fill(lib(p),'Busca','Revisão fictícia atualizada');await visible(lib(p).getByText('0 registros na consulta experimental'));x.revisar();await click(lab(p),'Atualizar do servidor');await visible(lib(p).getByText('1 registros na consulta experimental'));await visible(lib(p).getByText('Revisão fictícia atualizada',{exact:true}));
+}));
+test('Chromium HTTP: dois jogadores da mesma campanha, recuperação sem armazenamento por aba e edição concorrente',()=>use(async(x,page)=>{
+ await preparar(x);const a=await page(PA),c=await page(PC);await go(x,a,'/personagens/criacao');await nova(a,'Ficha A');await go(x,c,'/personagens/criacao');await nova(c,'Ficha C');await save(a);
+ await click(ficha(c),'Guardar ficha no servidor');await visible(lab(c).getByRole('alert').filter({hasText:'Conflito de geração'}).first());await click(lab(c),'Atualizar do servidor');await save(c);
+ const a2=await page(PA);await go(x,a2,'/personagens/fichas');await visible(ficha(a2));await select(ficha(a2),'Recuperar ficha',{label:'Ficha A'});await visible(ficha(a2).getByText('Revisão em edição: 1'));assert.equal(await ficha(a2).getByLabel('Recuperar ficha').locator('option').count(),2);assert.equal(await a2.evaluate(()=>sessionStorage.getItem('hub-ficha-fixture-v1')),null);
+ await click(ficha(a2),'Identificação');await fill(ficha(a2),'Nome do rascunho','Ficha A revisada');await save(a2);await visible(ficha(a2).getByText('Revisão em edição: 2'));
+ await go(x,c,'/personagens/fichas');await select(ficha(c),'Recuperar ficha',{label:'Ficha C'});assert.equal(await ficha(c).getByLabel('Recuperar ficha').locator('option').count(),2);
+}));
+test('Chromium HTTP: Mestre cria contexto, regra, ficha transferida e combate recuperado após reinício',()=>use(async(x,page)=>{
+ const dm=await page(DM);await go(x,dm,'/compendio');await select(lab(dm),'Escopo do novo contexto',{label:'dnd5e · 2024'});await click(lab(dm),'Abrir contexto');await visible(casa(dm));
+ await fill(casa(dm),'Título fictício','Regra fictícia');await fill(casa(dm),'Texto fictício da regra','Sem efeito');await fill(casa(dm),'Chave de conflito','teste-alvo');await click(casa(dm),'Cadastrar regra');await visible(casa(dm).getByText('Regra fictícia',{exact:true}));await click(casa(dm),'Ativar Regra fictícia');await visible(casa(dm).getByText('1 regras consultivas ativas'));
+ const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha transferida');await save(p);await go(x,dm,'/ferramentas/combate');await visible(combate(dm));await click(combate(dm),'Preparar sessão');await visible(combate(dm).getByRole('table'));await click(combate(dm),'Adicionar combatente');await select(combate(dm),'Origem','ficha');await select(combate(dm),'Ficha persistida',{label:'Ficha transferida'});await fill(combate(dm),'Iniciativa informada',12);await fill(combate(dm),'PVs totais',20);await fill(combate(dm),'PVs atuais',13);await click(combate(dm),'Confirmar combatente');await visible(combate(dm).getByRole('button',{name:'Ficha transferida',exact:true}));await click(combate(dm),'Iniciar combate');await visible(combate(dm).getByText(/Rodada 1 · Ficha transferida/));await click(combate(dm),'Ficha transferida');await fill(combate(dm),'PV atual adjudicado',7);await click(combate(dm),'Registrar PV informado');await visible(combate(dm).getByRole('table').getByText('7',{exact:true}));
+ await x.reiniciar();const dm2=await page(DM);await go(x,dm2,'/ferramentas/combate');await visible(combate(dm2));const sel=combate(dm2).getByLabel('Recuperar combate');await visible(sel);await sel.selectOption({index:1});await visible(combate(dm2).getByText(/Rodada 1 · Ficha transferida/));assert.equal(await combate(dm2).getByRole('progressbar',{name:'PV de Ficha transferida'}).evaluate(e=>e.value),7);await visible(combate(dm2).getByText('Regras consultivas fixadas: 1 · Aplicação bloqueada'));
+}));
+test('Chromium HTTP: revogação e campanha alheia bloqueiam consulta, sem expor outras fichas',()=>use(async(x,page)=>{
+ const dm=await preparar(x),a=await page(PA),c=await page(PC);await go(x,a,'/compendio');await visible(lib(a).getByText('7 registros na consulta experimental'));await select(lab(a),'Campanha autorizada','teste-campanha-b');await visible(lab(a).getByRole('alert'));assert.equal(await lib(a).count(),0);await select(lab(a),'Campanha autorizada','teste-campanha-a');await visible(lib(a).getByText('7 registros na consulta experimental'));await cmd(x,dm,{tipo:'revogar',uid:PA});await click(lab(a),'Atualizar do servidor');await visible(lab(a).getByRole('alert'));assert.equal(await lib(a).count(),0);
+ await go(x,c,'/compendio');await visible(lib(c).getByText('7 registros na consulta experimental'));
+}));
