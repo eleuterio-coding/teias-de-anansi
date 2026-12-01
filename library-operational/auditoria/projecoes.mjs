@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const path=resolve(process.argv[2]);
+const load=async n=>import(pathToFileURL(join(path,'assets',n)).href);
+const b=(await load('biblioteca-dados.mjs')).dados;
+const f=(await load('ficha-catalogo.mjs')).catalogo;
+const c=(await load('combate-catalogo.mjs')).catalogo;
+assert.equal(b.projection.total,4);assert.equal(f.itens.length,4);assert.equal(c.itens.length,7);
+assert.equal(f.geracao,1);assert.equal(c.geracao,2);
+assert.equal(c.homologado,false);assert.equal(c.bloquear_importacao,true);
+console.log('LIMITE DOCUMENTADO: projeções da Biblioteca/ficha = 4, combate = 7; gerações 1 e 2. Não representa catálogo único em tempo real.');
