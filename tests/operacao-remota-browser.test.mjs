@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 import {ambiente,A,B,DM,PA,PC,PB,dados,cmd,preparar} from '../library-operational/remoto/harness.mjs';
 const browser=await chromium.launch({headless:true,args:['--disable-background-networking']});
 test.after(()=>browser.close());
@@ -52,4 +53,19 @@ test('Chromium HTTP: histórico navegável, revisão completa, teclado e layout 
  assert.equal(await p.locator('.hub-sidebar').count(),1);assert.equal(await p.locator('.hub-topbar').count(),1);
  const dimensions=await area.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,JSON.stringify(dimensions));
  const m=await page(DM);await go(x,m,'/compendio');const ma=m.getByRole('region',{name:'Histórico persistente'});await select(ma,'Tipo de histórico','operacoes');await visible(ma.getByText('3 registros históricos'));await ma.locator('summary').filter({hasText:'Auditoria transacional da campanha'}).click();await visible(ma.locator('pre').filter({hasText:'operacao.ficha'}));
+}));
+
+test('Chromium HTTP: auditoria automatizada de acessibilidade do histórico e layout global',()=>use(async(x,page)=>{
+ const dm=await preparar(x);await cmd(x,dm,{tipo:'sessao',id:'auditada',contexto:'contexto-a'});
+ const p=await page(DM);await go(x,p,'/compendio');const area=p.getByRole('region',{name:'Histórico persistente'});await select(area,'Tipo de histórico','operacoes');await visible(area.getByText('2 registros históricos'));
+ await area.locator('summary').first().click();await visible(area.locator('pre').first());
+ for(const width of [1440,390]){
+  await p.setViewportSize({width,height:900});
+  const scan=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  const findings=scan.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));console.log('AUDITORIA_GLOBAL '+width+' '+JSON.stringify(findings));
+  const target=await new AxeBuilder({page:p}).include('[aria-label="Histórico persistente"]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  const local=target.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));console.log('AUDITORIA_HISTORICO '+width+' '+JSON.stringify(local));
+  assert.equal(local.filter(v=>v.impact==='critical'||v.impact==='serious').length,0,JSON.stringify(local));
+  const dimensions=await area.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,JSON.stringify(dimensions));
+ }
 }));

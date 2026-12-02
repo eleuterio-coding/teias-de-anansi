@@ -68,7 +68,7 @@ export function abrirConjunto(diretorio,{S,E,criar=false,antesCommitFixture=null
    auditoria:()=>tx(false,(_s,a)=>a),
    backup:()=>tx(false,(s,a)=>{const dados={formato:'hub-backup-sintetico/1.0',snapshot:s,auditoria:a,homologado:false,bloquear_importacao:true};return {dados,sha256:hash(dados)}}),
    restaurarFixture(backup){const b=backup?.dados;check(b?.formato==='hub-backup-sintetico/1.0'&&b.homologado===false&&b.bloquear_importacao===true&&hash(b)===backup.sha256,'Backup inválido');verify(b.snapshot,b.auditoria);workspace(S,E,b.snapshot,()=>true);
-    return tx(true,(s,a)=>{check(criar&&a.length===0&&hash(s)===hash(workspace(S,E,null,w=>w.snapshot())),'Restauração exige banco novo e vazio');put(b.snapshot);for(const e of b.auditoria)db.prepare('INSERT INTO auditoria VALUES(?,?)').run(e.seq,JSON.stringify(e));record(b.auditoria,b.snapshot,b.snapshot,'conjunto.restaurar','harness',null)})},
+    tx(true,(s,a)=>{check(criar&&a.length===0&&hash(s)===hash(workspace(S,E,null,w=>w.snapshot())),'Restauração exige banco novo e vazio');put(b.snapshot);for(const e of b.auditoria)db.prepare('INSERT INTO auditoria VALUES(?,?)').run(e.seq,JSON.stringify(e));record(b.auditoria,b.snapshot,b.snapshot,'conjunto.restaurar','harness',null)});tokens.clear()},
    fechar(){tokens.clear();db.close()}
   });
  }catch(e){db.close();throw e}
