@@ -35,3 +35,16 @@ test('HTTP: catálogo consultado ao vivo, revisão fixada e recuperação de com
  const before=(await dados(x,dm)).estado;x.revisar();const d=await dados(x,dm);assert.equal(d.catalogo.geracao,2);assert.equal(d.estado.contextos[0].desatualizado,true);assert.equal(d.estado.fichas[0].revisoes[0].meta.geracao_catalogo,1);
  const q=await request(x,dm,'consulta',{campanha:A,filtros:{busca:'Revisão fictícia atualizada'}});assert.equal(q.body.total,1);await x.reiniciar();dm=x.http.emitir(DM);const restored=(await dados(x,dm)).estado.sessoes[0];assert.deepEqual(restored.estado,before.sessoes[0].estado);await cmd(x,dm,{tipo:'acao',sessao:'s',acao:{type:'end'}});const g=(await dados(x,dm)).estado.geracao;assert.equal((await request(x,dm,'comando',{campanha:A,geracao:g,comando:{tipo:'acao',sessao:'s',acao:{type:'start'}}})).status,409);
 }));
+
+test('HTTP: histórico integral de catálogo e fichas, autorização e auditoria por campanha',()=>use(async x=>{
+ const dm=await preparar(x),pa=x.http.emitir(PA),pc=x.http.emitir(PC);
+ const hist=async(cookie,tipo,campanha=A,offset=0,limite=10)=>request(x,cookie,'historico',{campanha,filtro:{tipo,offset,limite}});
+ await cmd(x,pa,ficha(x,'a','Ficha A'));await cmd(x,pa,ficha(x,'a','Ficha A revisada',1));await cmd(x,pc,ficha(x,'c','Ficha C'));
+ await cmd(x,dm,{tipo:'sessao',id:'historica',contexto:'contexto-a'});await cmd(x,dm,{tipo:'incluir',sessao:'historica',combatente:manual(),ficha_ref:null});
+ x.revisar();
+ const cat=await hist(pa,'catalogo');assert.equal(cat.status,200);assert.equal(cat.body.total,8);assert.equal(cat.body.itens.filter(i=>i.dados.ativa===false).length,1);
+ const fa=await hist(pa,'fichas');assert.deepEqual(fa.body.itens.map(i=>i.dados.ficha.nome),['Ficha A','Ficha A revisada']);assert.equal((await hist(pa,'fichas',A,1,1)).body.itens.length,1);
+ assert.equal((await hist(pc,'fichas')).body.total,1);assert.equal((await hist(pa,'fichas',B)).status,403);assert.equal((await hist(pa,'operacoes')).status,403);assert.equal((await hist(pa,'combate')).status,403);assert.equal((await hist(pa,'regras')).status,403);
+ const ops=await hist(dm,'operacoes');assert.equal(ops.status,200);assert.equal(ops.body.total,6);assert.ok(ops.body.auditoria.every(e=>e.campanha===A));assert.equal(ops.body.auditoria.length,6);
+ const b=await hist(dm,'combate');assert.equal(b.body.total,2);assert.equal(b.body.itens[0].dados.estado.motor.combat.units.length,0);assert.equal(b.body.itens[1].dados.estado.motor.combat.units.length,1);
+}));

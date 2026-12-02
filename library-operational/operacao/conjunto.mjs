@@ -51,6 +51,7 @@ export function abrirConjunto(diretorio,{S,E,criar=false,antesCommitFixture=null
    reverter:(...args)=>change('biblioteca.reverter','harness',null,w=>w.biblioteca.reverter(...args)),
    consulta:(...args)=>read(w=>w.biblioteca.consulta(...args)),
    revisoes:(...args)=>read(w=>w.biblioteca.revisoes(...args)),
+   historicoCompleto:()=>read(w=>w.biblioteca.historicoCompleto()),
    catalogoCriacao:()=>read(w=>w.biblioteca.catalogoCriacao())
   });
   const op=Object.freeze({
@@ -58,7 +59,8 @@ export function abrirConjunto(diretorio,{S,E,criar=false,antesCommitFixture=null
    executar(t,c,g,cmd){const uid=auth(t);return change('operacao.'+String(cmd?.tipo),uid,c,w=>w.op.executar(w.op.sessaoFixture(uid),c,g,cmd))},
    consultarCatalogo:(...args)=>opRead('consultarCatalogo',...args),
    consultarEstado:(...args)=>opRead('consultarEstado',...args),
-   consultarDados:(...args)=>opRead('consultarDados',...args)
+   consultarDados:(...args)=>opRead('consultarDados',...args),
+   consultarHistorico(t,c,f){return tx(false,(s,a)=>workspace(S,E,s,w=>{const v=w.op.consultarHistorico(w.op.sessaoFixture(auth(t)),c,f);if(f.tipo==='operacoes')v.auditoria=a.filter(e=>e.campanha===c);return v}))}
   });
   return Object.freeze({biblioteca,op,
    // Apenas harness Node confiável; nunca expor callback, backup ou restauração por HTTP.

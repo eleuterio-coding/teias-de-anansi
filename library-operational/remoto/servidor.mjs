@@ -29,6 +29,7 @@ export async function servirLaboratorio(stage,op){
     const x=await body(req);
     if(u.pathname==='/api/dados'){exact(x,['campanha']);return send(res,200,{...op.consultarDados(s.token,x.campanha),taxonomia})}
     if(u.pathname==='/api/consulta'){exact(x,['campanha','filtros']);return send(res,200,op.consultarCatalogo(s.token,x.campanha,x.filtros))}
+    if(u.pathname==='/api/historico'){exact(x,['campanha','filtro']);return send(res,200,op.consultarHistorico(s.token,x.campanha,x.filtro))}
     if(u.pathname==='/api/comando'){exact(x,['campanha','geracao','comando']);return send(res,200,op.executar(s.token,x.campanha,x.geracao,x.comando))}
     return send(res,404,{erro:'Operação inexistente'});
    }

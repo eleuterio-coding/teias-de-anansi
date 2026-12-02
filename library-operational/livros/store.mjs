@@ -83,6 +83,12 @@ export function abrirBiblioteca(diretorio,{criar=false}={}){
   return {geracao:s.geracao,total:rows.length,itens:rows.slice(offset,offset+limite),publicacoes:[...a.publicacoesAtivas.values()].filter(p=>p.camada===camada),fontes:[...a.ativas.values()].filter(f=>f.camada===camada),ultimo_digest:a.pilhas.get(camada).at(-1)?.digest??null,bloquear_importacao:true,homologado:false};
  }
  function revisoes(camada,id){exigir(['biblioteca','regras_da_casa'].includes(camada)&&hex(id),'identidade inválida');return [...(reconstruir(read(path)).historico.get(key(camada,id))?.values()??[])].map(i=>({id,revisao:i.identidade.revisao_sha256,nome:i.identidade.nome,bloquear_importacao:true}))}
+ function historicoCompleto(){
+  const a=reconstruir(read(path)),rows=[];
+  for(const [k,versions] of a.historico){const [camada,id]=JSON.parse(k);if(camada!=='biblioteca')continue;
+   for(const [rev,item] of versions)rows.push({id,revisao:rev,ativa:a.catalogo.get(k)?.item.identidade.revisao_sha256===rev,item});
+  }return rows;
+ }
  function catalogoCriacao(){
   const s=read(path),a=reconstruir(s);
   const itens=[...a.catalogo.values()].filter(v=>v.camada==='biblioteca').map(({item:i})=>({
@@ -93,5 +99,5 @@ export function abrirBiblioteca(diretorio,{criar=false}={}){
   }));
   return {formato:'hub-catalogo-criacao/1.0',modo:'teste_sintetico',geracao:s.geracao,itens,bloquear_importacao:true,homologado:false};
  }
- return Object.freeze({registrar,reverter,consulta,revisoes,catalogoCriacao});
+ return Object.freeze({registrar,reverter,consulta,revisoes,historicoCompleto,catalogoCriacao});
 }

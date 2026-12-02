@@ -42,3 +42,14 @@ test('Chromium HTTP: revogação e campanha alheia bloqueiam consulta, sem expor
  const dm=await preparar(x),a=await page(PA),c=await page(PC);await go(x,a,'/compendio');await visible(lib(a).getByText('7 registros na consulta experimental'));await select(lab(a),'Campanha autorizada','teste-campanha-b');await visible(lab(a).getByRole('alert'));assert.equal(await lib(a).count(),0);await select(lab(a),'Campanha autorizada','teste-campanha-a');await visible(lib(a).getByText('7 registros na consulta experimental'));await cmd(x,dm,{tipo:'revogar',uid:PA});await click(lab(a),'Atualizar do servidor');await visible(lab(a).getByRole('alert'));assert.equal(await lib(a).count(),0);
  await go(x,c,'/compendio');await visible(lib(c).getByText('7 registros na consulta experimental'));
 }));
+
+test('Chromium HTTP: histórico navegável, revisão completa, teclado e layout estreito',()=>use(async(x,page)=>{
+ const dm=await preparar(x),pa=x.http.emitir(PA);await cmd(x,pa,{tipo:'ficha',id:'hist',contexto:'contexto-a',revisao_esperada:0,ficha:x.ficha('Primeira versão')});await cmd(x,pa,{tipo:'ficha',id:'hist',contexto:'contexto-a',revisao_esperada:1,ficha:x.ficha('Segunda versão')});
+ const p=await page(PA);await p.setViewportSize({width:390,height:844});await go(x,p,'/personagens/fichas');
+ const area=p.getByRole('region',{name:'Histórico persistente'});await select(area,'Tipo de histórico','fichas');await visible(area.getByText('2 registros históricos'));
+ const summary=area.locator('summary').filter({hasText:'Primeira versão'});await summary.focus();await p.keyboard.press('Enter');assert.equal(await summary.evaluate(e=>e.parentElement.open),true);
+ await visible(area.locator('pre').filter({hasText:'Primeira versão'}));assert.equal(await area.getByLabel('Tipo de histórico').locator('option[value="operacoes"]').count(),0);
+ assert.equal(await p.locator('.hub-sidebar').count(),1);assert.equal(await p.locator('.hub-topbar').count(),1);
+ const dimensions=await area.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,JSON.stringify(dimensions));
+ const m=await page(DM);await go(x,m,'/compendio');const ma=m.getByRole('region',{name:'Histórico persistente'});await select(ma,'Tipo de histórico','operacoes');await visible(ma.getByText('3 registros históricos'));await ma.locator('summary').filter({hasText:'Auditoria transacional da campanha'}).click();await visible(ma.locator('pre').filter({hasText:'operacao.ficha'}));
+}));

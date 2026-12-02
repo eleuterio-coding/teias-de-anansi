@@ -92,5 +92,17 @@ export function abrirOperacao(diretorio,{biblioteca,S,E,criar=false}){
   return clone({geracao:eventos.length,geracao_catalogo,contextos:s.contextos.filter(x=>x.campanha===campanha).map(x=>({id:x.id,meta:meta(x),desatualizado:x.catalogo.geracao!==geracao_catalogo,regras:consultar(x.regras,x.catalogo,{campanha,...x.escopo}).filter(r=>m.papel==='dm'||r.ativa).map(r=>m.papel==='dm'?r:{id:r.id,atual:r.atual,ativa:true,aplicada:false})})),fichas:s.fichas.filter(f=>f.campanha===campanha&&(m.papel==='dm'||f.dono===m.uid)),sessoes:m.papel==='dm'?s.sessoes.filter(b=>b.campanha===campanha).map(b=>({...b,resumo:api.resumo(b.estado,ctx(s,campanha,b.contexto).catalogo)})):[],homologado:false,bloquear_importacao:true});
  }
  function consultarDados(token,campanha){const estado=consultarEstado(token,campanha),catalogo=biblioteca.catalogoCriacao(),projection=consultarCatalogo(token,campanha,{limite:100});check(estado.geracao_catalogo===catalogo.geracao&&projection.geracao===catalogo.geracao&&projection.total===catalogo.itens.length,'Catálogo mudou ou excede limite de laboratório');return {estado,catalogo,projection}}
- return Object.freeze({sessaoFixture,executar,consultarCatalogo,consultarEstado,consultarDados});
+ function consultarHistorico(token,campanha,filtro){
+  exact(filtro,['tipo','offset','limite']);const {tipo,offset,limite}=filtro;
+  check(['catalogo','fichas','regras','combate','operacoes'].includes(tipo)&&Number.isSafeInteger(offset)&&offset>=0&&Number.isSafeInteger(limite)&&limite>=1&&limite<=10,'Filtro de histórico inválido');
+  const {s,eventos}=read(),m=membro(s,auth(token),campanha),rows=[];
+  if(tipo==='catalogo')for(const v of biblioteca.historicoCompleto())rows.push({titulo:v.item.identidade.nome+' · '+v.revisao.slice(0,12)+(v.ativa?' (atual)':' (histórica)'),dados:v});
+  if(tipo==='fichas')for(const f of s.fichas.filter(f=>f.campanha===campanha&&(m.papel==='dm'||f.dono===m.uid)))for(const v of f.revisoes)rows.push({titulo:f.id+' · Revisão '+v.numero+' · '+v.ficha.nome,dados:{id:f.id,dono:f.dono,...v}});
+  if(['regras','combate','operacoes'].includes(tipo))membro(s,m.uid,campanha,true);
+  if(tipo==='regras')for(const x of s.contextos.filter(x=>x.campanha===campanha))for(const r of x.regras.regras)for(const v of r.revisoes)rows.push({titulo:v.titulo+' · Revisão '+v.numero,dados:{contexto:x.id,id:r.id,escopo:r.escopo,ativa:r.ativa===v.numero,revisao:v}});
+  if(tipo==='operacoes')eventos.forEach((ev,i)=>{if(ev.campanha===campanha)rows.push({titulo:'Operação '+(i+1)+' · '+ev.cmd.tipo,dados:{numero:i+1,...ev}})});
+  if(tipo==='combate'){const past=initial();eventos.forEach((ev,i)=>{apply(past,ev,api);if(ev.campanha===campanha&&['sessao','incluir','acao'].includes(ev.cmd.tipo)){const b=readSessao(past,campanha,ev.cmd.tipo==='sessao'?ev.cmd.id:ev.cmd.sessao);rows.push({titulo:b.id+' · Operação '+(i+1)+' · '+ev.cmd.tipo,dados:clone(b)})}})}
+  return clone({tipo,total:rows.length,itens:rows.slice(offset,offset+limite),geracao:eventos.length,geracao_catalogo:biblioteca.catalogoCriacao().geracao,homologado:false,bloquear_importacao:true});
+ }
+ return Object.freeze({sessaoFixture,executar,consultarCatalogo,consultarEstado,consultarDados,consultarHistorico});
 }
