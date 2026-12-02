@@ -22,3 +22,23 @@ test('dados reais, flag de importação, documento alterado e JSON inválido rej
 test('corrupção de estado impede reabertura',()=>{const {dir,s}=newStore();s.registrar(b,docs,0);const path=join(dir,'biblioteca.json');const data=JSON.parse(readFileSync(path));data.estado.geracao=42;writeFileSync(path,canonico(data));assert.throws(()=>abrirBiblioteca(dir),/integridade/)});
 test('pendência permanece visível, não equivale à resolução',()=>{const {s}=newStore();s.registrar(b,docs,0);const t=s.consulta({busca:'vinculo'});assert.equal(t.total,1);assert.equal(t.itens[0].relacoes_pendentes,1);assert.ok(t.itens[0].pendencias.length)});
 test('omissão de registros não apaga catálogo',()=>{const {s}=newStore();s.registrar(b,docs,0);const q=altered(q=>{q.itens=q.itens.slice(0,1);q.fontes=q.fontes.slice(0,1);q.itens[0].identidade.nome='Revisão isolada'});s.registrar(q,docs,1);assert.equal(s.consulta().total,4)});
+
+test('evidência relacional por pacote: alvo revisado isoladamente não reescreve a observação histórica',()=>{
+ const {dir,s}=newStore();s.registrar(b,docs,0);
+ const origem=p.itens.find(i=>i.relacoes.some(r=>r.estado==='candidato_local')),alvo=p.itens.find(i=>i.identidade.id===origem.relacoes[0].alvo_id);
+ const ler=store=>store.historicoCompleto().find(i=>i.id===origem.identidade.id&&i.revisao===origem.identidade.revisao_sha256);
+ const original=ler(s).evidencia_relacoes.observacoes[0];assert.equal(original.geracao_registro,1);assert.equal(original.digest_pacote,s.consulta().ultimo_digest);assert.equal(original.relacoes[0].revisao_alvo_no_pacote,alvo.identidade.revisao_sha256);assert.equal(original.relacoes[0].comparacao,'mesma_revisao');
+ assert.equal(original.relacoes[1].comparacao,'pendente_documental');assert.equal(original.relacoes[1].revisao_alvo_no_pacote,null);assert.equal(original.relacoes[1].revisao_alvo_ativa,null);
+ const q=altered(q=>{q.itens=q.itens.filter(i=>i.identidade.id===alvo.identidade.id);q.fontes=q.fontes.filter(f=>f.id===alvo.fonte.fonte_id);q.itens[0].identidade.nome='Alvo sintético revisado'});
+ const rev=JSON.parse(q).itens[0].identidade.revisao_sha256;s.registrar(q,docs,1);
+ const a=ler(abrirBiblioteca(dir));assert.equal(a.ativa,true);assert.equal(a.evidencia_relacoes.observacoes.length,1);const r=a.evidencia_relacoes.observacoes[0].relacoes[0];assert.equal(r.revisao_alvo_no_pacote,alvo.identidade.revisao_sha256);assert.equal(r.revisao_alvo_ativa,rev);assert.equal(r.comparacao,'revisao_diferente');assert.equal(a.evidencia_relacoes.bloquear_importacao,true);assert.equal(a.evidencia_relacoes.homologado,false);
+ const completo=altered(q=>{q.itens.find(i=>i.identidade.id===alvo.identidade.id).identidade.nome='Alvo sintético revisado'});
+ s.registrar(completo,docs,2);const obs=ler(s).evidencia_relacoes.observacoes;assert.equal(obs.length,2);assert.deepEqual(obs.map(o=>o.geracao_registro),[1,3]);assert.notEqual(obs[0].digest_pacote,obs[1].digest_pacote);assert.deepEqual(obs.map(o=>o.relacoes[0].comparacao),['revisao_diferente','mesma_revisao']);
+ s.reverter('biblioteca',3,s.consulta().ultimo_digest);s.reverter('biblioteca',4,s.consulta().ultimo_digest);const restored=ler(abrirBiblioteca(dir)).evidencia_relacoes.observacoes;assert.deepEqual(restored.map(o=>o.relacoes[0].comparacao),['mesma_revisao','revisao_diferente']);
+ s.reverter('biblioteca',5,s.consulta().ultimo_digest);const semAlvo=ler(s);assert.equal(semAlvo.ativa,false);assert.equal(semAlvo.evidencia_relacoes.observacoes[0].relacoes[0].comparacao,'alvo_ausente_no_catalogo');assert.equal(semAlvo.evidencia_relacoes.observacoes[0].relacoes[1].comparacao,'pendente_documental');
+});
+test('evidência relacional não atravessa camadas e não altera pacote ou catálogo',()=>{
+ const {s}=newStore();s.registrar(b,docs,0);const antes=s.historicoCompleto();const cat=s.catalogoCriacao();
+ s.registrar(altered(q=>{q.camada='regras_da_casa';q.itens[1].identidade.nome='Nota sintética isolada'}),docs,1);
+ assert.deepEqual(s.historicoCompleto(),antes);assert.deepEqual(s.catalogoCriacao().itens,cat.itens);
+});

@@ -48,3 +48,13 @@ test('HTTP: histórico integral de catálogo e fichas, autorização e auditoria
  const ops=await hist(dm,'operacoes');assert.equal(ops.status,200);assert.equal(ops.body.total,6);assert.ok(ops.body.auditoria.every(e=>e.campanha===A));assert.equal(ops.body.auditoria.length,6);
  const b=await hist(dm,'combate');assert.equal(b.body.total,2);assert.equal(b.body.itens[0].dados.estado.motor.combat.units.length,0);assert.equal(b.body.itens[1].dados.estado.motor.combat.units.length,1);
 }));
+
+test('HTTP: histórico apresenta revisão do alvo por pacote, sem promover pendências',()=>use(async x=>{
+ const dm=await preparar(x),pa=x.http.emitir(PA);x.revisar();
+ const r=await request(x,pa,'historico',{campanha:A,filtro:{tipo:'catalogo',offset:0,limite:10}});assert.equal(r.status,200);
+ const rel=r.body.itens.map(i=>i.dados).find(i=>i.item.identidade.nome==='Vínculo fictício');
+ assert.ok(rel);const ev=rel.evidencia_relacoes;assert.equal(ev.homologado,false);assert.equal(ev.bloquear_importacao,true);
+ assert.equal(ev.observacoes.length,2);assert.equal(ev.observacoes[0].relacoes[0].comparacao,'revisao_diferente');assert.equal(ev.observacoes[1].relacoes[0].comparacao,'mesma_revisao');
+ assert.equal(ev.observacoes[0].relacoes[1].comparacao,'pendente_documental');assert.equal(ev.observacoes[0].relacoes[1].revisao_alvo_ativa,null);
+ assert.equal((await request(x,pa,'historico',{campanha:B,filtro:{tipo:'catalogo',offset:0,limite:10}})).status,403);
+}));

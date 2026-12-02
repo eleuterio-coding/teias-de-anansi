@@ -25,10 +25,10 @@ function abrirPacote(x){
  exigir(eq(pacote(b,d),x),'pacote armazenado divergente');
  return JSON.parse(b);
 }
-function reconstruir(s){
+function reconstruir(s,{comVinculos=false}={}){
  exigir(s.formato==='hub-biblioteca-experimental/1.0'&&s.bloquear_importacao===true&&Array.isArray(s.eventos)&&s.eventos.length<=200&&s.geracao===s.eventos.length,'estado inválido');
- const catalogo=new Map(),historico=new Map(),fontes=new Map(),publicacoes=new Map(),pilhas=new Map([['biblioteca',[]],['regras_da_casa',[]]]);
- for(const e of s.eventos){
+ const vinculos=new Map(),catalogo=new Map(),historico=new Map(),fontes=new Map(),publicacoes=new Map(),pilhas=new Map([['biblioteca',[]],['regras_da_casa',[]]]);
+ for(const [indice,e] of s.eventos.entries()){
   exigir(pilhas.has(e.camada),'camada inválida');const pilha=pilhas.get(e.camada);
   if(e.acao==='reverter'){exigir(pilha.length&&pilha.at(-1).digest===e.alvo,'reversão inválida');pilha.pop();continue}
   exigir(e.acao==='registrar','evento inválido');
@@ -39,9 +39,14 @@ function reconstruir(s){
    exigir(!pub||pub.sistema===f.sistema,'conflito de sistema da publicação');
    fontes.set(fk,f);publicacoes.set(pk,{sistema:f.sistema});
   }
+  const locais=comVinculos?new Map(p.itens.map(i=>[i.identidade.id,i.identidade.revisao_sha256])):null;
   for(const i of p.itens){
    const k=key(e.camada,i.identidade.id),v=historico.get(k)??new Map(),rev=i.identidade.revisao_sha256;
    exigir(!v.has(rev)||eq(v.get(rev),i),'revisão imutável divergente');v.set(rev,i);historico.set(k,v);
+   if(comVinculos&&i.relacoes.length){
+    const vk=key(e.camada,i.identidade.id,rev),ocorrencias=vinculos.get(vk)??[];
+    ocorrencias.push({geracao_registro:indice+1,digest_pacote:e.dados.digest,relacoes:i.relacoes.map(r=>({...r,revisao_alvo_no_pacote:r.estado==='candidato_local'?locais.get(r.alvo_id)??null:null}))});vinculos.set(vk,ocorrencias);
+   }
   }
   pilha.push({digest:e.dados.digest,p});
  }
@@ -53,7 +58,7 @@ function reconstruir(s){
  const vistos=new Set(),ativos=new Set();
  function visitar(k){exigir(!ativos.has(k),'ciclo entre revisões ativas');if(vistos.has(k))return;ativos.add(k);const {camada,item:i}=catalogo.get(k);for(const r of i.relacoes.filter(r=>r.tipo==='depende_de'&&r.estado==='candidato_local')){const t=key(camada,r.alvo_id),v=catalogo.get(t);exigir(v&&eq([v.item.compatibilidade.sistema,v.item.compatibilidade.ruleset,v.item.compatibilidade.edicao],[i.compatibilidade.sistema,i.compatibilidade.ruleset,i.compatibilidade.edicao]),'dependência ativa incompatível');visitar(t)}ativos.delete(k);vistos.add(k)}
  for(const k of catalogo.keys())visitar(k);
- return {catalogo,historico,ativas,publicacoesAtivas,pilhas};
+ return {catalogo,historico,ativas,publicacoesAtivas,pilhas,vinculos};
 }
 function read(path){
  exigir(statSync(path).size<=max,'armazenamento excede limite');
@@ -84,9 +89,18 @@ export function abrirBiblioteca(diretorio,{criar=false}={}){
  }
  function revisoes(camada,id){exigir(['biblioteca','regras_da_casa'].includes(camada)&&hex(id),'identidade inválida');return [...(reconstruir(read(path)).historico.get(key(camada,id))?.values()??[])].map(i=>({id,revisao:i.identidade.revisao_sha256,nome:i.identidade.nome,bloquear_importacao:true}))}
  function historicoCompleto(){
-  const a=reconstruir(read(path)),rows=[];
+  const a=reconstruir(read(path),{comVinculos:true}),rows=[];
   for(const [k,versions] of a.historico){const [camada,id]=JSON.parse(k);if(camada!=='biblioteca')continue;
-   for(const [rev,item] of versions)rows.push({id,revisao:rev,ativa:a.catalogo.get(k)?.item.identidade.revisao_sha256===rev,item});
+   for(const [rev,item] of versions){
+    // Evidência consultiva, não resolução mecânica. Uma mesma revisão de origem
+    // pode ocorrer em pacotes diferentes com revisões distintas do alvo.
+    const observacoes=(a.vinculos.get(key(camada,id,rev))??[]).map(o=>({...o,relacoes:o.relacoes.map(r=>{
+     const atual=r.estado==='candidato_local'?a.catalogo.get(key(camada,r.alvo_id))?.item.identidade.revisao_sha256??null:null;
+     const comparacao=r.estado==='pendente'?'pendente_documental':atual===null?'alvo_ausente_no_catalogo':atual===r.revisao_alvo_no_pacote?'mesma_revisao':'revisao_diferente';
+     return {...r,revisao_alvo_ativa:atual,comparacao};
+    })}));
+    rows.push({id,revisao:rev,ativa:a.catalogo.get(k)?.item.identidade.revisao_sha256===rev,item,evidencia_relacoes:{modo:'consulta_sintetica',observacoes,homologado:false,bloquear_importacao:true}});
+   }
   }return rows;
  }
  function catalogoCriacao(){
