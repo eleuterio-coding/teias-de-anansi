@@ -13,9 +13,9 @@ test('SQLite: lote conjunto rejeitado reverte catálogo, operação e auditoria'
  const before=x.storage.backup(),q=x.biblioteca.consulta();
  assert.throws(()=>x.storage.transacaoFixture((b,o)=>{b.reverter('biblioteca',q.geracao,q.ultimo_digest);o.executar(o.sessaoFixture(DM),A,0,{tipo:'inexistente'})}),/Operação bloqueada/);
  assert.deepEqual(x.storage.backup(),before);
- x.storage.transacaoFixture((b,o)=>{b.reverter('biblioteca',q.geracao,q.ultimo_digest);o.executar(o.sessaoFixture(DM),A,0,{tipo:'contexto',id:'atomico',escopo:x.escopo})});
+ x.storage.transacaoFixture((b,o)=>{o.executar(o.sessaoFixture(DM),A,0,{tipo:'contexto',id:'atomico',escopo:x.escopo});b.reverter('biblioteca',q.geracao,q.ultimo_digest)});
  assert.equal(x.biblioteca.consulta().geracao,2);
- assert.equal(x.op.consultarEstado(x.op.sessaoFixture(DM),A).contextos[0].meta.geracao_catalogo,2);
+ const ctx=x.op.consultarEstado(x.op.sessaoFixture(DM),A).contextos[0];assert.equal(ctx.meta.geracao_catalogo,1);assert.equal(ctx.desatualizado,true);
  assert.equal(x.storage.auditoria().at(-1).operacao,'conjunto.lote');
 }));
 test('SQLite: backup consistente e restauração somente em banco novo, adulteração negada',()=>use(async x=>{
