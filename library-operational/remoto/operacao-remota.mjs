@@ -43,11 +43,11 @@ export function paginaOperacao(R){
    d&&h(R.Fragment,null,select('Contexto persistente',ctx,sctx,d.estado.contextos.map(i=>[i.id,i.id+' · '+i.meta.edicao+(i.desatualizado?' (histórico)':'')])),
    papel==='dm'&&h('div',{className:'hub-filter'},select('Escopo do novo contexto',esc,se,opts),btn('Abrir contexto',()=>{const id=crypto.randomUUID();send({tipo:'contexto',id,escopo:JSON.parse(esc)}).then(()=>sctx(id)).catch(()=>{})},!esc||busy)),
    x?.desatualizado&&h('p',null,'Contexto histórico: abra novo contexto para editar.'),
-   rota==='/compendio'&&h(Biblioteca,{...common,key:camp}),
-   rota==='/compendio'&&x&&h(Casa,{...common,key:camp+ctx}),
-   rota.startsWith('/personagens/')&&x&&h(Ficha,{...common,key:camp+ctx,rota}),
-   rota==='/ferramentas/combate'&&x&&(papel==='dm'?h(Combate,{...common,key:camp+ctx}):h('p',null,'Combates são administrados pelo Mestre neste laboratório.')),
-   h(Historico,{d,camp,papel,key:camp}),
+   rota==='/compendio'&&h(Biblioteca,{...common,key:'biblioteca:'+camp}),
+   rota==='/compendio'&&x&&h(Casa,{...common,key:'casa:'+camp+':'+ctx}),
+   rota.startsWith('/personagens/')&&x&&h(Ficha,{...common,key:'ficha:'+camp+':'+ctx,rota}),
+   rota==='/ferramentas/combate'&&x&&(papel==='dm'?h(Combate,{...common,key:'combate:'+camp+':'+ctx}):h('p',null,'Combates são administrados pelo Mestre neste laboratório.')),
+   h(Historico,{d,camp,papel,key:'historico:'+camp}),
    !x&&h('p',null,'Selecione um contexto criado pelo Mestre.')));
  }
 }
