@@ -1,0 +1,290 @@
+{
+  "formato": "hub-rastreabilidade-relacoes-checkpoint/1.0",
+  "data": "2026-12-02",
+  "idioma": "pt-BR",
+  "etapa": 7,
+  "resultado": "rastreabilidade_relacional_sintetica_validada_sem_homologacao_real",
+  "revisoes": {
+    "hub_retomada": "72dd77e4830beae66ffd8340638576e700efbe89",
+    "extractor_retomada": "8a5c809be43f5a0230a0ad1bcb5f3529bbc203c5",
+    "hub_codigo": "9aa237d62eccd96e72a023e265ff0ad7bfe51f44",
+    "extractor_fixado_ci": "87305eebcf325d60e14ba74a96c197ca29af6fb0"
+  },
+  "roadmap": {
+    "fonte": "prontidao-livros-checkpoint.json",
+    "proximo_prioritario": "Admissão privada do Livro do Jogador PT-BR e especificação integral; Regras da Casa quando aplicável.",
+    "admissao": {
+      "estado": "bloqueada",
+      "documentos_localizados": 3,
+      "originais_materializados": 0,
+      "motivo": "This Project file does not have an authorized raw-byte materialization path.",
+      "fontes_admitidas": 0,
+      "hash_idioma_edicao_paginas_direitos": "não conferidos",
+      "conteudo_privado_publicado": false
+    },
+    "incremento_paralelo": "P0 contrato bilateral: relações entre pacotes/revisões; P1 consulta e inconsistências. Evidência consultiva reconstruída dos pacotes sintéticos existentes, sem nova regra, novo módulo ou mudança de contrato.",
+    "decisao": "Não inventar política de seleção automática de revisão; distinguir observações no pacote e revisão ativa. Não substituir a admissão prioritária."
+  },
+  "auditoria": [
+    {
+      "prioridade": "P0",
+      "frente": "Autenticação e autorização por vínculos reais",
+      "estado": "parcial",
+      "evidencia": "Interface HTTP e isolamento/revogação sintéticos aprovados; não autenticação real.",
+      "restante": "Visibilidade expressamente aprovada e teste de vínculos reais em homologação."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Regras efetivas de backend",
+      "estado": "parcial",
+      "evidencia": "24/24 emulador na regressão; sem leitura da revisão efetivamente publicada.",
+      "restante": "Revisão efetiva, autorização do escritor, IAM/Storage aplicáveis, ambiente autorizado."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Proveniência externa e direitos",
+      "estado": "aberto",
+      "evidencia": "Três originais localizados; zero materializados. approvedSources vazio.",
+      "restante": "Bytes, hash, idioma, edição, páginas, direitos do recorte."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Contrato bilateral oficial",
+      "estado": "parcial",
+      "evidencia": "Nove arquivos contrato-livros/contrato-operacao idênticos. Novo histórico distingue revisão do alvo no pacote e ativa, inclusive múltiplas observações.",
+      "restante": "Especificação integral, exportação nativa real, tipos/semântica das relações, aceite formal."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Testes independentes das regras oficiais",
+      "estado": "aberto",
+      "evidencia": "Novos testes estruturais e HTTP são sintéticos.",
+      "restante": "Oráculos independentes confrontados com páginas e operação real a liberar."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Ponte confiável diagnóstico–persistência",
+      "estado": "parcial",
+      "evidencia": "Persistência SQLite, cadeia de auditoria, backup/reversão validados no incremento anterior e regressão atual. Histórico de evidência derivado de pacotes validados.",
+      "restante": "Admissão independente, escritor autorizado, homologação privada; sem confiança em flags do cliente."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Adaptador de produção/escritor confiável",
+      "estado": "aberto",
+      "evidencia": "Somente laboratório sintético e emulador; não houve autorização de produção.",
+      "restante": "Backend confiável e políticas efetivas em homologação autorizada."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Consulta persistente de registros reais",
+      "estado": "parcial",
+      "evidencia": "Catálogo único autorizado, histórico paginado, snapshots e persistência de laboratório aprovados; novo histórico consultivo.",
+      "restante": "Registros reais admitidos, teste com identidades e vínculos reais."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Categorização, pesquisa, filtros, apresentação e inconsistências",
+      "estado": "parcial",
+      "evidencia": "25 módulos preservados; filtros, revisões e axe nos estados testados; divergência relacional agora observável.",
+      "restante": "Confrontar especificação integral, campos reais e auditoria visual/acessibilidade do recorte."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Fidelidade documental e execução mecânica",
+      "estado": "aberto",
+      "evidencia": "Sem livro real, efeito ou cálculo homologado.",
+      "restante": "Extração, dependências/exceções e oráculos revisados."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Mapeamento conservador XDMG (histórico)",
+      "estado": "aberto",
+      "evidencia": "Diagnóstico legado permanece segregado.",
+      "restante": "Apenas se Livro do Mestre original admitido e necessário ao recorte; não pré-requisito do piloto consultivo."
+    }
+  ],
+  "implementacao": {
+    "arquivos": [
+      "library-operational/livros/store.mjs",
+      "library-operational/livros/store.test.mjs",
+      "library-operational/remoto/http.test.mjs"
+    ],
+    "projecao": "evidencia_relacoes",
+    "campos": [
+      "geracao_registro",
+      "digest_pacote",
+      "revisao_alvo_no_pacote",
+      "revisao_alvo_ativa",
+      "comparacao"
+    ],
+    "comparacoes": [
+      "mesma_revisao",
+      "revisao_diferente",
+      "alvo_ausente_no_catalogo",
+      "pendente_documental"
+    ],
+    "observacao": "Por revisão de origem e ocorrência do pacote; a comparação com o catálogo ativo não altera a relação histórica nem comprova elegibilidade. Pendências não recebem revisão inferida. Projeção somente leitura na interface de histórico existente.",
+    "contrato_alterado": false,
+    "layout_alterado": false,
+    "estado_persistido_alterado": false
+  },
+  "evidencias": {
+    "integrada": {
+      "run": 46888831123,
+      "job": 143487078153,
+      "conclusao": "success",
+      "estruturais": [
+        82,
+        82
+      ],
+      "sqlite": [
+        5,
+        5
+      ],
+      "http": [
+        7,
+        7
+      ],
+      "chromium_remoto": [
+        6,
+        6
+      ],
+      "chromium_anterior": [
+        12,
+        12
+      ],
+      "novos_testes": 3,
+      "logs": [
+        "ok 60 - evidência relacional por pacote: alvo revisado isoladamente não reescreve a observação histórica",
+        "ok 61 - evidência relacional não atravessa camadas e não altera pacote ou catálogo",
+        "# tests 82",
+        "# pass 82",
+        "# fail 0",
+        "# skipped 0",
+        "Source policy validated: book admission pending; excluded source absent from active workflow and adapter paths; import blocked.",
+        "ok 12 - HTTP: histórico apresenta revisão do alvo por pacote, sem promover pendências",
+        "# tests 12",
+        "# pass 12",
+        "# fail 0",
+        "# skipped 0",
+        "# AUDITORIA_GLOBAL 1440 []",
+        "# AUDITORIA_HISTORICO 1440 []",
+        "# AUDITORIA_GLOBAL 390 []",
+        "# AUDITORIA_HISTORICO 390 []",
+        "# tests 6",
+        "# pass 6",
+        "# fail 0",
+        "# skipped 0",
+        "# tests 12",
+        "# pass 12",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "axe": {
+        "global_1440": [],
+        "historico_1440": [],
+        "global_390": [],
+        "historico_390": []
+      }
+    },
+    "biblioteca": {
+      "run": 46888831061,
+      "job": 143487077965,
+      "conclusao": "success",
+      "store": [
+        12,
+        12
+      ],
+      "chromium": [
+        3,
+        3
+      ]
+    },
+    "fichas": {
+      "run": 46888830947,
+      "job": 143487078844,
+      "conclusao": "success",
+      "estruturais": [
+        23,
+        23
+      ],
+      "chromium": [
+        6,
+        6
+      ]
+    },
+    "regressao": {
+      "run": 46888844022,
+      "conclusao": "success",
+      "jobs": [
+        {
+          "job": 143487123593,
+          "js": [
+            67,
+            67
+          ],
+          "python": [
+            10,
+            10
+          ]
+        },
+        {
+          "job": 143487123026,
+          "emulador": [
+            24,
+            24
+          ]
+        },
+        {
+          "job": 143487123807,
+          "browser": [
+            4,
+            4
+          ]
+        }
+      ],
+      "total": [
+        105,
+        105
+      ],
+      "run_adicional": 46888830906,
+      "conclusao_adicional": "success"
+    },
+    "politica": {
+      "run": 46888830903,
+      "job": 143487078539,
+      "conclusao": "success"
+    },
+    "observacao": "Suítes sobrepostas não somadas; regressões acionadas automaticamente pela alteração focal."
+  },
+  "preservacao": {
+    "taxonomia_modulos": 25,
+    "hash_taxonomia": "aed7c98e624b76fe4f77bca8a22a01088cb3d796",
+    "arquivos_contratos_checkpoints_politica_identicos": 19,
+    "checkpoints_anteriores_alterados": false,
+    "gate_contagem": {
+      "parcial": 6,
+      "aberto": 5,
+      "encerrado": 0
+    }
+  },
+  "limites": [
+    "Rastreabilidade não fixa automaticamente revisão normativa, não comprova validade semântica nem permite dependências externas não admitidas. O contrato ainda exige candidato local no pacote; o relatório compara observações com catálogo atual, não aprova migração.",
+    "Exibição no histórico existente em detalhes JSON; sem redesenho ou auditoria manual integral de acessibilidade. Tamanho de histórico e limites de armazenamento permanecem os existentes; não houve teste de escala.",
+    "Sem bytes autorizados, não há admissão, extração real, auditoria documental ou validação de regras oficiais. Sem homologação de contas ou backend real.",
+    "Mantidos todos os limites do checkpoint transacional anterior e os 11 bloqueadores."
+  ],
+  "escopo": {
+    "srd": false,
+    "fontes_substitutas": false,
+    "codex": false,
+    "merge": false,
+    "deploy": false,
+    "importacao": false,
+    "firebase_producao": false,
+    "roadmap_ampliado": false
+  },
+  "homologado": false,
+  "bloquear_importacao": true
+}
