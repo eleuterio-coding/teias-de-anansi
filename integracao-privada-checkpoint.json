@@ -1,0 +1,67 @@
+{
+  "formato": "integracao-privada/3.0-candidata",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "baseline": "2.0-r1",
+  "escopo": "projecoes consultivas privadas; sem pacote importavel ou execucao mecanica",
+  "predecessores": {
+    "hub": "38ae08aab57bb2588336efe20753c8a6cbd4a3f3",
+    "extractor": "0b3b4134a9d294d5c14da0515e7258f114430be2"
+  },
+  "registros_preservados": 12100,
+  "linhas_origem_traducao_conferidas": 24200,
+  "reconciliacao_estrutural": {
+    "total": 913,
+    "codigos_originais_preservados": 306,
+    "referencias_originais_preservadas": 451,
+    "identidades_originais_com_exibicao_traduzida": 156
+  },
+  "vinculos": {
+    "total": 1471,
+    "alvos_locais_consultivos": 1350,
+    "preferencias_candidato_sobre_auxiliar": 565,
+    "pendentes": 121
+  },
+  "referencias": {
+    "total": 55793,
+    "alvo_local_consultivo": 16979,
+    "nao_promovido": 24675,
+    "marcador_nao_executado": 14139
+  },
+  "relacoes_explicitas": {
+    "alvo_local_consultivo": 100,
+    "pendente": 343
+  },
+  "projecoes": {
+    "biblioteca": 2945,
+    "fichas": 1669,
+    "combate": 1815
+  },
+  "campos_projetados": {
+    "biblioteca": 10559,
+    "fichas": 5981,
+    "combate": 14371
+  },
+  "testes": {
+    "estruturais": 19,
+    "chromium": 14,
+    "aprovados": 33,
+    "regressoes_predecessores": 4
+  },
+  "artefatos": "SQLite, HTML e checkpoint detalhado privados, fora dos repositorios; nenhum payload ou hash individual publicado",
+  "homologado": false,
+  "bloquear_importacao": true,
+  "fontes_normativas_admitidas": 0,
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "limites": [
+    "Reconciliacao de valores tecnicos originais em camada separada; traducoes preservadas; sem validacao semantica.",
+    "Vinculos locais consultivos; sem fusao, dependencia executavel ou selecao entre pacotes.",
+    "Projecoes compartilham registros e nao sao fichas completas nem sessoes de combate.",
+    "Motor nativo nao executado, nenhum merge, deploy, importacao, mudanca de contratos ou politica; direitos pendentes."
+  ],
+  "proximo": "validacao documental e mecanica por recorte, sem promover dependencias ou automatizar regras sem evidencia"
+}
