@@ -1,0 +1,73 @@
+{
+  "formato": "normalizacao-privada/2.0-candidata",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "baseline": "2.0-r1",
+  "escopo": "catalogo privado, projecoes literais e consulta local sem rede; sem pacote de importacao",
+  "predecessores": {
+    "hub": "cb085151a879ea48ac2ad06c7e4810dbd277c069",
+    "extractor": "cfd189c9ec45da7835534969c55ac65e0df3f2d4"
+  },
+  "contagens": {
+    "registros_total": 12100,
+    "candidatos": 2945,
+    "componentes": 1413,
+    "auxiliares": 6317,
+    "dependencias_historicas": 1380,
+    "pendentes": 45,
+    "pendentes_anteriores": 398,
+    "reclassificados": 353,
+    "novos_candidatos": 154,
+    "novos_componentes": 199,
+    "subtipos_novos_em_candidatos_existentes": 1007,
+    "subtipos_atribuidos_total": 2794,
+    "modulos": 25,
+    "modulos_com_candidatos": 19,
+    "grupos_baseline": 250,
+    "grupos_perfil": 132,
+    "grupos_com_presenca_parcial": 121,
+    "valores_projetados": 29878,
+    "registros_com_valores": 2945,
+    "campos_tipados": 11998,
+    "registros_com_tipados": 2163,
+    "diferencas_chaves_estruturais": 913,
+    "grupos_obrigatorios_sem_chave_ou_perfil": 2505,
+    "linhas_originais_localizadas_hash_conferido": 24200
+  },
+  "pendencias": {
+    "boon": 12,
+    "object": 13,
+    "reward": 20,
+    "agrupamentos": {
+      "candidato_local_unico": 134,
+      "ambiguo_local": 80,
+      "pendente": 31
+    }
+  },
+  "testes_locais": {
+    "estruturais": 20,
+    "chromium": 13,
+    "aprovados": 33,
+    "metodo_chromium": "HTML integral via set_content; file:// bloqueado no ambiente; nenhuma requisicao de rede"
+  },
+  "regressoes_predecessores": {
+    "aprovadas": 4,
+    "total": 4
+  },
+  "artefatos": "SQLite e HTML e checkpoint detalhado mantidos privados; nenhum payload ou hash individual publicado",
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "fontes_normativas_admitidas": 0,
+  "homologado": false,
+  "bloquear_importacao": true,
+  "pacote_importavel": false,
+  "limites": [
+    "Presenca de valores e tipos nao equivale a completude semantica ou fidelidade documental.",
+    "Diferencas de chaves/codigos nao corrigidas automaticamente; unidades nativas preservadas.",
+    "Motor nativo nao executado; sem alteracao dos contratos, politica, merge, deploy ou importacao."
+  ],
+  "proximo": "revisar diferencas de codigos e vinculos; preparar recorte consultivo privado por prioridade sem executar mecanicas"
+}
