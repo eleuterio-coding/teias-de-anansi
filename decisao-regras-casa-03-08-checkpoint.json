@@ -1,0 +1,67 @@
+{
+  "formato": "decisao-regras-casa/1.0",
+  "id": "RC-03-08-20261204",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "baseline": "2.0-r1",
+  "predecessores": {
+    "hub": "b02664997f19a4825f120f644e46edced3987f12",
+    "extractor": "493e707a622fc67d9fca6b8cf78f2d5feee80540"
+  },
+  "decisao": {
+    "autoridade": "usuario, decisao expressa nesta conversa",
+    "escopo": "bonus de atributos do antecedente na criacao",
+    "prevalece": "03",
+    "distribuicao": [
+      2,
+      1
+    ],
+    "atributos_distintos": true,
+    "escolha_livre": true,
+    "alternativa_1_1_1": false,
+    "acumular_conjunto_08": false,
+    "historico_08_preservado": true,
+    "original_modificado": false
+  },
+  "referencia": {
+    "compendio_revisao": "2026-11-28",
+    "paginas_fisicas": [
+      5,
+      7,
+      9
+    ],
+    "conjunto_base": "06"
+  },
+  "estado": {
+    "decisao_normativa": "resolvida",
+    "implementacao": "previa isolada",
+    "documento_historico_preservado": true,
+    "aplicacao_operacional": false,
+    "validacao_documental_integral": false,
+    "homologado": false,
+    "bloquear_importacao": true
+  },
+  "testes_locais": {
+    "unitarios": 139,
+    "novos_unitarios": 41,
+    "chromium_regressao_mesa": 33,
+    "chromium_laboratorio": 27,
+    "chromium_antecedente": 11,
+    "total": 210,
+    "aprovados": 210,
+    "combinacoes_distintas": 30,
+    "catalogo_inalterado": true,
+    "sessao_inalterada": true
+  },
+  "fontes_normativas_admitidas": 0,
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "limites": [
+    "Nenhuma alteração no PDF original, contratos, política de fontes ou produção.",
+    "A simulação usa somente valores-base do conjunto 06; não resolve outros limites ou bônus posteriores.",
+    "Motor nativo não executado; decisão não implica licença, homologação ou execução operacional."
+  ]
+}
