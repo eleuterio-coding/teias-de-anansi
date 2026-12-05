@@ -1,0 +1,56 @@
+{
+  "formato": "criacao-guiada-privada/1.0-candidata",
+  "data": "2026-12-05",
+  "etapa": 7,
+  "baseline": "2.0-r1",
+  "predecessores": {
+    "hub": "d82a600bcce5b43b85e9a159a06fa7a7d1554fde",
+    "extractor": "180f5f8588cbc20f505fb3f4d0cc6bd72f7f83c4"
+  },
+  "decisao": "RC-03-08-20261204",
+  "escopo": "fluxo guiado de classe unica XPHB com previas e copia expressa para rascunho manual; seis livros permanecem consultaveis",
+  "catalogo_original_preservado": true,
+  "verificacoes": {
+    "registros_xphb": 374,
+    "linhas_zip_sha256": 748,
+    "classes": 12,
+    "subclasses_vinculadas": 48,
+    "especies": 10,
+    "antecedentes": 16,
+    "talentos": 77,
+    "talentos_origem": 10,
+    "pacotes_iniciais": 57,
+    "ocorrencias_itens_vinculadas": 140,
+    "ocorrencias_itens_revisao_manual": 13,
+    "testes_chromium_aprovados": 68,
+    "regressoes_github_predecessores": 4
+  },
+  "fluxo": [
+    "identidade e origem",
+    "atributos base e bonus RC03",
+    "talentos e marcos universais",
+    "proficiencias e idiomas",
+    "pacotes riqueza e saldo",
+    "previa de valores e transferencia manual"
+  ],
+  "controles": [
+    "confirmacao do usuario antes da copia; nao salva nem adiciona combatente automaticamente",
+    "sem inferencia de idioma nativo ou Comum",
+    "empate de arredondamento exige escolha",
+    "sem fundir edicoes; suplementos por consulta e escolha manual"
+  ],
+  "homologado": false,
+  "bloquear_importacao": true,
+  "execucao_mecanica_operacional": false,
+  "fontes_normativas_admitidas": 0,
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "limites": [
+    "Testes do HTML integral via set_content em Chromium; acesso file:// bloqueado pelo ambiente de testes.",
+    "Efeitos e pre-requisitos adicionais, multiclasse, conjuracao integral, proficiencias especiais e precos exigem revisao humana.",
+    "Nenhum motor nativo executado, nenhum merge, deploy, alteracao de politica ou contratos, publicacao de payload, importacao ou Firebase."
+  ]
+}
