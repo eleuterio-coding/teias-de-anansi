@@ -1,0 +1,166 @@
+{
+  "formato": "hub-combate-livros-checkpoint/1.0",
+  "data": "2026-12-01",
+  "contrato": "hub-extractor-livros/1.0-candidato",
+  "idioma": "pt-BR",
+  "revisao_hub_testada": "dfede1bbfec861fd7540665fd806799e5c3d6429",
+  "revisao_extractor_fixada": "edf599d17c3243212c86de09c3294826c1b08ca9",
+  "encerramento_etapa5": "validada_no_escopo_experimental_sintetico",
+  "resultados": {
+    "execucao": 46707075795,
+    "job": 142856029165,
+    "estruturais": {
+      "combate": 9,
+      "fichas": 11,
+      "biblioteca": 10,
+      "total": 30,
+      "aprovados": 30,
+      "falhas": 0
+    },
+    "chromium": {
+      "combate": 3,
+      "fichas": 3,
+      "biblioteca": 3,
+      "total": 9,
+      "aprovados": 9,
+      "falhas": 0
+    },
+    "logs_confirmados": [
+      "ok 1 - motor real recebe valores manuais e não calcula atributos",
+      "ok 2 - criatura e equipamento vinculados por revisão, sem preenchimento automático",
+      "ok 3 - ficha valida e transfere atributos manuais, sem calcular PV",
+      "ok 4 - ficha incompatível, anotação pendente e revisão obsoleta bloqueadas",
+      "ok 5 - referência de módulo errado, edição ou revisão errada rejeitada",
+      "ok 6 - motor organiza turnos, pausa, retoma, PV adjudicado e desfazer",
+      "ok 7 - desfazer inclusão mantém metadados sincronizados",
+      "ok 8 - operações mecânicas e dados calculados rejeitados",
+      "ok 9 - outro sistema usa o mesmo controle manual sem herdar perfil mecânico",
+      "ok 10 - registro, reabertura e cadastro de publicações/edições",
+      "ok 11 - consulta por sistema, edição, módulo, publicação e acento",
+      "ok 12 - repetição idempotente e geração obsoleta rejeitada",
+      "ok 13 - nova revisão preserva identidade, histórico e reversão",
+      "ok 14 - camadas isoladas inclusive IDs e reversão",
+      "ok 15 - rejeição de fonte conflitante é atômica",
+      "ok 16 - dados reais, flag de importação, documento alterado e JSON inválido rejeitados",
+      "ok 17 - corrupção de estado impede reabertura",
+      "ok 18 - pendência permanece visível, não equivale à resolução",
+      "ok 19 - omissão de registros não apaga catálogo",
+      "ok 20 - catálogo recuperado com três escopos e referências por revisão",
+      "ok 21 - outro sistema e edição preservados, nunca misturados",
+      "ok 22 - duplicata e revisão obsoleta rejeitadas",
+      "ok 23 - relações documentais preservadas sem inferir escolha obrigatória",
+      "ok 24 - atributos manuais sem regras ou cálculo",
+      "ok 25 - escolhas declaradas e respostas inválidas",
+      "ok 26 - progressão é anotação manual, sem concessões",
+      "ok 27 - Regras da Casa não aplicam efeitos nem alteram dados",
+      "ok 28 - salvar, recuperar, descartar e adulteração de rascunho",
+      "ok 29 - mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa",
+      "ok 30 - flags, campos de execução e catálogo não sintético bloqueados",
+      "# tests 30",
+      "# pass 30",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "Combate experimental: 7 registros fictícios no catálogo ampliado; motor original fixado.",
+      "ok 1 - rota protegida sem sessão não mostra catálogo",
+      "ok 2 - jogador consulta registros recuperados, filtros e paginação com layout original",
+      "ok 3 - mestre consulta publicações e nenhum comando de escrita experimental",
+      "ok 4 - rota protegida de combate sem sessão",
+      "ok 5 - Mestre vincula criatura, arma e equipamento e opera motor real",
+      "ok 6 - Jogador guarda ficha na criação e transfere ao combate sem inferir PV",
+      "ok 7 - rota de ficha protegida sem sessão",
+      "ok 8 - jogador cria rascunho por etapas e recupera na rota Fichas",
+      "ok 9 - mestre mantém acesso à Biblioteca existente e ficha não oferece finalização",
+      "# tests 9",
+      "# pass 9",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0"
+    ],
+    "execucao_inicial": {
+      "run": 46706785208,
+      "job": 142855003252,
+      "estruturais": 30,
+      "chromium_aprovados": 8,
+      "chromium_total": 9,
+      "causa": "Seletor da célula de PV não considerava o nome acessível da barra de vida; diagnóstico confirmou valor 7 no DOM. Corrigido para testar texto e valor real da barra, inclusive após desfazer; rótulos de modalidade em PT-BR."
+    },
+    "regressao_hub": {
+      "run": 46707087992,
+      "conclusao_confirmada": true,
+      "jobs": [
+        {
+          "id": 142856076448,
+          "nome": "browser-isolated",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "id": 142856076972,
+          "nome": "regression",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "id": 142856077003,
+          "nome": "firestore-emulator",
+          "estado": "completed",
+          "conclusao": "success"
+        }
+      ],
+      "logs": [
+        {
+          "job": 142856076972,
+          "linhas": [
+            "# tests 67",
+            "# pass 67",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "Ran 10 tests in 0.038s"
+          ]
+        },
+        {
+          "job": 142856077003,
+          "linhas": [
+            "# tests 24",
+            "# pass 24",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142856076448,
+          "linhas": [
+            "# tests 4",
+            "# pass 4",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        }
+      ],
+      "total": 105,
+      "aprovados": 105
+    },
+    "politica_fontes": {
+      "run": 46707075874,
+      "conclusao": "success"
+    },
+    "fixture": {
+      "registros_catalogo_combate": 7,
+      "registros_projecoes_anteriores": 4,
+      "fontes_reais": 0
+    }
+  },
+  "limites": [
+    "Motor original S.change/E.order reutilizado para gerenciamento de estado e turnos, não UI original. Perfil interno legado D&D não representa regras multissistema homologadas. Ordem por iniciativa manual é controle administrativo escolhido; sem iniciativa por atributo, rolagens, dano/cura automáticos, modificadores ou efeitos.",
+    "Atributos, condições, habilidades, recursos, tamanho, deslocamento e modalidades manuais em metadados; motor recebe atributos vazios e tipo de arma vazio. PV atual adjudicado manualmente; não há cálculo mecânico. Regras da Casa pendentes bloqueiam transferência da ficha.",
+    "Sete registros fictícios no catálogo de combate ampliado após projeções anteriores; não existe criatura/arma/equipamento real homologado. Dependências e revisões vinculadas, sem elegibilidade inferida.",
+    "Montagem descartável na rota protegida, sessão de combate em memória, rascunho por aba, autenticação sintética; não é persistência, autorização ou acesso multiusuário de produção. Sem auditoria visual integral.",
+    "Nenhum livro real admitido. Contrato nativo, direitos, schemas específicos, regras oficiais e particulares pendentes. Todos os P0/P1 não resolvidos mantidos. Sem SRD, Codex, merge, deploy, importação ou alteração Firebase."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true
+}

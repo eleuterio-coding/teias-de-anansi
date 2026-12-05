@@ -1,0 +1,44 @@
+{
+  "format": "hub-extractor-source-policy/1.0",
+  "date": "2026-12-04",
+  "mode": "user-supplied-books-only",
+  "allowedOrigin": "user-provided-original-book",
+  "excludedSources": [
+    "SRD",
+    "System Reference Document",
+    "5etools as primary source",
+    "external replacement or fallback"
+  ],
+  "approvedSources": [],
+  "houseRules": "separate; user-provided only",
+  "allowExternalDownloads": false,
+  "allowPublicBookPayload": false,
+  "importAllowed": false,
+  "homologated": false,
+  "productionAdapter": false,
+  "legacyDiagnosticOnly": true,
+  "previousExperimentalSource": "withdrawn; historical evidence only; no inheritance of content or certification",
+  "privateCandidateReuse": {
+    "authorized": true,
+    "scope": "six user-supplied historical ZIP packages only",
+    "allowedCodes": [
+      "XPHB",
+      "XDMG",
+      "XMM",
+      "XGE",
+      "TCE",
+      "MTF"
+    ],
+    "purpose": "private candidate structuring, taxonomy mapping, diagnostic validation and comparison",
+    "preserveExistingTranslations": true,
+    "allowExternalDownloads": false,
+    "allowPublicBookPayload": false,
+    "allowNormativeAdmission": false,
+    "allowImport": false,
+    "allowMechanicalExecution": false,
+    "inheritCertification": false,
+    "rights": "pending review; user authorization of project policy is not a license",
+    "originalBooksRequiredForDocumentaryCertification": true,
+    "legacyDiagnosticOnly": true
+  }
+}

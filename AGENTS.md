@@ -60,3 +60,6 @@ Escopo derivado dos vínculos verificados por hx, revalidado ao fim da leitura; 
 
 ## Biblioteca multissistema 1.1
 Contrato 1.0 preservado; 1.1 cobre as 18 categorias. Perfis D&D 5e 2024 XPHB e PF2e Remaster Player Core identificados sem declarar instalação. Prévia diagnóstica JSON/ZIP local exclusiva do Mestre nas rotas de importação/validação existentes, com filtros, integridade CRC32/SHA-256, identidades e metadados. Registros ambíguos e dependências segregados. Sem importação, persistência ou publicação de conteúdo. 27 verificações isoladas e estáticas aprovadas (`tests/hub-library-1.1-results.json`); falta testar os ZIPs originais, o navegador e as regras Firebase. Contrato de interoperabilidade oficial e homologação continuam bloqueados. Ver `docs/COMPENDIO.md`.
+
+## Política de fontes obrigatória (30/11/2026)
+Aplicar SOURCE-POLICY.json e SOURCE-SCOPE.md: somente livros originais fornecidos pelo usuário. Nunca usar SRD ou espelhos como fonte normativa, complemento ou oráculo. Sem conteúdo protegido em GitHub público. Importação bloqueada.

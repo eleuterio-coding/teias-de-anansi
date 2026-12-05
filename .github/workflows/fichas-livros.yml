@@ -1,0 +1,41 @@
+name: Fichas PT-BR experimental
+on:
+  push:
+    branches: [dev/biblioteca-2.0]
+    paths: ['library-operational/personagens/**','library-operational/livros/store.mjs','tests/fichas-browser.test.mjs','.github/workflows/fichas-livros.yml']
+permissions:
+  contents: read
+jobs:
+  fichas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v5
+        with:
+          repository: eleuterio-coding/rpg-extractor
+          ref: 99d4ce46114757f1c484380e808db21911e0e2f2
+          path: extractor-pinned
+          persist-credentials: false
+      - name: Validar contrato e testes estruturais
+        run: |
+          diff -r contrato-livros extractor-pinned/contrato-livros
+          node --test library-operational/personagens/core.test.mjs library-operational/livros/store.test.mjs
+      - name: Montar ambiente isolado
+        run: |
+          python extractor-pinned/contrato-livros/gerar_fixture.py "$RUNNER_TEMP/fixture-livros"
+          node library-operational/livros/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros"
+          node library-operational/personagens/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store"
+      - name: Instalar Playwright com limite de rede
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1
+      - name: Instalar Chromium isolado
+        timeout-minutes: 3
+        run: npx --no-install playwright install --with-deps chromium
+      - run: BIBLIOTECA_STAGE="$RUNNER_TEMP/biblioteca-stage" node --test tests/fichas-browser.test.mjs tests/biblioteca-livros-browser.test.mjs

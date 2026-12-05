@@ -1,0 +1,168 @@
+{
+  "formato": "hub-regras-casa-checkpoint/1.0",
+  "data": "2026-12-01",
+  "idioma": "pt-BR",
+  "revisao_hub_testada": "462cef1fd95ea8f5e348b345b24d5a2c3e3f5d72",
+  "revisao_extractor_fixada": "3393fd39567d97be08a9630a7d177c3a5e601b3d",
+  "contrato": "hub-extractor-livros/1.0-candidato",
+  "encerramento_etapa6": "validada_no_escopo_consultivo_experimental_sintetico",
+  "documento": {
+    "nome": "Regras da Casa 5.5eE.docx",
+    "estado": "localizado_com_trecho_indexado_leitura_integral_falhou",
+    "consolidacao_indicada": "2026-08-19",
+    "conteudo_real_incorporado": false
+  },
+  "resultados": {
+    "execucao": 46708284566,
+    "job": 142860410967,
+    "estruturais": {
+      "regras_da_casa": 10,
+      "combate": 9,
+      "fichas": 11,
+      "biblioteca": 10,
+      "total": 40,
+      "aprovados": 40,
+      "falhas": 0
+    },
+    "chromium": {
+      "regras_da_casa": 3,
+      "combate": 3,
+      "fichas": 3,
+      "biblioteca": 3,
+      "total": 12,
+      "aprovados": 12,
+      "falhas": 0
+    },
+    "logs_confirmados": [
+      "ok 1 - cadastro inativo e ativação consultiva",
+      "ok 2 - campanhas e edições isoladas",
+      "ok 3 - prioridade organiza, não resolve conflito de ativação",
+      "ok 4 - referência comum também sinaliza conflito",
+      "ok 5 - nova revisão desativa e preserva histórico",
+      "ok 6 - papel de Jogador não altera e geração obsoleta bloqueada",
+      "ok 7 - referências incompatíveis e desatualizadas rejeitadas",
+      "ok 8 - dados reais, efeitos, campos estranhos e promoção bloqueados",
+      "ok 9 - persistência local e contexto explicitamente escolhido",
+      "ok 10 - não aceita adulteração de ativação ou escopo",
+      "ok 11 - motor real recebe valores manuais e não calcula atributos",
+      "ok 12 - criatura e equipamento vinculados por revisão, sem preenchimento automático",
+      "ok 13 - ficha valida e transfere atributos manuais, sem calcular PV",
+      "ok 14 - ficha incompatível, anotação pendente e revisão obsoleta bloqueadas",
+      "ok 15 - referência de módulo errado, edição ou revisão errada rejeitada",
+      "ok 16 - motor organiza turnos, pausa, retoma, PV adjudicado e desfazer",
+      "ok 17 - desfazer inclusão mantém metadados sincronizados",
+      "ok 18 - operações mecânicas e dados calculados rejeitados",
+      "ok 19 - outro sistema usa o mesmo controle manual sem herdar perfil mecânico",
+      "ok 20 - registro, reabertura e cadastro de publicações/edições",
+      "ok 21 - consulta por sistema, edição, módulo, publicação e acento",
+      "ok 22 - repetição idempotente e geração obsoleta rejeitada",
+      "ok 23 - nova revisão preserva identidade, histórico e reversão",
+      "ok 24 - camadas isoladas inclusive IDs e reversão",
+      "ok 25 - rejeição de fonte conflitante é atômica",
+      "ok 26 - dados reais, flag de importação, documento alterado e JSON inválido rejeitados",
+      "ok 27 - corrupção de estado impede reabertura",
+      "ok 28 - pendência permanece visível, não equivale à resolução",
+      "ok 29 - omissão de registros não apaga catálogo",
+      "ok 30 - catálogo recuperado com três escopos e referências por revisão",
+      "ok 31 - outro sistema e edição preservados, nunca misturados",
+      "ok 32 - duplicata e revisão obsoleta rejeitadas",
+      "ok 33 - relações documentais preservadas sem inferir escolha obrigatória",
+      "ok 34 - atributos manuais sem regras ou cálculo",
+      "ok 35 - escolhas declaradas e respostas inválidas",
+      "ok 36 - progressão é anotação manual, sem concessões",
+      "ok 37 - Regras da Casa não aplicam efeitos nem alteram dados",
+      "ok 38 - salvar, recuperar, descartar e adulteração de rascunho",
+      "ok 39 - mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa",
+      "ok 40 - flags, campos de execução e catálogo não sintético bloqueados",
+      "# tests 40",
+      "# pass 40",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "Camada consultiva montada em Biblioteca, ficha e combate; sem execução.",
+      "ok 1 - rota protegida sem sessão não mostra catálogo",
+      "ok 2 - jogador consulta registros recuperados, filtros e paginação com layout original",
+      "ok 3 - mestre consulta publicações e nenhum comando de escrita experimental",
+      "ok 4 - sem sessão não vê camada",
+      "ok 5 - Jogador não tem cadastro nem comandos de ativação",
+      "ok 6 - Mestre cadastra, detecta conflito, revisa e consulta nas páginas integradas",
+      "ok 7 - rota protegida de combate sem sessão",
+      "ok 8 - Mestre vincula criatura, arma e equipamento e opera motor real",
+      "ok 9 - Jogador guarda ficha na criação e transfere ao combate sem inferir PV",
+      "ok 10 - rota de ficha protegida sem sessão",
+      "ok 11 - jogador cria rascunho por etapas e recupera na rota Fichas",
+      "ok 12 - mestre mantém acesso à Biblioteca existente e ficha não oferece finalização",
+      "# tests 12",
+      "# pass 12",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0"
+    ],
+    "regressao_hub": {
+      "run": 46708284308,
+      "total": 105,
+      "aprovados": 105,
+      "js": 67,
+      "python": 10,
+      "emulador": 24,
+      "chromium": 4,
+      "jobs": [
+        {
+          "job": 142860411896,
+          "nome": "regression",
+          "conclusao": "success",
+          "logs": [
+            "# tests 67",
+            "# pass 67",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "Ran 10 tests in 0.036s"
+          ]
+        },
+        {
+          "job": 142860412660,
+          "nome": "browser-isolated",
+          "conclusao": "success",
+          "logs": [
+            "# tests 4",
+            "# pass 4",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142860412762,
+          "nome": "firestore-emulator",
+          "conclusao": "success",
+          "logs": [
+            "# tests 24",
+            "# pass 24",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    },
+    "politica_fontes": {
+      "run": 46708284372,
+      "job": 142860411230,
+      "conclusao": "success"
+    }
+  },
+  "decisoes": [
+    "Prioridade inteira de 0 a 100 organiza consulta; não resolve conflito automaticamente. Conflitos declarados por chave idêntica ou referência comum, no mesmo escopo; não detecta conflito semântico. Nova revisão desativa a regra até ativação explícita.",
+    "Duas campanhas fictícias, seleção por contexto de sessão. Ativação apenas consultiva; nenhum efeito aplicado a ficha ou combate. Mestre sintético administra, Jogador tem consulta; não autorização efetiva de campanha."
+  ],
+  "limites": [
+    "Nenhuma regra particular ou oficial extraída. Leitura integral do documento bloqueada; fonte real não admitida, direitos e revisão pendentes.",
+    "Armazenamento separado em sessionStorage por aba, não persistência multiusuário; contexto é consultivo, não vínculo permanente com ficha/sessão ou campanha real. Sem captura de versão ativa dentro de ficha/combate; a validação exige referências atuais e uma revisão posterior da Biblioteca pode invalidar referências históricas, sem migração silenciosa.",
+    "Camada de apresentação integrada na montagem descartável, não no bundle publicado; os motores existentes permanecem inalterados. Anotações da ficha continuam bloqueando transferência conforme Etapa 5. Conflitos mecânicos/precedência normativa e aplicação de regras não homologados.",
+    "A restrição de papel é experimental, cliente sintético, não segurança de backend. Nenhuma auditoria visual integral. Contrato do Extractor e motor do plugin inalterados; sem regressão completa do Extractor nesta rodada.",
+    "Todos os P0/P1 não resolvidos mantidos; sem SRD, Codex, merge, deploy, importação ou alteração Firebase de produção."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true
+}

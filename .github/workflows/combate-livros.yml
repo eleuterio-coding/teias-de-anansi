@@ -1,0 +1,44 @@
+name: Organizador integrado PT-BR experimental
+on:
+  push:
+    branches: [dev/biblioteca-2.0]
+    paths: ['library-operational/combate/**','tests/combate-livros-browser.test.mjs','.github/workflows/combate-livros.yml']
+permissions:
+  contents: read
+jobs:
+  combate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v5
+        with:
+          repository: eleuterio-coding/rpg-extractor
+          ref: edf599d17c3243212c86de09c3294826c1b08ca9
+          path: extractor-pinned
+          persist-credentials: false
+      - name: Validar contrato e fluxo estrutural
+        run: |
+          diff -r contrato-livros extractor-pinned/contrato-livros
+          node --test library-operational/combate/core.test.mjs library-operational/personagens/core.test.mjs library-operational/livros/store.test.mjs
+          node tests/source-policy-check.mjs
+      - name: Montar ambiente isolado
+        run: |
+          python extractor-pinned/contrato-livros/gerar_fixture.py "$RUNNER_TEMP/fixture-livros"
+          node library-operational/livros/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros"
+          node library-operational/personagens/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store"
+          node library-operational/combate/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros" extractor-pinned
+      - name: Instalar Playwright
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1
+      - name: Instalar Chromium
+        timeout-minutes: 3
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Interações reais Chromium
+        run: BIBLIOTECA_STAGE="$RUNNER_TEMP/biblioteca-stage" node --test tests/combate-livros-browser.test.mjs tests/fichas-browser.test.mjs tests/biblioteca-livros-browser.test.mjs

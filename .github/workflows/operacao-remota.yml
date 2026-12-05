@@ -1,0 +1,55 @@
+name: Interface persistente PT-BR etapa 7
+on:
+  push:
+    branches: [dev/biblioteca-2.0]
+    paths: ['library-operational/remoto/**','library-operational/operacao/**','tests/operacao-remota-browser.test.mjs','.github/workflows/operacao-remota.yml']
+permissions:
+  contents: read
+jobs:
+  combate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v5
+        with:
+          repository: eleuterio-coding/rpg-extractor
+          ref: 87305eebcf325d60e14ba74a96c197ca29af6fb0
+          path: extractor-pinned
+          persist-credentials: false
+      - name: Validar contrato e fluxo estrutural
+        run: |
+          diff -r contrato-livros extractor-pinned/contrato-livros
+          diff -r contrato-operacao extractor-pinned/contrato-operacao
+          node --test library-operational/operacao/servico.test.mjs contrato-livros/contrato.test.mjs library-operational/auditoria/fluxo.test.mjs library-operational/casa/core.test.mjs library-operational/combate/core.test.mjs library-operational/personagens/core.test.mjs library-operational/livros/store.test.mjs
+          node tests/source-policy-check.mjs
+      - name: Montar ambiente isolado
+        run: |
+          python extractor-pinned/contrato-livros/gerar_fixture.py "$RUNNER_TEMP/fixture-livros"
+          node library-operational/livros/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros"
+          node library-operational/personagens/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store"
+          node library-operational/combate/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros" extractor-pinned
+          node library-operational/casa/montar.mjs "$RUNNER_TEMP/biblioteca-stage"
+          node library-operational/operacao/unificar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store"
+          node library-operational/operacao/projecoes.mjs "$RUNNER_TEMP/biblioteca-stage"
+          python -m pip install jsonschema==4.25.1
+          python contrato-livros/verificar_schema.py "$RUNNER_TEMP/fixture-livros"
+          node library-operational/remoto/montar.mjs "$RUNNER_TEMP/remoto-stage" extractor-pinned
+      - name: Testar transporte HTTP real
+        run: REMOTO_STAGE="$RUNNER_TEMP/remoto-stage" node --test library-operational/remoto/http.test.mjs library-operational/operacao/conjunto.test.mjs
+      - name: Instalar Playwright
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1 @axe-core/playwright@4.10.2
+      - name: Instalar Chromium
+        timeout-minutes: 6
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Chromium com serviço HTTP real
+        run: REMOTO_STAGE="$RUNNER_TEMP/remoto-stage" node --test tests/operacao-remota-browser.test.mjs
+      - name: Interações reais Chromium
+        run: CATALOGO_UNICO=1 BIBLIOTECA_STAGE="$RUNNER_TEMP/biblioteca-stage" node --test tests/casa-browser.test.mjs tests/combate-livros-browser.test.mjs tests/fichas-browser.test.mjs tests/biblioteca-livros-browser.test.mjs

@@ -1,0 +1,354 @@
+{
+  "formato": "hub-persistencia-transacional-checkpoint/1.0",
+  "data": "2026-12-01",
+  "idioma": "pt-BR",
+  "etapa": 7,
+  "contrato": "hub-contexto-operacional/1.0",
+  "resultado": "incremento_transacional_e_historico_revalidado_em_laboratorio_sem_homologacao_real",
+  "retomada": {
+    "hub": "bbbcb3bdb427dbb333db9b45a65b32c715001fae",
+    "extractor": "60cbe7851e5cbc673e17c28981cb8e40e6095d88",
+    "interface_remota": "eb20657dc29f6c851a0d9e6731a623b2cd12009a",
+    "operacao_livros": "758fa228788b2c01e22513c6ac3f186544cf804c",
+    "prontidao_livros": "977cfa166a90a93433c03c514a3ca2dc6a54ff2c",
+    "politica": "0b78ffb9599879337a35b49a89753ca88f7489ef"
+  },
+  "revisoes": {
+    "hub_codigo": "09e018b3ebf5ed936aee79078af5523e47f97ec4",
+    "hub_ultimo_log_integral": "09e018b3ebf5ed936aee79078af5523e47f97ec4",
+    "extractor_consultado": "60cbe7851e5cbc673e17c28981cb8e40e6095d88",
+    "extractor_fixado_na_ci": "87305eebcf325d60e14ba74a96c197ca29af6fb0",
+    "arquivos_contrato_e_motor_identicos": 23
+  },
+  "evidencias": {
+    "transacao_inicial": {
+      "revisao": "c254d78510591520020484ce46709da7b61f4677",
+      "run": 46786372779,
+      "job": 143137279469,
+      "conclusao": "success",
+      "estruturais": [
+        80,
+        80
+      ],
+      "http": [
+        5,
+        5
+      ],
+      "sqlite": [
+        4,
+        4
+      ],
+      "chromium_remoto": [
+        4,
+        4
+      ],
+      "chromium_anterior": [
+        12,
+        12
+      ]
+    },
+    "historico": {
+      "revisao": "3b02831c06a837d0ca6b3168517ee88630a71da7",
+      "run": 46786608329,
+      "job": 143138095674,
+      "conclusao": "failure",
+      "estruturais": [
+        80,
+        80
+      ],
+      "http_sqlite": [
+        10,
+        10
+      ],
+      "chromium_remoto": [
+        4,
+        5
+      ],
+      "chromium_anterior": "skipped",
+      "falha": "Timeout no filtro de Biblioteca após revisão; novo teste histórico aprovado."
+    },
+    "backup_auditoria": {
+      "revisao": "6313339c832d62d935ba0cabf0a66b76c2670e1b",
+      "run": 46786958389,
+      "job": 143139292843,
+      "conclusao": "failure",
+      "estruturais": [
+        80,
+        80
+      ],
+      "sqlite": [
+        5,
+        5
+      ],
+      "http": [
+        6,
+        6
+      ],
+      "chromium_remoto": [
+        5,
+        6
+      ],
+      "chromium_anterior": "skipped",
+      "casos_sqlite": [
+        "Lote conjunto rejeitado reverte catálogo, operação e auditoria; lote válido confirma ambos.",
+        "Backup em arquivo, proteção de sobrescrita, integridade e restauração em banco novo, invalidação de token antigo, revogação preservada.",
+        "SIGKILL antes do COMMIT reverte e permite novo escritor.",
+        "Dois processos concorrentes com CAS: exatamente um commit.",
+        "SIGKILL depois do COMMIT preserva estado e auditoria."
+      ],
+      "casos_http": [
+        "Sessão e origem inválidas, papel forjado e emissor público negados.",
+        "Isolamento entre dois jogadores na mesma campanha.",
+        "Concorrência HTTP com uma gravação e um conflito.",
+        "Revogação após reinício.",
+        "Revisão de catálogo e recuperação de combate.",
+        "Histórico completo de catálogo e fichas, autorização por campanha, snapshots de combate e auditoria."
+      ],
+      "axe": {
+        "versao": "@axe-core/playwright@4.10.2",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "global_1440": [],
+        "historico_1440": [],
+        "global_390": [],
+        "historico_390": [],
+        "limite": "Estados testados da página compêndio; não certificação integral."
+      },
+      "falha": "Logs mostram duas regiões Biblioteca após revisão; colisão de chave React entre Biblioteca e Histórico, corrigida na revisão hub_codigo."
+    },
+    "regressao": {
+      "revisao": "6313339c832d62d935ba0cabf0a66b76c2670e1b",
+      "run": 46786958238,
+      "conclusao": "success",
+      "jobs": [
+        {
+          "job": 143139293034,
+          "js": [
+            67,
+            67
+          ],
+          "python": [
+            10,
+            10
+          ]
+        },
+        {
+          "job": 143139295300,
+          "browser": [
+            4,
+            4
+          ]
+        },
+        {
+          "job": 143139295313,
+          "firestore_emulator": [
+            24,
+            24
+          ]
+        }
+      ],
+      "total": [
+        105,
+        105
+      ]
+    },
+    "politica": {
+      "run": 46786963196,
+      "conclusao": "success"
+    },
+    "revalidacao": {
+      "revisao": "09e018b3ebf5ed936aee79078af5523e47f97ec4",
+      "run": 46787218006,
+      "job": 143140179359,
+      "conclusao": "success",
+      "estruturais": [
+        80,
+        80
+      ],
+      "sqlite": [
+        5,
+        5
+      ],
+      "http": [
+        6,
+        6
+      ],
+      "chromium_remoto": [
+        6,
+        6
+      ],
+      "chromium_anterior": [
+        12,
+        12
+      ],
+      "falhas": 0,
+      "ignorados": 0,
+      "axe": {
+        "versao": "@axe-core/playwright@4.10.2",
+        "tags": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ],
+        "global_1440": [],
+        "historico_1440": [],
+        "global_390": [],
+        "historico_390": [],
+        "limite": "Apenas página e estados testados, sem certificação integral."
+      },
+      "logs": [
+        "# tests 80",
+        "# pass 80",
+        "# fail 0",
+        "# skipped 0",
+        "ok 1 - SQLite: lote conjunto rejeitado reverte catálogo, operação e auditoria",
+        "ok 2 - SQLite: backup consistente e restauração somente em banco novo, adulteração negada",
+        "ok 3 - SQLite: SIGKILL após atualização SQL antes de COMMIT, recuperação e novo escritor",
+        "ok 4 - SQLite: dois processos concorrentes com CAS, exatamente um commit",
+        "ok 5 - SQLite: SIGKILL após COMMIT mantém estado e auditoria confirmados",
+        "ok 6 - HTTP: sem cookie, origem externa, papel fornecido e emissor público negados",
+        "ok 7 - HTTP: dois jogadores da mesma campanha não consultam nem sobrescrevem fichas alheias",
+        "ok 8 - HTTP: concorrência real com mesma geração, um commit, sem retry silencioso",
+        "ok 9 - HTTP: revogação imediata na próxima leitura/escrita, inclusive após reinício",
+        "ok 10 - HTTP: catálogo consultado ao vivo, revisão fixada e recuperação de combate",
+        "ok 11 - HTTP: histórico integral de catálogo e fichas, autorização e auditoria por campanha",
+        "# tests 11",
+        "# pass 11",
+        "# fail 0",
+        "# skipped 0",
+        "ok 1 - Chromium HTTP: rota protegida e consulta dinâmica de catálogo, filtros e layout",
+        "ok 2 - Chromium HTTP: dois jogadores da mesma campanha, recuperação sem armazenamento por aba e edição concorrente",
+        "ok 3 - Chromium HTTP: Mestre cria contexto, regra, ficha transferida e combate recuperado após reinício",
+        "ok 4 - Chromium HTTP: revogação e campanha alheia bloqueiam consulta, sem expor outras fichas",
+        "ok 5 - Chromium HTTP: histórico navegável, revisão completa, teclado e layout estreito",
+        "# AUDITORIA_GLOBAL 1440 []",
+        "# AUDITORIA_HISTORICO 1440 []",
+        "# AUDITORIA_GLOBAL 390 []",
+        "# AUDITORIA_HISTORICO 390 []",
+        "ok 6 - Chromium HTTP: auditoria automatizada de acessibilidade do histórico e layout global",
+        "# tests 6",
+        "# pass 6",
+        "# fail 0",
+        "# skipped 0",
+        "# tests 12",
+        "# pass 12",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "correcao_react_confirmada": true,
+      "observacao": "Suite executada após correção, sem repetir a execução já concluída. Resultados lidos dos logs originais."
+    },
+    "regressao_final": {
+      "revisao": "09e018b3ebf5ed936aee79078af5523e47f97ec4",
+      "run": 46787217823,
+      "conclusao": "success",
+      "jobs": [
+        {
+          "job": 143140178822,
+          "js": [
+            67,
+            67
+          ],
+          "python": [
+            10,
+            10
+          ]
+        },
+        {
+          "job": 143140178894,
+          "browser": [
+            4,
+            4
+          ]
+        },
+        {
+          "job": 143140178473,
+          "firestore_emulator": [
+            24,
+            24
+          ]
+        }
+      ],
+      "total": [
+        105,
+        105
+      ],
+      "run_adicional": 46787225710,
+      "conclusao_adicional": "success"
+    },
+    "politica_final": {
+      "revisao": "09e018b3ebf5ed936aee79078af5523e47f97ec4",
+      "run": 46787217925,
+      "job": 143140178580,
+      "conclusao": "success",
+      "resultado": "Source policy validated: book admission pending; excluded source absent from active workflow and adapter paths; import blocked."
+    }
+  },
+  "correcoes": [
+    {
+      "revisao": "5ff9be90e4cc38b2eb2d1c0d011e0e31d1ca9fda",
+      "run": 46786339436,
+      "problema": "Cenário de lote removia o catálogo antes de criar contexto; teste falhou, corrigido em c254d78."
+    },
+    {
+      "revisao": "6313339c832d62d935ba0cabf0a66b76c2670e1b",
+      "problema": "Atualizações funcionais dos filtros não resolveram a duplicação; inspeção do DOM no log identificou chaves React iguais.",
+      "correcao": "09e018b3ebf5ed936aee79078af5523e47f97ec4",
+      "revalidacao": {
+        "run": 46787218006,
+        "job": 143140179359,
+        "conclusao": "success"
+      }
+    }
+  ],
+  "avancos": [
+    "SQLite WAL com synchronous=FULL, uma transação de leitura/escrita para ambos os estados e cadeia SHA-256 de operações confirmadas; arquivos legados apenas cópias de trabalho descartáveis.",
+    "Backup lógico consistente em arquivo externo, publicação sem sobrescrita, flush e fsync; restauração somente em banco novo, revalidação de históricos e revogações, invalidação de sessões.",
+    "Histórico paginado e somente leitura: catálogo completo, versões de fichas conforme propriedade, regras e estados de combate para Mestre; operações e auditoria por campanha.",
+    "Layout global preservado; teclado, regiões acessíveis e teste em 390/1440 px. Correção de chaves de reconciliação revalidada em Chromium sem duplicação da Biblioteca."
+  ],
+  "limites": [
+    "Ambiente descartável sintético, sem autenticação real, IAM, autorização efetiva de produção ou publicação.",
+    "CAS operacional global, não por campanha; serializa escritas. Limites e reconstrução dos estados legados permanecem; não é arquitetura de escala.",
+    "Backup local em arquivo; sem cópia externa/distribuída, criptografia ou recuperação de perda física. SHA-256 é integridade, não autenticação contra adulterador privilegiado.",
+    "Auditoria de mutações confirmadas; tentativas negadas e leituras não são logadas duravelmente. Lotes internos identificados como harness, não como autor real.",
+    "Revisões de regras internas não são expostas a jogadores; histórico de combate restrito ao Mestre. Sem migração silenciosa; não aplica efeitos.",
+    "Falha Chromium da revisão anterior revalidada com sucesso; axe cobre apenas estados testados.",
+    "Nenhum livro real admitido; fontes reais e homologação continuam pendentes."
+  ],
+  "gates": {
+    "parcial": 6,
+    "aberto": 5,
+    "encerrado": 0,
+    "referencia": "prontidao-livros-checkpoint.json",
+    "sem_alteracao": true
+  },
+  "escopo": {
+    "taxonomia_modulos": 25,
+    "layout_global_preservado": true,
+    "modo": "teste_sintetico",
+    "fontes_reais_admitidas": 0,
+    "srd": false,
+    "codex": false,
+    "merge": false,
+    "deploy": false,
+    "importacao": false,
+    "firebase_producao": false,
+    "roadmap_ampliado": false
+  },
+  "homologado": false,
+  "bloquear_importacao": true,
+  "data_revalidacao": "2026-12-02",
+  "encerramento_incremento": {
+    "estado": "concluido_no_escopo_tecnico_experimental",
+    "etapa_7_integralmente_homologada": false,
+    "criterio": "Todas as suítes do incremento e regressão geral aprovadas no mesmo commit de código; política de fontes aprovada; evidências anteriores preservadas.",
+    "alteracoes_codigo_nesta_revalidacao": false,
+    "proximos_passos": "Manter restrições e critérios existentes de prontidão. Não avançar para produção, importação ou regras reais sem admissão e aprovação separadas."
+  }
+}

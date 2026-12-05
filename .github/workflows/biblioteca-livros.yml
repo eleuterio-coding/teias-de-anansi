@@ -1,0 +1,34 @@
+name: Biblioteca livros experimental
+on:
+  push:
+    branches: [dev/biblioteca-2.0]
+    paths: ['library-operational/livros/**','tests/biblioteca-livros-browser.test.mjs','.github/workflows/biblioteca-livros.yml']
+permissions:
+  contents: read
+jobs:
+  persistencia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v5
+        with:
+          repository: eleuterio-coding/rpg-extractor
+          ref: bd9ed6f2020e55d1821e0955bf3d93aeb973e073
+          path: extractor-pinned
+          persist-credentials: false
+      - run: |
+          diff -r contrato-livros extractor-pinned/contrato-livros
+          node --test library-operational/livros/store.test.mjs
+          python extractor-pinned/contrato-livros/gerar_fixture.py "$RUNNER_TEMP/fixture-livros"
+          node library-operational/livros/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros"
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx --no-install playwright install --with-deps chromium
+      - run: BIBLIOTECA_STAGE="$RUNNER_TEMP/biblioteca-stage" node --test tests/biblioteca-livros-browser.test.mjs

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {operationalGate,projectFixtureCatalog,validateFixtureRecord} from '../library-operational/fixture-catalog.mjs';
+import {prepareDiagnosticSnapshot} from '../library-operational/diagnostic-bridge.mjs';
+const rec={id:'r1',publication:'XPHB',category:'regras',title:'Ação fictícia',description:'Texto original sintético para teste, não é regra de livro.',visibility:'shared',campaignId:'c1',revision:'a'.repeat(64)};
+const dm={status:'verified',uid:'dm1',role:'dm',memberships:[{campaignId:'c1',active:true,role:'dm'}]};
+const player={status:'verified',uid:'p1',role:'player',memberships:[{campaignId:'c1',active:true,role:'player'}]};
+const master={...rec,id:'r2',visibility:'master'},other={...rec,id:'r3',campaignId:'c2'};
+const rows=[rec,master,other];
+test('gate remains blocked regardless of caller flags',()=>assert.deepEqual(operationalGate({official:true,importAllowed:true}),{importAllowed:false,homologated:false,productionAdapter:false}));
+test('master only linked campaign',()=>assert.deepEqual(projectFixtureCatalog(rows,dm).records.map(r=>r.id),['r1','r2']));
+test('player only linked shared content; count does not leak restricted records',()=>{const a=projectFixtureCatalog(rows,player);assert.equal(a.total,1);assert.deepEqual(a.records,[rec])});
+test('anonymous denied',()=>assert.throws(()=>projectFixtureCatalog(rows,null),/access denied/));
+test('unknown role denied',()=>assert.throws(()=>projectFixtureCatalog(rows,{...player,role:'visitor'}),/access denied/));
+test('inactive membership denied',()=>assert.throws(()=>projectFixtureCatalog(rows,{...player,memberships:[{...player.memberships[0],active:false}]}),/membership denied/));
+test('forged role mismatch denied',()=>assert.throws(()=>projectFixtureCatalog(rows,{...player,role:'dm'}),/membership denied/));
+test('conflicting or duplicate grants denied',()=>assert.throws(()=>projectFixtureCatalog(rows,{...player,memberships:[...player.memberships,...player.memberships]}),/membership denied/));
+test('search, category, publication and pagination intersect after authorization',()=>{const a=projectFixtureCatalog(rows,dm,{query:'acao',category:'regras',publication:'XPHB',offset:1,limit:1});assert.equal(a.total,2);assert.equal(a.records[0].id,'r2')});
+test('unknown scope denied',()=>assert.throws(()=>projectFixtureCatalog(rows,dm,{publication:'TCE'}),/invalid filters/));
+test('invalid pagination denied',()=>assert.throws(()=>projectFixtureCatalog(rows,dm,{offset:-1}),/invalid filters/));
+test('invalid record, extra fields and duplicate identity denied',()=>{assert.equal(validateFixtureRecord({...rec,data:{}}),false);assert.throws(()=>projectFixtureCatalog([rec,{...rec,visibility:'public'}],dm),/inconsistent/);assert.throws(()=>projectFixtureCatalog([rec,{...rec,revision:'b'.repeat(64)}],dm),/duplicate/)});
+test('non-ZIP and browser reports denied',async()=>{await assert.rejects(prepareDiagnosticSnapshot({valid:true,importAllowed:false}),/invalid ZIP bytes/);await assert.rejects(prepareDiagnosticSnapshot(new Uint8Array([1,2,3])));});
+
+import {fixture,pack} from './library-synthetic-zip.mjs';
+import {createHash} from 'node:crypto';
+test('positive ZIP bridge recomputes digest, segregates and retains only metadata',async()=>{const bytes=pack(fixture({dependency:true}));const a=await prepareDiagnosticSnapshot(bytes);assert.equal(a.snapshot.packageSha256,createHash('sha256').update(bytes).digest('hex'));assert.deepEqual(a.counts,{candidatos:1,segregados:1});assert.equal(a.snapshot.entries.length,1);assert.equal(a.snapshot.entries[0].visibility,'master');assert.equal(a.importAllowed,false);assert.equal(a.homologated,false);assert.ok(!JSON.stringify(a).includes('Synthetic 0'));assert.deepEqual(a,await prepareDiagnosticSnapshot(bytes));});
+test('PF2e is still outside operational scope',async()=>assert.rejects(prepareDiagnosticSnapshot(pack(fixture({pf:true}))),/diagnostic scope denied/));
+test('ZIP with internal seal divergence denied before projection',async()=>{const f=fixture();f.set('manifesto.json',new TextEncoder().encode('{}'));await assert.rejects(prepareDiagnosticSnapshot(pack(f)),/SHA-256 divergente/);});

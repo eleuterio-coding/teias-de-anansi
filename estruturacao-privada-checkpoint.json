@@ -1,0 +1,46 @@
+{
+  "formato": "estruturacao-privada/1.0-candidata",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "baseline": "2.0-r1",
+  "politica": "autorizacao expressa de reuso privado de seis ZIPs fornecidos; sem admissao normativa",
+  "registros": {
+    "candidato": 2791,
+    "componente": 1214,
+    "pendente": 398,
+    "auxiliar": 6317,
+    "dependencia_historica": 1380,
+    "total": 12100
+  },
+  "subtipos_nominais_candidatos": 1633,
+  "campos_nativos_observados": 64595,
+  "referencias": 55793,
+  "referencias_origem_presente": 55793,
+  "referencias_com_alvo_local_presente": 27157,
+  "vinculos_parentais": {
+    "candidato_local_unico": 698,
+    "candidato_outro_pacote": 1,
+    "ambiguo_local": 511,
+    "ambiguo_entre_pacotes": 1,
+    "pendente": 15
+  },
+  "verificacoes_estruturais_locais": {
+    "aprovadas": 8,
+    "total": 8
+  },
+  "artefatos_privados": "catalogo SQLite e checkpoint JSON mantidos fora dos repositorios; sem payload de livro",
+  "homologado": false,
+  "bloquear_importacao": true,
+  "fontes_normativas_admitidas": 0,
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "limites": [
+    "Mapeamentos nominais candidatos; sem fidelidade documental ou semantica comprovada.",
+    "Motor nativo nao executado. Contratos vigentes inalterados.",
+    "Sem merge, deploy ou importacao; direitos pendentes."
+  ],
+  "proximo": "revisar ambiguidades e mapeamentos por recorte; validar fontes sem converter edicoes"
+}

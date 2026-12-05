@@ -1,0 +1,469 @@
+{
+  "formato": "hub-prontidao-livros-checkpoint/1.0",
+  "data": "2026-12-01",
+  "idioma": "pt-BR",
+  "revisoes": {
+    "hub_auditado": "65dad2adca3e7b49c033e4e206bf94664a7a9dfe",
+    "hub_testado": "06e03dc1f343cc95e327483e06f0cd868f005126",
+    "extractor": "d764a0782c1ed22fec12393d835024d6b470bdce",
+    "auditoria_historica": "18771cca667a24ea8ae8da2e1c91d3e9ac03e65c"
+  },
+  "parecer": "infraestrutura_experimental_validada_sem_prontidao_operacional",
+  "gates": [
+    {
+      "prioridade": "P0",
+      "frente": "Autenticação e autorização por vínculos reais",
+      "estado": "parcial",
+      "evidencia": "O1 histórico, operational-fixture.rules, testes de perfis/revogação no demo e guard de rota; sessões NF/OF sintéticas.",
+      "criterio": "Definir visibilidade e política de campanha expressamente; testar perfil, vínculo, revogação e negações reais em ambiente autorizado."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Regras efetivas de backend",
+      "estado": "parcial",
+      "evidencia": "Modelo de emulador separado, não regras efetivamente publicadas; leitura da versão efetiva atual não realizada.",
+      "criterio": "Obter revisão efetiva, confrontar regras combinadas, IAM/Storage quando aplicáveis; testar autorização do escritor e leitura por vínculo."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Proveniência externa e direitos",
+      "estado": "aberto",
+      "evidencia": "SOURCE-POLICY.json approvedSources vazio; origem declarada/hash não autenticam livro; acesso aos originais recusado.",
+      "criterio": "Identificar bytes, idioma PT-BR, edição, publicação, páginas, hash e direito de uso/distribuição por recorte; repositórios públicos sem material privado."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Contrato bilateral oficial",
+      "estado": "parcial",
+      "evidencia": "Sete arquivos contrato-livros idênticos; schema, validador, gerador Python sintético e testes. Idioma declarado não prova idioma do livro.",
+      "criterio": "Revisar especificação integral e exportação nativa do plugin; tipos específicos do recorte, relações entre pacotes/revisões, aceite explícito e controle de aprovação externo."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Testes independentes das regras oficiais",
+      "estado": "aberto",
+      "evidencia": "Testes de transporte/estrutura e schema independente aprovados; nenhuma regra de livro confrontada com original.",
+      "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Ponte confiável diagnóstico–persistência",
+      "estado": "parcial",
+      "evidencia": "store.mjs valida bytes e documento sintético, CAS, histórico, rollback; ponte legada diagnostic-bridge apenas metadados de diagnóstico.",
+      "criterio": "Admissão independente, escritor autorizado, persistência transacional privada e auditoria; nenhuma confiança em flag do cliente."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Adaptador de produção/escritor confiável",
+      "estado": "aberto",
+      "evidencia": "createEmulatorStore demo-only; backend real inexistente para fluxo PT-BR; nenhuma mudança produção.",
+      "criterio": "Escolher backend confiável, políticas efetivas, revogação, auditoria, backup e rollback testados em homologação."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Consulta persistente de registros reais",
+      "estado": "parcial",
+      "evidencia": "Arquivo local reaberto; UI usa projeções estáticas, não consulta dinâmica; fichas e regras por aba, combate memória.",
+      "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Categorização, pesquisa, filtros, apresentação e inconsistências",
+      "estado": "parcial",
+      "evidencia": "25 módulos no candidato e filtros sintéticos; outros sistemas namespace provisório.",
+      "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Fidelidade documental e execução mecânica",
+      "estado": "aberto",
+      "evidencia": "Atributos/escolhas/PV/ataques manuais e regras consultivas; não existe ficha final ou execução validada em livro.",
+      "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Mapeamento conservador XDMG (histórico)",
+      "estado": "aberto",
+      "evidencia": "Diagnóstico legado 3 candidatos de 2741; não constitui livro original, nem fonte admissível.",
+      "criterio": "Manter segregado; revisar somente se o Livro do Mestre original for admitido e o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza."
+    }
+  ],
+  "contagem": {
+    "parcial": 6,
+    "aberto": 5,
+    "encerrado": 0
+  },
+  "fontes": {
+    "admitidas": 0,
+    "leituras_recusadas": [
+      "Livro do Jogador.pdf",
+      "Hub de RPG - Especificação e Taxonomia de Dados -DnD 5e e 5.5e.docx",
+      "Regras da Casa 5.5eE.docx"
+    ],
+    "motivo": "This Project file does not have an authorized raw-byte materialization path.",
+    "conteudo_real_incorporado": false
+  },
+  "checkpoints_anteriores_identicos": 5,
+  "arquivos_contrato_identicos": 7,
+  "resultados": {
+    "auditoria": {
+      "run": 46709415885,
+      "job": 142864482589,
+      "estado": "completed",
+      "conclusao": "failure",
+      "etapas": [
+        {
+          "nome": "Set up job",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/setup-node@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/setup-python@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Validar contrato e fluxo estrutural",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Montar ambiente isolado",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Instalar Playwright",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Instalar Chromium",
+          "estado": "completed",
+          "conclusao": "failure"
+        },
+        {
+          "nome": "Interações reais Chromium",
+          "estado": "completed",
+          "conclusao": "skipped"
+        },
+        {
+          "nome": "Post Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Post Run actions/setup-python@v5",
+          "estado": "completed",
+          "conclusao": "skipped"
+        },
+        {
+          "nome": "Post Run actions/setup-node@v5",
+          "estado": "completed",
+          "conclusao": "skipped"
+        },
+        {
+          "nome": "Post Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Complete job",
+          "estado": "completed",
+          "conclusao": "success"
+        }
+      ],
+      "logs_confirmados": [
+        "ok 1 - Python → Node: Unicode PT-BR e hash cruzados",
+        "ok 2 - 25 módulos do perfil D&D",
+        "ok 3 - consulta distingue edições e aceita busca sem acento",
+        "ok 4 - mesmo nome não colide, mudança de nome não muda identidade",
+        "ok 5 - regras da casa segregadas por pacote",
+        "ok 6 - fonte real bloqueada",
+        "ok 7 - origem externa rejeitada",
+        "ok 8 - documento ausente ou adulterado",
+        "ok 9 - idioma diferente rejeitado",
+        "ok 10 - importação e homologação não podem ser liberadas",
+        "ok 11 - duplicidade de identidade",
+        "ok 12 - página fora do livro",
+        "ok 13 - campo sem evidência",
+        "ok 14 - identidade forjada",
+        "ok 15 - revisão forjada",
+        "ok 16 - dependência de outra edição",
+        "ok 17 - dependência de outro sistema",
+        "ok 18 - alvo ausente não pode ser declarado local",
+        "ok 19 - ciclo de dependência",
+        "ok 20 - Dragonmark pertence ao módulo 6",
+        "ok 21 - perfil de outro sistema não usa módulos D&D",
+        "ok 22 - não aceita automação total ou código extra",
+        "ok 23 - chaves duplicadas e JSON não canônico rejeitados",
+        "ok 24 - rejeita decimais e texto não NFC",
+        "ok 25 - campo de fonte extra e objeto perigoso rejeitados",
+        "ok 26 - GARANTIA: cadeia Python, contrato, persistência, ficha, combate e contexto consultivo sem efeitos",
+        "ok 27 - GARANTIA: admissão real e promoção continuam negadas em contrato e persistência",
+        "# Subtest: LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+        "ok 28 - LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+        "# Subtest: LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+        "ok 29 - LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+        "# Subtest: LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+        "ok 30 - LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+        "ok 31 - cadastro inativo e ativação consultiva",
+        "ok 32 - campanhas e edições isoladas",
+        "ok 33 - prioridade organiza, não resolve conflito de ativação",
+        "ok 34 - referência comum também sinaliza conflito",
+        "ok 35 - nova revisão desativa e preserva histórico",
+        "ok 36 - papel de Jogador não altera e geração obsoleta bloqueada",
+        "ok 37 - referências incompatíveis e desatualizadas rejeitadas",
+        "ok 38 - dados reais, efeitos, campos estranhos e promoção bloqueados",
+        "ok 39 - persistência local e contexto explicitamente escolhido",
+        "ok 40 - não aceita adulteração de ativação ou escopo",
+        "ok 41 - motor real recebe valores manuais e não calcula atributos",
+        "ok 42 - criatura e equipamento vinculados por revisão, sem preenchimento automático",
+        "ok 43 - ficha valida e transfere atributos manuais, sem calcular PV",
+        "ok 44 - ficha incompatível, anotação pendente e revisão obsoleta bloqueadas",
+        "ok 45 - referência de módulo errado, edição ou revisão errada rejeitada",
+        "ok 46 - motor organiza turnos, pausa, retoma, PV adjudicado e desfazer",
+        "ok 47 - desfazer inclusão mantém metadados sincronizados",
+        "ok 48 - operações mecânicas e dados calculados rejeitados",
+        "ok 49 - outro sistema usa o mesmo controle manual sem herdar perfil mecânico",
+        "ok 50 - registro, reabertura e cadastro de publicações/edições",
+        "ok 51 - consulta por sistema, edição, módulo, publicação e acento",
+        "ok 52 - repetição idempotente e geração obsoleta rejeitada",
+        "ok 53 - nova revisão preserva identidade, histórico e reversão",
+        "ok 54 - camadas isoladas inclusive IDs e reversão",
+        "ok 55 - rejeição de fonte conflitante é atômica",
+        "ok 56 - dados reais, flag de importação, documento alterado e JSON inválido rejeitados",
+        "ok 57 - corrupção de estado impede reabertura",
+        "ok 58 - pendência permanece visível, não equivale à resolução",
+        "ok 59 - omissão de registros não apaga catálogo",
+        "ok 60 - catálogo recuperado com três escopos e referências por revisão",
+        "ok 61 - outro sistema e edição preservados, nunca misturados",
+        "ok 62 - duplicata e revisão obsoleta rejeitadas",
+        "ok 63 - relações documentais preservadas sem inferir escolha obrigatória",
+        "ok 64 - atributos manuais sem regras ou cálculo",
+        "ok 65 - escolhas declaradas e respostas inválidas",
+        "ok 66 - progressão é anotação manual, sem concessões",
+        "ok 67 - Regras da Casa não aplicam efeitos nem alteram dados",
+        "ok 68 - salvar, recuperar, descartar e adulteração de rascunho",
+        "ok 69 - mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa",
+        "ok 70 - flags, campos de execução e catálogo não sintético bloqueados",
+        "# tests 70",
+        "# pass 70",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "LIMITE DOCUMENTADO: projeções da Biblioteca/ficha = 4, combate = 7; gerações 1 e 2. Não representa catálogo único em tempo real.",
+        "Schema Draft 2020-12 e integridade da fixture conferidos independentemente.",
+        "##[error]The action 'Instalar Chromium' has timed out after 3 minutes."
+      ],
+      "estruturais_confirmados": 70,
+      "chromium_confirmados": 12,
+      "aprovada_integralmente": true,
+      "falha_infraestrutura": "Instalação Chromium excedeu timeout de 3 min; testes integrados de navegador não executados nesta tentativa.",
+      "reexecucao": {
+        "run": 46710270027,
+        "revisao": "6a07ecdc3b9ce559d629c731d0d224de59403681",
+        "jobs": [
+          {
+            "id": 142867508732,
+            "estado": "completed",
+            "conclusao": "success",
+            "etapa": null
+          }
+        ],
+        "logs_confirmados": [
+          "ok 1 - Python → Node: Unicode PT-BR e hash cruzados",
+          "ok 2 - 25 módulos do perfil D&D",
+          "ok 3 - consulta distingue edições e aceita busca sem acento",
+          "ok 4 - mesmo nome não colide, mudança de nome não muda identidade",
+          "ok 5 - regras da casa segregadas por pacote",
+          "ok 6 - fonte real bloqueada",
+          "ok 7 - origem externa rejeitada",
+          "ok 8 - documento ausente ou adulterado",
+          "ok 9 - idioma diferente rejeitado",
+          "ok 10 - importação e homologação não podem ser liberadas",
+          "ok 11 - duplicidade de identidade",
+          "ok 12 - página fora do livro",
+          "ok 13 - campo sem evidência",
+          "ok 14 - identidade forjada",
+          "ok 15 - revisão forjada",
+          "ok 16 - dependência de outra edição",
+          "ok 17 - dependência de outro sistema",
+          "ok 18 - alvo ausente não pode ser declarado local",
+          "ok 19 - ciclo de dependência",
+          "ok 20 - Dragonmark pertence ao módulo 6",
+          "ok 21 - perfil de outro sistema não usa módulos D&D",
+          "ok 22 - não aceita automação total ou código extra",
+          "ok 23 - chaves duplicadas e JSON não canônico rejeitados",
+          "ok 24 - rejeita decimais e texto não NFC",
+          "ok 25 - campo de fonte extra e objeto perigoso rejeitados",
+          "ok 26 - GARANTIA: cadeia Python, contrato, persistência, ficha, combate e contexto consultivo sem efeitos",
+          "ok 27 - GARANTIA: admissão real e promoção continuam negadas em contrato e persistência",
+          "# Subtest: LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+          "ok 28 - LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+          "# Subtest: LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+          "ok 29 - LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+          "# Subtest: LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+          "ok 30 - LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+          "ok 31 - cadastro inativo e ativação consultiva",
+          "ok 32 - campanhas e edições isoladas",
+          "ok 33 - prioridade organiza, não resolve conflito de ativação",
+          "ok 34 - referência comum também sinaliza conflito",
+          "ok 35 - nova revisão desativa e preserva histórico",
+          "ok 36 - papel de Jogador não altera e geração obsoleta bloqueada",
+          "ok 37 - referências incompatíveis e desatualizadas rejeitadas",
+          "ok 38 - dados reais, efeitos, campos estranhos e promoção bloqueados",
+          "ok 39 - persistência local e contexto explicitamente escolhido",
+          "ok 40 - não aceita adulteração de ativação ou escopo",
+          "ok 41 - motor real recebe valores manuais e não calcula atributos",
+          "ok 42 - criatura e equipamento vinculados por revisão, sem preenchimento automático",
+          "ok 43 - ficha valida e transfere atributos manuais, sem calcular PV",
+          "ok 44 - ficha incompatível, anotação pendente e revisão obsoleta bloqueadas",
+          "ok 45 - referência de módulo errado, edição ou revisão errada rejeitada",
+          "ok 46 - motor organiza turnos, pausa, retoma, PV adjudicado e desfazer",
+          "ok 47 - desfazer inclusão mantém metadados sincronizados",
+          "ok 48 - operações mecânicas e dados calculados rejeitados",
+          "ok 49 - outro sistema usa o mesmo controle manual sem herdar perfil mecânico",
+          "ok 50 - registro, reabertura e cadastro de publicações/edições",
+          "ok 51 - consulta por sistema, edição, módulo, publicação e acento",
+          "ok 52 - repetição idempotente e geração obsoleta rejeitada",
+          "ok 53 - nova revisão preserva identidade, histórico e reversão",
+          "ok 54 - camadas isoladas inclusive IDs e reversão",
+          "ok 55 - rejeição de fonte conflitante é atômica",
+          "ok 56 - dados reais, flag de importação, documento alterado e JSON inválido rejeitados",
+          "ok 57 - corrupção de estado impede reabertura",
+          "ok 58 - pendência permanece visível, não equivale à resolução",
+          "ok 59 - omissão de registros não apaga catálogo",
+          "ok 60 - catálogo recuperado com três escopos e referências por revisão",
+          "ok 61 - outro sistema e edição preservados, nunca misturados",
+          "ok 62 - duplicata e revisão obsoleta rejeitadas",
+          "ok 63 - relações documentais preservadas sem inferir escolha obrigatória",
+          "ok 64 - atributos manuais sem regras ou cálculo",
+          "ok 65 - escolhas declaradas e respostas inválidas",
+          "ok 66 - progressão é anotação manual, sem concessões",
+          "ok 67 - Regras da Casa não aplicam efeitos nem alteram dados",
+          "ok 68 - salvar, recuperar, descartar e adulteração de rascunho",
+          "ok 69 - mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa",
+          "ok 70 - flags, campos de execução e catálogo não sintético bloqueados",
+          "# tests 70",
+          "# pass 70",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "LIMITE DOCUMENTADO: projeções da Biblioteca/ficha = 4, combate = 7; gerações 1 e 2. Não representa catálogo único em tempo real.",
+          "Schema Draft 2020-12 e integridade da fixture conferidos independentemente.",
+          "ok 1 - rota protegida sem sessão não mostra catálogo",
+          "ok 2 - jogador consulta registros recuperados, filtros e paginação com layout original",
+          "ok 3 - mestre consulta publicações e nenhum comando de escrita experimental",
+          "ok 4 - sem sessão não vê camada",
+          "ok 5 - Jogador não tem cadastro nem comandos de ativação",
+          "ok 6 - Mestre cadastra, detecta conflito, revisa e consulta nas páginas integradas",
+          "ok 7 - rota protegida de combate sem sessão",
+          "ok 8 - Mestre vincula criatura, arma e equipamento e opera motor real",
+          "ok 9 - Jogador guarda ficha na criação e transfere ao combate sem inferir PV",
+          "ok 10 - rota de ficha protegida sem sessão",
+          "ok 11 - jogador cria rascunho por etapas e recupera na rota Fichas",
+          "ok 12 - mestre mantém acesso à Biblioteca existente e ficha não oferece finalização",
+          "# tests 12",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0"
+        ]
+      },
+      "reexecucao_concluida": true
+    },
+    "regressao": {
+      "run": 46709429308,
+      "aprovados": 105,
+      "jobs": [
+        {
+          "job": 142864531189,
+          "nome": "browser-isolated",
+          "conclusao": "success",
+          "logs": [
+            "# tests 4",
+            "# pass 4",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142864531539,
+          "nome": "firestore-emulator",
+          "conclusao": "success",
+          "logs": [
+            "# tests 24",
+            "# pass 24",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142864531837,
+          "nome": "regression",
+          "conclusao": "success",
+          "logs": [
+            "# tests 67",
+            "# pass 67",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "Ran 10 tests in 0.081s"
+          ]
+        }
+      ]
+    },
+    "politica": {
+      "run": 46709415525,
+      "conclusao": "success"
+    },
+    "extractor_contrato_historico": {
+      "run": 46698397844,
+      "job": 142824732639,
+      "aprovados": 25,
+      "observacao": "logs anteriores relidos; mesmos blobs, revalidação cruzada na CI do Hub; não é regressão integral do motor Extractor"
+    }
+  },
+  "achados": [
+    "Projeções montadas em gerações diferentes: Biblioteca/ficha 4 registros e geração 1; combate 7 e geração 2. Consulta não dinâmica.",
+    "Revisão de entidade invalida ficha e validação de histórico de regras; reversão pode restabelecer referência. Dependência do contrato exige alvo local no pacote e não fixa revisão do alvo. Combatente preparado mantém revisão anterior; ação start não reconcilia catálogo atualizado. Definir snapshot consistente e política de atualização/revogação.",
+    "Contexto consultivo por campanha não é vínculo permanente de ficha/sessão. Regras históricas dependem do catálogo corrente, sem migração silenciosa. Prioridade não resolve conflito semântico.",
+    "Validador exige fixture e flags; guarda de fontes verifica política e caminhos/workflows, não comprova origem documental nem idioma. Conteúdo real deve passar por admissão independente. Política de origem ainda não tem campo de idioma; contrato exige pt-BR.",
+    "Armazenamento local sem banco multiusuário, autenticação sintética sem verificação real; limite 32 MiB/200 eventos e trava manual após falha abrupta. Nenhuma implantação, integração efetiva Firebase ou segurança de produção certificada."
+  ],
+  "caminho_minimo": [
+    "Admissão privada: disponibilizar Livro do Jogador em PT-BR da edição escolhida e especificação integral; documento Regras da Casa se necessário ao recorte. Registrar hash, idioma, páginas e direitos, separar edições. Não exigir todos os livros nem todos os módulos para piloto.",
+    "Executar extrator nativo em lote pequeno do livro, validar contrato e fidelidade contra páginas; aprovar formalmente escopo e contrato, sem exportar texto privado ao GitHub público. Proposta de piloto consultivo apenas, sem cálculos/efeitos.",
+    "Em paralelo, aprovar visibilidade; obter regras efetivas e montar escritor/consulta em homologação autorizada, unificar catálogo, política de snapshots e vínculos campanha; persistência, autorização, auditoria/rollback.",
+    "Teste integrado com primeiro pacote real autorizado em ambiente isolado: Mestre/Jogador, negações/revogação, consulta e recuperação, revisões, dependências, visual e acessibilidade; somente automatizar efeitos com oráculos revisados. Não liberar produção antes da decisão explícita separada."
+  ],
+  "decisoes": [
+    "Proposta de primeiro piloto consultivo delimitado por livro e módulo, não autorização de publicação.",
+    "Desdobramento temático dos P0/P1 históricos preservado; nenhuma frente encerrada. P2 DEP0040/manutenção continua acompanhamento.",
+    "Auditoria adiciona testes e workflow, não corrige ou habilita funcionalidades. Caracterizações de limites não contam como gates aprovados."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true,
+  "avanco_tecnico": {
+    "checkpoint": "operacao-livros-checkpoint.json",
+    "parecer": "limites de projeção mitigados no ambiente unificado e de persistência/revisões/autorizações tratados na API isolada; nenhum bloqueador integral encerrado"
+  }
+}

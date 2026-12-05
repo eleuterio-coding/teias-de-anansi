@@ -1,0 +1,18 @@
+import {mkdir,cp,readFile,writeFile} from 'node:fs/promises';
+import {resolve,join,sep} from 'node:path';
+import assert from 'node:assert/strict';
+import {abrirBiblioteca} from './store.mjs';
+import {taxonomia} from '../../contrato-livros/validar.mjs';
+const root=process.cwd(),out=resolve(process.argv[2]??''),dir=resolve(process.argv[3]??''),fixture=resolve(process.argv[4]??'');
+assert.ok(process.argv.length===5&&out!==root&&!out.startsWith(root+sep)&&!dir.startsWith(root+sep),'saída fora do checkout');
+const b=await readFile(join(fixture,'pacote.json')),p=JSON.parse(b),docs=new Map(await Promise.all(p.fontes.map(async f=>[f.id,await readFile(join(fixture,f.id+'.bin'))])));
+const s=abrirBiblioteca(dir,{criar:true});s.registrar(b,docs,0);
+const projection=abrirBiblioteca(dir).consulta({limite:100});
+assert.equal(projection.total,projection.itens.length);
+await mkdir(out,{recursive:false});await cp('assets',join(out,'assets'),{recursive:true});await cp('index.html',join(out,'index.html'));
+await cp('library-operational/livros/pagina.mjs',join(out,'assets/biblioteca-experimental.mjs'));
+await writeFile(join(out,'assets/biblioteca-dados.mjs'),'export const dados='+JSON.stringify({projection,taxonomia}).replace(/</g,'\\u003c')+';\n');
+const path=join(out,'assets/index-reset20261125.js'),src=await readFile(path,'utf8'),anchor='if(area.path==="/compendio")return Q.jsx(HubLibrary,{area,role});';
+assert.equal(src.split(anchor).length,2,'rota mudou');
+await writeFile(path,'import {paginaExperimental} from "./biblioteca-experimental.mjs";\n'+src.replace(anchor,'if(area.path==="/compendio")return Q.jsxs(Q.Fragment,{children:[Q.jsx(HubLibrary,{area,role}),Q.jsx(BibliotecaExperimental,{})]});').replace('function HubAreaContent({area,role}){','const BibliotecaExperimental=paginaExperimental(ne);function HubAreaContent({area,role}){'));
+console.log('Montagem offline: projeção consultiva recuperada de armazenamento local, '+projection.total+' registros fictícios.');
