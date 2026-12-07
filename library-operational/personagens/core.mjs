@@ -51,3 +51,41 @@ export function validarFicha(f,c){
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
 export function descartarRascunho(storage){storage.removeItem('hub-ficha-fixture-v1')}
+
+// Valores de mesa adjudicados por uma pessoa, não derivados de regras.
+// O envelope existente e sua versão são preservados; os IDs são reservados apenas para esta projeção.
+const camposManuais=Object.freeze([
+ ['iniciativa','mesa-iniciativa','Iniciativa de mesa',-999,999],
+ ['pv_total','mesa-pv-total','PV total de mesa',1,999999],
+ ['pv_atual','mesa-pv-atual','PV atual de mesa',0,999999]
+]);
+export function lerValoresMesa(f){
+ return Object.fromEntries(camposManuais.map(([k,id])=>[k,f.atributos.find(a=>a.id===id)?.valor??'']));
+}
+export function validarValoresMesa(v){
+ exact(v,camposManuais.map(([k])=>k));
+ const result={};
+ for(const [k,,nome,min,max] of camposManuais){
+  const raw=v[k];
+  exigir(typeof raw==='string'&&/^-?\d{1,7}$/.test(raw),nome+': informe um inteiro explicitamente');
+  const n=Number(raw);
+  exigir(Number.isSafeInteger(n)&&n>=min&&n<=max,nome+': valor fora dos limites do organizador');
+  result[k]=String(n);
+ }
+ exigir(Number(result.pv_atual)<=Number(result.pv_total),'PV atual excede PV total');
+ return result;
+}
+export function registrarValoresMesa(f,c,v){
+ validarFicha(f,c);
+ const valores=validarValoresMesa(v),n=structuredClone(f);
+ const reservados=new Set(camposManuais.map(([,id])=>id));
+ n.atributos=n.atributos.filter(a=>!reservados.has(a.id));
+ for(const [k,id,nome] of camposManuais)n.atributos.push({id,nome,valor:valores[k],origem:'informado'});
+ validarFicha(n,c);
+ return n;
+}
+export function prepararValoresMesa(f,c){
+ const r=validarFicha(f,c);
+ exigir(!r.regras_da_casa.length,'Anotações de Regras da Casa pendentes: transferência bloqueada');
+ return validarValoresMesa(lerValoresMesa(f));
+}

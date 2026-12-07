@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {canonico,revisao} from '../../contrato-livros/validar.mjs';
-import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho} from './core.mjs';
+import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa} from './core.mjs';
 const root=mkdtempSync(join(tmpdir(),'ficha-fixture-')),dest=join(root,'fixture');
 const p=spawnSync('python3',['contrato-livros/gerar_fixture.py',dest],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);
 const b=readFileSync(join(dest,'pacote.json')),pkg=JSON.parse(b),docs=new Map(pkg.fontes.map(f=>[f.id,readFileSync(join(dest,f.id+'.bin'))]));
@@ -26,3 +26,25 @@ test('Regras da Casa não aplicam efeitos nem alteram dados',()=>{const f=base()
 test('salvar, recuperar, descartar e adulteração de rascunho',()=>{const f=base(),m=storage();guardarRascunho(m,f,c);assert.deepEqual(recuperarRascunho(m,c),f);m.setItem('hub-ficha-fixture-v1',JSON.stringify({...f,homologado:true}));assert.throws(()=>recuperarRascunho(m,c),/escopo/);descartarRascunho(m);assert.equal(recuperarRascunho(m,c),null)});
 test('mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa',()=>{const f=base(),m=storage();f.entidades=[link(available[0])];guardarRascunho(m,f,c);const q=structuredClone(pkg),i=q.itens.find(i=>i.identidade.id===available[0].id);i.identidade.nome='Revisão fictícia';i.identidade.revisao_sha256=revisao(i);s.registrar(canonico(q),docs,1);assert.throws(()=>recuperarRascunho(m,s.catalogoCriacao()),/desatualizada/)});
 test('flags, campos de execução e catálogo não sintético bloqueados',()=>{for(const f of [{...base(),bloquear_importacao:false},{...base(),calculo:'arbitrário'}])assert.throws(()=>validarFicha(f,c));assert.throws(()=>validarFicha(base(),{...c,modo:'diagnostico_livros'}))});
+
+const mesa={iniciativa:'-2',pv_total:'20',pv_atual:'13'};
+test('valores adjudicados: gravação explícita, sem modificar original ou homologar',()=>{
+ const f=base(),b=structuredClone(f),n=registrarValoresMesa(f,c,mesa);
+ assert.deepEqual(f,b);assert.deepEqual(lerValoresMesa(n),mesa);assert.deepEqual(prepararValoresMesa(n,c),mesa);
+ assert.equal(n.homologado,false);assert.equal(n.bloquear_importacao,true);
+ assert.ok(n.atributos.every(a=>a.origem==='informado'));
+ const atualizado=registrarValoresMesa(n,c,{...mesa,pv_atual:'0'});
+ assert.equal(atualizado.atributos.length,3);assert.equal(prepararValoresMesa(atualizado,c).pv_atual,'0');
+});
+test('valores adjudicados: ausência, limites, tipo, campos extras e PV incoerentes bloqueados',()=>{
+ assert.throws(()=>prepararValoresMesa(base(),c));
+ for(const v of [{...mesa,iniciativa:''},{...mesa,iniciativa:'1000'},{...mesa,iniciativa:'1.5'},{...mesa,iniciativa:true},{...mesa,pv_total:'0'},{...mesa,pv_atual:'21'},{...mesa,pv_atual:'-1'},{...mesa,pv_total:'1000000'},{...mesa,ca:'10'}])assert.throws(()=>validarValoresMesa(v));
+ assert.deepEqual(validarValoresMesa({iniciativa:'-999',pv_total:'999999',pv_atual:'999999'}),{iniciativa:'-999',pv_total:'999999',pv_atual:'999999'});
+});
+test('valores adjudicados não contornam bloqueios de catálogo, revisão ou anotações',()=>{
+ const f=registrarValoresMesa(base(),c,mesa);
+ assert.throws(()=>prepararValoresMesa({...f,homologado:true},c));
+ assert.throws(()=>prepararValoresMesa(f,{...c,modo:'diagnostico_livros'}));
+ assert.throws(()=>prepararValoresMesa({...f,entidades:[{id:available[0].id,revisao:'0'.repeat(64)}]},c));
+ assert.throws(()=>prepararValoresMesa({...f,regras_da_casa:[{id:'r',nome:'Nota',texto:'Fictícia',aplicada:false}]},c));
+});
