@@ -43,7 +43,7 @@ export function paginaFichaRemota(R){
      h('section',{className:'hub-panel','aria-label':'Valores manuais de mesa'},
       h('h4',null,'Preparar valores para o combate'),
       h('p',null,'Informe os valores adjudicados. Nenhum cálculo ou transferência automática. Registre e depois guarde a ficha no servidor.'),
-      grid(...[['iniciativa','Iniciativa de mesa'],['pv_total','PV total de mesa'],['pv_atual','PV atual de mesa']].map(([k,l])=>input(l,mesa[k],v=>smesa(old=>({...old,[k]:v})),8))),
+      grid(...[['iniciativa','Iniciativa de mesa'],['pv_total','PV total de mesa'],['pv_atual','PV atual de mesa'],['ca_informada','CA de mesa (opcional)']].map(([k,l])=>input(l,mesa[k]??'',v=>smesa(old=>({...old,[k]:v})),8))),
       button('Registrar valores de mesa',()=>run(()=>{const n=registrarValoresMesa(f,catalogo,mesa);sf(n);smesa(lerValoresMesa(n));sm('Valores informados registrados no rascunho. Guarde a ficha para disponibilizá-los ao Mestre.')}),busy))),
     step===3&&h(R.Fragment,null,h('p',null,'Opções fictícias declaradas manualmente; não demonstram elegibilidade.'),
      escopoRC03(f.escopo)&&h('section',{className:'hub-panel','aria-label':'Conjunto 03 — bônus de antecedente'},

@@ -27,3 +27,13 @@ test('motor organiza turnos, pausa, retoma, PV adjudicado e desfazer',()=>{let s
 test('desfazer inclusão mantém metadados sincronizados',()=>{let s=api.adicionar(state(),c,base());s=api.acao(s,c,{type:'undo'});assert.equal(api.resumo(s,c).combatentes.length,0);s=api.adicionar(s,c,{...base(),nome:'Novo'});assert.equal(api.resumo(s,c).combatentes[0].nome,'Novo')});
 test('operações mecânicas e dados calculados rejeitados',()=>{const s=api.adicionar(state(),c,base());for(const type of ['damage','heal','initiative','edit','duplicate','defeat','restore','reset','importar','roll'])assert.throws(()=>api.acao(s,c,{type}),/bloqueada/);assert.throws(()=>api.adicionar(s,c,{...base(),calculado:true}));assert.throws(()=>api.acao(s,c,{type:'pv_informado',id:1,valor:21}));assert.throws(()=>api.adicionar(s,c,{...base(),iniciativa:''}));assert.throws(()=>api.adicionar(s,c,{...base(),pv_atual:21}));assert.throws(()=>api.adicionar(s,c,{...base(),pv_total:0}))});
 test('outro sistema usa o mesmo controle manual sem herdar perfil mecânico',()=>{const other=escopos(c).find(x=>x.sistema==='sistema-ficticio');const s=api.adicionar(api.iniciar(c,other),c,base());assert.equal(s.escopo.sistema,'sistema-ficticio');assert.equal(s.motor.combat.units[0].attributes.DES.mod,'');assert.equal(api.resumo(s,c).bloquear_importacao,true)});
+
+test('CA informada permanece metadado opcional, nunca defesa do motor',()=>{
+ const old=api.adicionar(state(),c,base());assert.equal(Object.hasOwn(old.dados[0],'ca_informada'),false);
+ const s=api.adicionar(state(),c,{...base(),ca_informada:17});assert.equal(api.resumo(s,c).combatentes[0].ca_informada,17);
+ assert.equal(s.motor.combat.units[0].defense,old.motor.combat.units[0].defense);
+ assert.equal(api.resumo(api.acao(s,c,{type:'start'}),c).combatentes[0].ca_informada,17);
+ assert.equal(api.resumo(api.acao(s,c,{type:'undo'}),c).combatentes.length,0);
+ for(const v of ['17',1.5,1000000,true])assert.throws(()=>api.adicionar(state(),c,{...base(),ca_informada:v}));
+ assert.equal(api.resumo(s,c).bloquear_importacao,true);assert.equal(api.resumo(s,c).homologado,false);
+});

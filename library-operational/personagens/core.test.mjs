@@ -63,3 +63,14 @@ test('RC03: rejeita mesmo atributo, escolha extra, perfil alheio e adulteração
  const n=registrarEscolhaRC03(f,c,{mais2:'Força',mais1:'Destreza'}),m=storage();guardarRascunho(m,n,c);assert.deepEqual(recuperarRascunho(m,c),n);
  for(const bad of [n.escolhas.slice(0,1),n.escolhas.map(e=>({...e,selecionada:'Força'})),n.escolhas.map(e=>({...e,opcoes:['Força','Destreza']}))])assert.throws(()=>validarFicha({...n,escolhas:bad},c));
 });
+
+test('CA manual opcional: preserva fichas antigas, aceita zero, rejeita valores inválidos e remove explicitamente',()=>{
+ const f=registrarValoresMesa(base(),c,mesa),n=registrarValoresMesa(f,c,{...mesa,ca_informada:'017'});
+ assert.deepEqual(lerValoresMesa(f),mesa);assert.equal(prepararValoresMesa(n,c).ca_informada,'17');
+ assert.equal(prepararValoresMesa(registrarValoresMesa(n,c,{...mesa,ca_informada:'0'}),c).ca_informada,'0');
+ assert.equal(prepararValoresMesa(registrarValoresMesa(n,c,mesa),c).ca_informada,'17');
+ assert.deepEqual(registrarValoresMesa(n,c,{...mesa,ca_informada:''}),f);
+ for(const v of ['1.5','1000000','-1000000',true,null])assert.throws(()=>registrarValoresMesa(f,c,{...mesa,ca_informada:v}));
+ const bad=structuredClone(n);bad.atributos.find(a=>a.id==='mesa-ca-informada').valor='inválido';assert.throws(()=>validarFicha(bad,c),/CA de mesa/);
+ assert.equal(n.homologado,false);assert.equal(n.bloquear_importacao,true);
+});

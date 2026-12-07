@@ -39,6 +39,7 @@ export function validarFicha(f,c){
  }
  lista(f.atributos,50);unico(f.atributos.map(x=>x.id));
  for(const a of f.atributos){registro(a,['id','nome','valor','origem']);texto(a.valor,100);exigir(a.origem==='informado','Atributos calculados bloqueados')}
+ const ca=f.atributos.find(a=>a.id==='mesa-ca-informada');if(ca){exigir(ca.nome==='CA de mesa','Identidade de CA inválida');validarCAMesa(ca.valor)}
  lista(f.escolhas,50);unico(f.escolhas.map(x=>x.id));
  for(const e of f.escolhas){registro(e,['id','nome','opcoes','selecionada','origem']);lista(e.opcoes,30);exigir(e.opcoes.length>0,'Escolha sem opções');e.opcoes.forEach(o=>texto(o));unico(e.opcoes);exigir(e.selecionada===null||e.opcoes.includes(e.selecionada),'Escolha fora das opções declaradas');exigir(e.origem==='informado','Escolha automática bloqueada');if(e.selecionada===null)pendencias.push('Escolha não preenchida: '+e.nome)}
  validarEscolhaRC03(f);
@@ -60,11 +61,13 @@ const camposManuais=Object.freeze([
  ['pv_total','mesa-pv-total','PV total de mesa',1,999999],
  ['pv_atual','mesa-pv-atual','PV atual de mesa',0,999999]
 ]);
+const validarCAMesa=raw=>{exigir(typeof raw==='string'&&/^-?\d{1,7}$/.test(raw)&&Number.isSafeInteger(Number(raw))&&Math.abs(Number(raw))<=999999,'CA de mesa: informe inteiro entre -999999 e 999999');return String(Number(raw))};
 export function lerValoresMesa(f){
- return Object.fromEntries(camposManuais.map(([k,id])=>[k,f.atributos.find(a=>a.id===id)?.valor??'']));
+ const v=Object.fromEntries(camposManuais.map(([k,id])=>[k,f.atributos.find(a=>a.id===id)?.valor??'']));
+ const ca=f.atributos.find(a=>a.id==='mesa-ca-informada');if(ca)v.ca_informada=ca.valor;return v;
 }
 export function validarValoresMesa(v){
- exact(v,camposManuais.map(([k])=>k));
+ exact(v,[...camposManuais.map(([k])=>k),...(Object.hasOwn(v??{},'ca_informada')?['ca_informada']:[])]);
  const result={};
  for(const [k,,nome,min,max] of camposManuais){
   const raw=v[k];
@@ -74,14 +77,17 @@ export function validarValoresMesa(v){
   result[k]=String(n);
  }
  exigir(Number(result.pv_atual)<=Number(result.pv_total),'PV atual excede PV total');
+ if(Object.hasOwn(v,'ca_informada')&&v.ca_informada!=='')result.ca_informada=validarCAMesa(v.ca_informada);
  return result;
 }
 export function registrarValoresMesa(f,c,v){
  validarFicha(f,c);
  const valores=validarValoresMesa(v),n=structuredClone(f);
- const reservados=new Set(camposManuais.map(([,id])=>id));
+ if(!Object.hasOwn(v,'ca_informada')&&Object.hasOwn(lerValoresMesa(f),'ca_informada'))valores.ca_informada=validarCAMesa(lerValoresMesa(f).ca_informada);
+ const reservados=new Set([...camposManuais.map(([,id])=>id),'mesa-ca-informada']);
  n.atributos=n.atributos.filter(a=>!reservados.has(a.id));
  for(const [k,id,nome] of camposManuais)n.atributos.push({id,nome,valor:valores[k],origem:'informado'});
+ if(Object.hasOwn(valores,'ca_informada'))n.atributos.push({id:'mesa-ca-informada',nome:'CA de mesa',valor:valores.ca_informada,origem:'informado'});
  validarFicha(n,c);
  return n;
 }

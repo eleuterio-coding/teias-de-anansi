@@ -11,7 +11,7 @@ export function criarOrganizador(S,E,validarFicha,entidadesDisponiveis,escopos){
  function entidade(c,escopo,r,modulo){exact(r,['id','revisao']);const i=entidadesDisponiveis(c,escopo).find(x=>x.id===r.id);exigir(i&&i.revisao===r.revisao&&i.modulo===modulo,'Entidade, módulo, escopo ou revisão incompatível');return {id:i.id,revisao:i.revisao,nome:i.nome,modulo:i.modulo,publicacao:i.publicacao,localizadores:clone(i.localizadores),relacoes:clone(i.relacoes),pendencias:clone(i.pendencias)}}
  function adicionar(s,c,p,ficha=null){
   conferir(s,c);exigir(!s.motor.combat.round,'Encerre a sessão antes de adicionar');
-  exact(p,['origem','nome','papel','criatura','tamanho','deslocamento','iniciativa','pv_total','pv_atual','atributos','armas','equipamentos','habilidades','condicoes','recursos']);
+  exact(p,['origem','nome','papel','criatura','tamanho','deslocamento','iniciativa','pv_total','pv_atual','atributos','armas','equipamentos','habilidades','condicoes','recursos',...(Object.hasOwn(p??{},'ca_informada')?['ca_informada']:[])]);
   exigir(['manual','ficha','criatura'].includes(p.origem)&&E.roles.includes(p.papel),'Origem ou papel inválido');
   let nome=txt(p.nome,100,true),vinculo=null,atributos_ficha=[];
   if(p.origem==='ficha'){
@@ -25,6 +25,7 @@ export function criarOrganizador(S,E,validarFicha,entidadesDisponiveis,escopos){
   const armas=p.armas.map(w=>{exact(w,['nome','modalidade','ataque','dano','alcance','referencia']);exigir(['corpo_a_corpo','distancia','nao_informada'].includes(w.modalidade),'Modalidade inválida');const fonte=w.referencia===null?null:entidade(c,s.escopo,w.referencia,'m10');return {nome:txt(w.nome,100,true),modalidade:w.modalidade,ataque:txt(w.ataque,40,true),dano:txt(w.dano,180,true),alcance:txt(w.alcance,80,true),fonte,origem:'informado'}});
   const equipamentos=p.equipamentos.map(r=>entidade(c,s.escopo,r,'m11'));exigir(new Set(equipamentos.map(r=>r.id)).size===equipamentos.length,'Equipamento duplicado');
   const dados={nome,origem:p.origem,vinculo,atributos_ficha,atributos:txt(p.atributos,1000),tamanho:txt(p.tamanho,80),deslocamento:txt(p.deslocamento,120),armas,equipamentos,habilidades:txt(p.habilidades,2000),condicoes:txt(p.condicoes,1000),recursos:txt(p.recursos,1000),valores:'informados',calculos:'bloqueados'};
+  if(Object.hasOwn(p,'ca_informada')&&p.ca_informada!==null)dados.ca_informada=int(p.ca_informada,-999999,999999);
   // Não enviar scores, tipo de arma, salvaguardas ou condições ao motor legado.
   const unit={name:nome,role:p.papel,init:iniciativa,initiativeBonus:'',max,hp,temp:0,defense:'',conditions:'',notes:'Valores informados; sem efeitos automáticos.',size:'',speed:'',attributes:{},weaponAttacks:armas.map(w=>({name:w.nome,kind:'',attack:w.ataque,attackAdjustment:0,damage:w.dano,range:w.alcance}))};
   const motor=S.change(s.motor,{type:'add',unit});return {...s,motor,dados:[...s.dados,{...dados,id:motor.combat.seq}]};
