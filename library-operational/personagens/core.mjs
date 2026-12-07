@@ -120,3 +120,17 @@ export function registrarEscolhaRC03(f,c,v){
  validarFicha(n,c);return n;
 }
 export function removerEscolhaRC03(f,c){validarFicha(f,c);const n=structuredClone(f);n.escolhas=n.escolhas.filter(e=>!escolhaRC03Reservada(e.id));validarFicha(n,c);return n}
+
+// Prévia aritmética transitória da escolha registrada: não valida valores-base,
+// não presume o conjunto 06 e não grava, aplica ou acumula efeitos.
+export function preverDistribuicaoRC03(f,c,bases){
+ validarFicha(f,c);exact(bases,['mais2','mais1']);
+ const v=lerEscolhaRC03(f);
+ exigir(escopoRC03(f.escopo)&&v.mais2&&v.mais1,'Registre a escolha do conjunto 03 primeiro');
+ return camposRC03.map(([k],i)=>{
+  const raw=bases[k],bonus=i===0?2:1;
+  exigir(typeof raw==='string'&&/^-?\d{1,7}$/.test(raw)&&Number.isSafeInteger(Number(raw))&&Math.abs(Number(raw))<=999999,'Informe valores-base inteiros explicitamente');
+  const base=Number(raw);
+  return {atributo:v[k],base,bonus,total:base+bonus};
+ });
+}

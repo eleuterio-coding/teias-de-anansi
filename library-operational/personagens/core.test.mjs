@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {canonico,revisao} from '../../contrato-livros/validar.mjs';
-import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03} from './core.mjs';
+import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03} from './core.mjs';
 const root=mkdtempSync(join(tmpdir(),'ficha-fixture-')),dest=join(root,'fixture');
 const p=spawnSync('python3',['contrato-livros/gerar_fixture.py',dest],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);
 const b=readFileSync(join(dest,'pacote.json')),pkg=JSON.parse(b),docs=new Map(pkg.fontes.map(f=>[f.id,readFileSync(join(dest,f.id+'.bin'))]));
@@ -73,4 +73,19 @@ test('CA manual opcional: preserva fichas antigas, aceita zero, rejeita valores 
  for(const v of ['1.5','1000000','-1000000',true,null])assert.throws(()=>registrarValoresMesa(f,c,{...mesa,ca_informada:v}));
  const bad=structuredClone(n);bad.atributos.find(a=>a.id==='mesa-ca-informada').valor='inválido';assert.throws(()=>validarFicha(bad,c),/CA de mesa/);
  assert.equal(n.homologado,false);assert.equal(n.bloquear_importacao,true);
+});
+
+test('RC03: prévia aritmética usa bases explícitas, não altera ficha nem acumula efeitos',()=>{
+ const f=base();
+ for(const a of atributosRC03)for(const b of atributosRC03)if(a!==b){
+  const n=registrarEscolhaRC03(f,c,{mais2:a,mais1:b}),original=structuredClone(n);
+  const esperado=[{atributo:a,base:10,bonus:2,total:12},{atributo:b,base:8,bonus:1,total:9}];
+  assert.deepEqual(preverDistribuicaoRC03(n,c,{mais2:'10',mais1:'8'}),esperado);
+  assert.deepEqual(preverDistribuicaoRC03(n,c,{mais2:'10',mais1:'8'}),esperado);
+  assert.deepEqual(n,original);assert.deepEqual(n.atributos,[]);assert.equal(n.homologado,false);assert.equal(n.bloquear_importacao,true);
+ }
+ assert.throws(()=>preverDistribuicaoRC03(f,c,{mais2:'10',mais1:'8'}),/Registre/);
+ const n=registrarEscolhaRC03(f,c,{mais2:'Força',mais1:'Destreza'});
+ for(const bases of [{mais2:'',mais1:'8'},{mais2:'1.5',mais1:'8'},{mais2:10,mais1:'8'},{mais2:'1000000',mais1:'8'},{mais2:'10',mais1:'8',mais3:'6'}])assert.throws(()=>preverDistribuicaoRC03(n,c,bases));
+ assert.throws(()=>preverDistribuicaoRC03({...n,homologado:true},c,{mais2:'10',mais1:'8'}));
 });

@@ -1,4 +1,4 @@
-import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03} from './ficha-core.mjs';
+import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03} from './ficha-core.mjs';
 const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
@@ -15,21 +15,23 @@ export function paginaFichaRemota(R){
   const [label,sl]=R.useState(''),[valor,sv]=R.useState(''),[extra,sx]=R.useState('');
   const [mesa,smesa]=R.useState({iniciativa:'',pv_total:'',pv_atual:''});
   const [rc03,src03]=R.useState({mais2:'',mais1:''});
-  const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
+  const [basesRC03,sbasesRC03]=R.useState({mais2:'',mais1:''}),[previaRC03,sprevRC03]=R.useState(null);
+  const limparPrevia=()=>{sbasesRC03({mais2:'',mais1:''});sprevRC03(null)};
+  const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));limparPrevia();sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
   const run=fn=>{ser('');sm('');try{fn()}catch(e){ser(e.message)}};
   const change=fn=>run(()=>{if(!f)throw Error('Crie uma ficha de teste primeiro');const n=structuredClone(f);fn(n);validarFicha(n,catalogo);sf(n)});
   const clear=()=>{sl('');sv('');sx('');sent('')};
   const nav=i=>{clear();st(i);ser('');sm('')};
-  const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));nav(1)});
+  const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();nav(1)});
   const save=()=>{ser('');sm('');send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:f}).then(()=>{srevision(revision+1);sm('Ficha gravada no servidor.')}).catch(e=>ser(e.message))};
-  const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});src03({mais2:'',mais1:''});sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
+  const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});src03({mais2:'',mais1:''});limparPrevia();sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
   const add=(kind)=>{change(n=>{const base={id:newId(),nome:label};if(kind==='atributos')n[kind].push({...base,valor,origem:'informado'});if(kind==='escolhas')n[kind].push({...base,opcoes:valor.split('|').map(v=>v.trim()),selecionada:null,origem:'informado'});if(kind==='progressao')n[kind].push({...base,patamar:valor,notas:extra,origem:'informado'});if(kind==='regras_da_casa')n[kind].push({...base,texto:valor,aplicada:false})});clear()};
   const remove=(kind,id)=>change(n=>{n[kind]=n[kind].filter(x=>x.id!==id)});
   const r=f&&!x.desatualizado?validarFicha(f,catalogo):null,disponiveis=f&&!x.desatualizado?entidadesDisponiveis(catalogo,f.escopo):[];
   const rows=(kind,render)=>h('ul',{className:'hub-tile-grid'},...f[kind].filter(x=>kind!=='escolhas'||!escolhaRC03Reservada(x.id)).map(x=>h('li',{key:x.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,x.nome),render(x),button('Remover '+x.nome,()=>remove(kind,x.id))))));
   return h('section',{'aria-label':'Criação experimental PT-BR',className:'hub-panel hub-section'},
    h('h2',null,'Fichas experimentais — '+(rota.endsWith('/evolucao')?'Evolução':rota.endsWith('/fichas')?'Rascunho':'Criação guiada')),
-   h('p',{className:'hub-dashboard-notice'},'Somente dados fictícios. Não informe dados pessoais ou regras reais. Edições gravadas no servidor; alterações não salvas ficam apenas em memória. Nenhum cálculo, benefício, progressão automática ou ficha homologada.'),
+   h('p',{className:'hub-dashboard-notice'},'Somente dados fictícios. Não informe dados pessoais ou regras reais. Edições gravadas no servidor; alterações não salvas ficam apenas em memória. Nenhuma aplicação automática, benefício concedido, progressão automática ou ficha homologada. Prévia aritmética isolada quando disponível.'),
    erro&&h('p',{role:'alert'},erro),msg&&h('p',{role:'status'},msg),
    select('Recuperar ficha',rid,recover,records.map(a=>[a.id,a.revisoes.at(-1).ficha.nome])),h('p',null,'Revisão em edição: '+revision),
    x.desatualizado?h('div',null,...records.map(a=>h('p',{key:a.id},a.revisoes.at(-1).ficha.nome+' · Revisão '+a.revisoes.at(-1).numero+' · Histórico preservado'))):!f?h('div',null,grid(input('Nome fictício',nome,sn,100),select('Sistema e edição',esc,se,scopes.map(x=>[key(x),x.sistema+' · '+x.edicao]))),button('Criar rascunho',create,!nome.trim()),button('Limpar edição',discard)):
@@ -50,9 +52,14 @@ export function paginaFichaRemota(R){
       h('h4',null,'Conjunto 03 — escolha livre +2/+1'),
       h('p',null,'Decisão do responsável: dois atributos distintos; sem alternativa +1/+1/+1 ou acumulação com o conjunto 08. Apenas registro de escolha, não altera valores nem aplica efeitos.'),
       grid(select('Atributo +2',rc03.mais2,v=>src03(old=>({...old,mais2:v})),atributosRC03.map(a=>[a,a])),select('Atributo +1',rc03.mais1,v=>src03(old=>({...old,mais1:v})),atributosRC03.map(a=>[a,a]))),
-      button('Registrar escolha do conjunto 03',()=>run(()=>{const n=registrarEscolhaRC03(f,catalogo,rc03);sf(n);sm('Escolha do conjunto 03 registrada no rascunho. Guarde a ficha no servidor.')}),busy||!rc03.mais2||!rc03.mais1),
+      button('Registrar escolha do conjunto 03',()=>run(()=>{const n=registrarEscolhaRC03(f,catalogo,rc03);sf(n);limparPrevia();sm('Escolha do conjunto 03 registrada no rascunho. Guarde a ficha no servidor.')}),busy||!rc03.mais2||!rc03.mais1),
       h('p',null,'Registrado: '+(lerEscolhaRC03(f).mais2?lerEscolhaRC03(f).mais2+' +2 · '+lerEscolhaRC03(f).mais1+' +1':'nenhuma escolha')),
-      button('Remover escolha do conjunto 03',()=>run(()=>{sf(removerEscolhaRC03(f,catalogo));src03({mais2:'',mais1:''})}),busy||!lerEscolhaRC03(f).mais2)),
+      button('Remover escolha do conjunto 03',()=>run(()=>{sf(removerEscolhaRC03(f,catalogo));src03({mais2:'',mais1:''});limparPrevia()}),busy||!lerEscolhaRC03(f).mais2),
+      lerEscolhaRC03(f).mais2&&h('section',{className:'hub-panel','aria-label':'Prévia aritmética do conjunto 03'},
+       h('h5',null,'Prévia aritmética — sem aplicação'),h('p',null,'Use os valores-base fictícios informados por você, antes de qualquer bônus. Não verificamos origem, orçamento, limites mecânicos ou elegibilidade. A prévia não é gravada, não modifica atributos e não acumula outros bônus.'),
+       grid(...['mais2','mais1'].map(k=>input('Base de '+lerEscolhaRC03(f)[k],basesRC03[k],v=>{sbasesRC03(old=>({...old,[k]:v}));sprevRC03(null)},8))),
+       button('Conferir soma do conjunto 03',()=>run(()=>{sprevRC03(null);sprevRC03(preverDistribuicaoRC03(f,catalogo,basesRC03))}),!basesRC03.mais2||!basesRC03.mais1||busy),
+       previaRC03&&h('ul',{'aria-live':'polite'},...previaRC03.map(v=>h('li',{key:v.atributo},v.atributo+': '+v.base+' + '+v.bonus+' = '+v.total))))),
 grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv,1000)),button('Adicionar escolha',()=>add('escolhas'),!label.trim()||!valor.trim()),rows('escolhas',x=>select('Resposta '+x.nome,x.selecionada??'',v=>change(n=>{n.escolhas.find(e=>e.id===x.id).selecionada=v||null}),x.opcoes.map(o=>[o,o])))),
     step===4&&h(R.Fragment,null,h('p',null,'Registro de evolução, sem validar níveis, requisitos, PV ou efeitos.'),grid(input('Nome do registro',label,sl),input('Patamar informado',valor,sv,100),input('Notas de progressão',extra,sx,1000)),button('Adicionar progressão',()=>add('progressao'),!label.trim()||!valor.trim()||!extra.trim()),rows('progressao',x=>h('p',null,x.patamar+' · '+x.notas))),
     step===5&&h(R.Fragment,null,h('p',null,'Camada de anotações fictícias independente, nunca aplicada às regras oficiais.'),grid(input('Nome da anotação',label,sl),input('Texto fictício',valor,sv,1000)),button('Adicionar anotação',()=>add('regras_da_casa'),!label.trim()||!valor.trim()),rows('regras_da_casa',x=>h('p',null,x.texto+' — não aplicada'))),
