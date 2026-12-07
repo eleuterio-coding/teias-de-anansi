@@ -26,10 +26,10 @@
     },
     {
       "prioridade": "P0",
-      "frente": "Proveniência externa e direitos",
+      "frente": "Proveniência e integridade técnica dos arquivos personalizados",
       "estado": "aberto",
-      "evidencia": "SOURCE-POLICY.json approvedSources vazio; origem declarada/hash não autenticam livro; acesso aos originais recusado.",
-      "criterio": "Identificar bytes, idioma PT-BR, edição, publicação, páginas, hash e direito de uso/distribuição por recorte; repositórios públicos sem material privado."
+      "evidencia": "Declaração do responsável registrada em SOURCE-SCOPE.md (07/12/2026); approvedSources vazio; metadados históricos 5etools e divergências RC4 ainda requerem revisão técnica.",
+      "criterio": "Validar bytes efetivamente fornecidos, SHA-256, versão, idioma PT-BR, localizadores disponíveis, integridade, origem declarada e divergências; sem exigência de livro oficial ou gate de direitos; armazenamento privado e acesso autorizado."
     },
     {
       "prioridade": "P0",
@@ -40,9 +40,9 @@
     },
     {
       "prioridade": "P0",
-      "frente": "Testes independentes das regras oficiais",
+      "frente": "Testes independentes das regras dos arquivos personalizados",
       "estado": "aberto",
-      "evidencia": "Testes de transporte/estrutura e schema independente aprovados; nenhuma regra de livro confrontada com original.",
+      "evidencia": "Testes de transporte/estrutura e schema independente aprovados; fidelidade e execução dos arquivos personalizados ainda não validadas integralmente.",
       "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real."
     },
     {
@@ -85,7 +85,7 @@
       "frente": "Mapeamento conservador XDMG (histórico)",
       "estado": "aberto",
       "evidencia": "Diagnóstico legado 3 candidatos de 2741; não constitui livro original, nem fonte admissível.",
-      "criterio": "Manter segregado; revisar somente se o Livro do Mestre original for admitido e o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza."
+      "criterio": "Manter segregado; revisar o XDMG personalizado efetivamente fornecido se o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza."
     }
   ],
   "contagem": {
@@ -465,5 +465,41 @@
   "avanco_tecnico": {
     "checkpoint": "operacao-livros-checkpoint.json",
     "parecer": "limites de projeção mitigados no ambiente unificado e de persistência/revisões/autorizações tratados na API isolada; nenhum bloqueador integral encerrado"
+  },
+  "atualizacao_20261207": {
+    "decisao": "Em 07/12/2026, o responsável pelo projeto declarou que os seis conteúdos fornecidos (XPHB, XDMG, XMM, XGE, TCE, MTF) são personalizados e apenas usam nomes de livros conhecidos; determinou a retirada do bloqueador de direitos de disponibilização para esses materiais, exclusivamente para usuários autorizados. Trata-se de declaração e decisão do responsável, não de certificação jurídica independente. Não exigir livros oficiais. Validar os arquivos personalizados efetivamente fornecidos, seus hashes, versões, idioma, localizadores disponíveis, integridade, relações, fidelidade e mecânicas. Divergências de origem anteriormente registradas (inclusive metadados 5etools e RC4) permanecem evidência técnica, não são apagadas nem consideradas resolvidas. Nenhum payload privado em GitHub público ou bundle estático público. Importação, homologação, execução de regras de livros e produção permanecem bloqueadas pelos gates técnicos. SRD e fontes externas continuam excluídos. Regra da Casa 03: +2/+1 livre em atributos distintos, sem acumular 08.",
+    "gate_direitos_disponibilizacao": "retirado_por_decisao_do_responsavel",
+    "certificacao_juridica_independente": false,
+    "livros_oficiais_exigidos": false,
+    "contagem_tecnica": {
+      "parcial": 6,
+      "aberto": 5,
+      "encerrado": 0
+    },
+    "baseline_hub": "78adce8b32c3e6778a960e0d4c054b3632b1eff4",
+    "baseline_extractor": "a14a0b1c750ddefd124f93b512e137b03f8c96c4",
+    "ci_hub": [
+      {
+        "run": 47804569294,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      },
+      {
+        "run": 47804569087,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      },
+      {
+        "run": 47804569051,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      },
+      {
+        "run": 47804579656,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      }
+    ],
+    "historico": "Demais evidências e caminhos registrados em 01/12 são históricos; prevalece SOURCE-SCOPE.md de 07/12 para fonte personalizada."
   }
 }

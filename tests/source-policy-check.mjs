@@ -19,9 +19,11 @@ assert.deepEqual(reuse.allowedCodes,['XPHB','XDMG','XMM','XGE','TCE','MTF']);
 assert.equal(reuse.scope,'six user-supplied historical ZIP packages only');
 assert.equal(reuse.preserveExistingTranslations,true);
 for(const k of ['allowExternalDownloads','allowPublicBookPayload','allowNormativeAdmission','allowImport','allowMechanicalExecution','inheritCertification']) assert.equal(reuse[k],false,k);
-assert.equal(reuse.originalBooksRequiredForDocumentaryCertification,true);
+assert.equal(reuse.originalBooksRequiredForDocumentaryCertification,false);
+for(const k of ['customSuppliedFilesRequiredForDocumentaryValidation','authorizedUsersOnly','declaredCustomContent']) assert.equal(reuse[k],true,k);
+for(const k of ['rightsAvailabilityBlocker','officialBooksRequired']) assert.equal(reuse[k],false,k);
 assert.equal(reuse.legacyDiagnosticOnly,true);
-assert.equal(reuse.rights,'pending review; user authorization of project policy is not a license');
+assert.equal(reuse.rights,'owner-declared custom content; private availability authorized; no independent legal certification');
 const walk=p=>readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(p,e.name)):[join(p,e.name)]);
 for(const path of ['.github/workflows','tests','library-operational','adapters'].filter(p=>existsSync(p))){
  for(const f of walk(path)){
