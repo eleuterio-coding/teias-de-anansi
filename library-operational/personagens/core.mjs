@@ -41,6 +41,7 @@ export function validarFicha(f,c){
  for(const a of f.atributos){registro(a,['id','nome','valor','origem']);texto(a.valor,100);exigir(a.origem==='informado','Atributos calculados bloqueados')}
  lista(f.escolhas,50);unico(f.escolhas.map(x=>x.id));
  for(const e of f.escolhas){registro(e,['id','nome','opcoes','selecionada','origem']);lista(e.opcoes,30);exigir(e.opcoes.length>0,'Escolha sem opções');e.opcoes.forEach(o=>texto(o));unico(e.opcoes);exigir(e.selecionada===null||e.opcoes.includes(e.selecionada),'Escolha fora das opções declaradas');exigir(e.origem==='informado','Escolha automática bloqueada');if(e.selecionada===null)pendencias.push('Escolha não preenchida: '+e.nome)}
+ validarEscolhaRC03(f);
  lista(f.progressao,100);unico(f.progressao.map(x=>x.id));
  for(const p of f.progressao){registro(p,['id','nome','patamar','notas','origem']);texto(p.patamar,100);texto(p.notas,1000);exigir(p.origem==='informado','Progressão automática bloqueada')}
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
@@ -89,3 +90,27 @@ export function prepararValoresMesa(f,c){
  exigir(!r.regras_da_casa.length,'Anotações de Regras da Casa pendentes: transferência bloqueada');
  return validarValoresMesa(lerValoresMesa(f));
 }
+
+// RC-03-08-20261204: somente escolha informada, sem aplicação ao valor-base.
+// IDs reservados no envelope existente; não confundir com execução de regras de livro.
+export const atributosRC03=Object.freeze(['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma']);
+const camposRC03=Object.freeze([['mais2','rc03-mais2','Conjunto 03: +2'],['mais1','rc03-mais1','Conjunto 03: +1']]);
+export const escopoRC03=e=>e.sistema==='dnd5e'&&e.ruleset==='5.5e'&&e.edicao==='2024';
+export const escolhaRC03Reservada=id=>camposRC03.some(([,k])=>k===id);
+export function lerEscolhaRC03(f){return Object.fromEntries(camposRC03.map(([k,id])=>[k,f.escolhas.find(e=>e.id===id)?.selecionada??'']))}
+function validarEscolhaRC03(f){
+ const entries=f.escolhas.filter(e=>escolhaRC03Reservada(e.id));
+ if(!entries.length)return;
+ exigir(escopoRC03(f.escopo)&&entries.length===2,'Conjunto 03 exige o par de escolhas no perfil 2024');
+ for(const [,id,nome] of camposRC03){const e=entries.find(x=>x.id===id);exigir(e&&e.nome===nome&&JSON.stringify(e.opcoes)===JSON.stringify(atributosRC03)&&atributosRC03.includes(e.selecionada),'Escolha do conjunto 03 inválida')}
+ const v=lerEscolhaRC03(f);exigir(v.mais2!==v.mais1,'Conjunto 03 exige atributos distintos');
+}
+export function registrarEscolhaRC03(f,c,v){
+ validarFicha(f,c);exact(v,['mais2','mais1']);
+ exigir(escopoRC03(f.escopo),'Conjunto 03 disponível apenas no perfil 2024');
+ exigir(atributosRC03.includes(v.mais2)&&atributosRC03.includes(v.mais1)&&v.mais2!==v.mais1,'Conjunto 03 exige dois atributos distintos');
+ const n=structuredClone(f);n.escolhas=n.escolhas.filter(e=>!escolhaRC03Reservada(e.id));
+ for(const [k,id,nome] of camposRC03)n.escolhas.push({id,nome,opcoes:[...atributosRC03],selecionada:v[k],origem:'informado'});
+ validarFicha(n,c);return n;
+}
+export function removerEscolhaRC03(f,c){validarFicha(f,c);const n=structuredClone(f);n.escolhas=n.escolhas.filter(e=>!escolhaRC03Reservada(e.id));validarFicha(n,c);return n}

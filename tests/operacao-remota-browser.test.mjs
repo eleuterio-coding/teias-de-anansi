@@ -69,3 +69,11 @@ test('Chromium HTTP: auditoria automatizada de acessibilidade do histórico e la
   const dimensions=await area.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,JSON.stringify(dimensions));
  }
 }));
+
+test('Chromium HTTP: conjunto 03 registra escolha livre, rejeita repetição e recupera revisão sem aplicar bônus',()=>use(async(x,page)=>{
+ await preparar(x);const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha RC03');await click(ficha(p),'Escolhas');
+ const a=ficha(p).getByRole('region',{name:'Conjunto 03 — bônus de antecedente'});await visible(a);
+ await select(a,'Atributo +2','Força');await select(a,'Atributo +1','Força');await click(a,'Registrar escolha do conjunto 03');await visible(ficha(p).getByRole('alert').filter({hasText:'dois atributos distintos'}));
+ await select(a,'Atributo +1','Destreza');await click(a,'Registrar escolha do conjunto 03');await visible(a.getByText('Registrado: Força +2 · Destreza +1'));await save(p);
+ const p2=await page(PA);await go(x,p2,'/personagens/fichas');await select(ficha(p2),'Recuperar ficha',{label:'Ficha RC03'});await click(ficha(p2),'Escolhas');const a2=ficha(p2).getByRole('region',{name:'Conjunto 03 — bônus de antecedente'});await visible(a2.getByText('Registrado: Força +2 · Destreza +1'));await click(a2,'Remover escolha do conjunto 03');await visible(a2.getByText('Registrado: nenhuma escolha'));
+}));

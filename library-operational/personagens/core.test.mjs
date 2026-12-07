@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {canonico,revisao} from '../../contrato-livros/validar.mjs';
-import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa} from './core.mjs';
+import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03} from './core.mjs';
 const root=mkdtempSync(join(tmpdir(),'ficha-fixture-')),dest=join(root,'fixture');
 const p=spawnSync('python3',['contrato-livros/gerar_fixture.py',dest],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);
 const b=readFileSync(join(dest,'pacote.json')),pkg=JSON.parse(b),docs=new Map(pkg.fontes.map(f=>[f.id,readFileSync(join(dest,f.id+'.bin'))]));
@@ -47,4 +47,19 @@ test('valores adjudicados não contornam bloqueios de catálogo, revisão ou ano
  assert.throws(()=>prepararValoresMesa(f,{...c,modo:'diagnostico_livros'}));
  assert.throws(()=>prepararValoresMesa({...f,entidades:[{id:available[0].id,revisao:'0'.repeat(64)}]},c));
  assert.throws(()=>prepararValoresMesa({...f,regras_da_casa:[{id:'r',nome:'Nota',texto:'Fictícia',aplicada:false}]},c));
+});
+
+test('RC03: 30 escolhas ordenadas distintas, sem modificar atributos nem aplicar regra',()=>{
+ let count=0;const f=base(),original=structuredClone(f);
+ for(const a of atributosRC03)for(const b of atributosRC03)if(a!==b){
+  const n=registrarEscolhaRC03(f,c,{mais2:a,mais1:b});
+  assert.deepEqual(lerEscolhaRC03(n),{mais2:a,mais1:b});assert.deepEqual(n.atributos,f.atributos);assert.equal(n.homologado,false);assert.equal(n.bloquear_importacao,true);
+  assert.deepEqual(removerEscolhaRC03(n,c),f);count++;
+ }assert.equal(count,30);assert.deepEqual(f,original);
+});
+test('RC03: rejeita mesmo atributo, escolha extra, perfil alheio e adulteração persistida',()=>{
+ const f=base();for(const v of [{mais2:'Força',mais1:'Força'},{mais2:'Força',mais1:'Fictício'},{mais2:'Força',mais1:'Destreza',mais3:'Carisma'}])assert.throws(()=>registrarEscolhaRC03(f,c,v));
+ const outro=novaFicha(escopos(c).find(x=>x.edicao==='2014'),'Outra edição');assert.throws(()=>registrarEscolhaRC03(outro,c,{mais2:'Força',mais1:'Destreza'}));
+ const n=registrarEscolhaRC03(f,c,{mais2:'Força',mais1:'Destreza'}),m=storage();guardarRascunho(m,n,c);assert.deepEqual(recuperarRascunho(m,c),n);
+ for(const bad of [n.escolhas.slice(0,1),n.escolhas.map(e=>({...e,selecionada:'Força'})),n.escolhas.map(e=>({...e,opcoes:['Força','Destreza']}))])assert.throws(()=>validarFicha({...n,escolhas:bad},c));
 });

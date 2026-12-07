@@ -1,4 +1,4 @@
-import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa} from './ficha-core.mjs';
+import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03} from './ficha-core.mjs';
 const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
@@ -14,18 +14,19 @@ export function paginaFichaRemota(R){
   const [f,sf]=R.useState(null),[step,st]=R.useState(rota.endsWith('/evolucao')?4:0),[nome,sn]=R.useState(''),[esc,se]=R.useState(''),[erro,ser]=R.useState(''),[msg,sm]=R.useState(''),[ent,sent]=R.useState('');
   const [label,sl]=R.useState(''),[valor,sv]=R.useState(''),[extra,sx]=R.useState('');
   const [mesa,smesa]=R.useState({iniciativa:'',pv_total:'',pv_atual:''});
-  const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
+  const [rc03,src03]=R.useState({mais2:'',mais1:''});
+  const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
   const run=fn=>{ser('');sm('');try{fn()}catch(e){ser(e.message)}};
   const change=fn=>run(()=>{if(!f)throw Error('Crie uma ficha de teste primeiro');const n=structuredClone(f);fn(n);validarFicha(n,catalogo);sf(n)});
   const clear=()=>{sl('');sv('');sx('');sent('')};
   const nav=i=>{clear();st(i);ser('');sm('')};
-  const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));nav(1)});
+  const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));nav(1)});
   const save=()=>{ser('');sm('');send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:f}).then(()=>{srevision(revision+1);sm('Ficha gravada no servidor.')}).catch(e=>ser(e.message))};
-  const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
+  const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});src03({mais2:'',mais1:''});sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
   const add=(kind)=>{change(n=>{const base={id:newId(),nome:label};if(kind==='atributos')n[kind].push({...base,valor,origem:'informado'});if(kind==='escolhas')n[kind].push({...base,opcoes:valor.split('|').map(v=>v.trim()),selecionada:null,origem:'informado'});if(kind==='progressao')n[kind].push({...base,patamar:valor,notas:extra,origem:'informado'});if(kind==='regras_da_casa')n[kind].push({...base,texto:valor,aplicada:false})});clear()};
   const remove=(kind,id)=>change(n=>{n[kind]=n[kind].filter(x=>x.id!==id)});
   const r=f&&!x.desatualizado?validarFicha(f,catalogo):null,disponiveis=f&&!x.desatualizado?entidadesDisponiveis(catalogo,f.escopo):[];
-  const rows=(kind,render)=>h('ul',{className:'hub-tile-grid'},...f[kind].map(x=>h('li',{key:x.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,x.nome),render(x),button('Remover '+x.nome,()=>remove(kind,x.id))))));
+  const rows=(kind,render)=>h('ul',{className:'hub-tile-grid'},...f[kind].filter(x=>kind!=='escolhas'||!escolhaRC03Reservada(x.id)).map(x=>h('li',{key:x.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,x.nome),render(x),button('Remover '+x.nome,()=>remove(kind,x.id))))));
   return h('section',{'aria-label':'Criação experimental PT-BR',className:'hub-panel hub-section'},
    h('h2',null,'Fichas experimentais — '+(rota.endsWith('/evolucao')?'Evolução':rota.endsWith('/fichas')?'Rascunho':'Criação guiada')),
    h('p',{className:'hub-dashboard-notice'},'Somente dados fictícios. Não informe dados pessoais ou regras reais. Edições gravadas no servidor; alterações não salvas ficam apenas em memória. Nenhum cálculo, benefício, progressão automática ou ficha homologada.'),
@@ -44,7 +45,15 @@ export function paginaFichaRemota(R){
       h('p',null,'Informe os valores adjudicados. Nenhum cálculo ou transferência automática. Registre e depois guarde a ficha no servidor.'),
       grid(...[['iniciativa','Iniciativa de mesa'],['pv_total','PV total de mesa'],['pv_atual','PV atual de mesa']].map(([k,l])=>input(l,mesa[k],v=>smesa(old=>({...old,[k]:v})),8))),
       button('Registrar valores de mesa',()=>run(()=>{const n=registrarValoresMesa(f,catalogo,mesa);sf(n);smesa(lerValoresMesa(n));sm('Valores informados registrados no rascunho. Guarde a ficha para disponibilizá-los ao Mestre.')}),busy))),
-    step===3&&h(R.Fragment,null,h('p',null,'Opções fictícias declaradas manualmente; não demonstram elegibilidade.'),grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv,1000)),button('Adicionar escolha',()=>add('escolhas'),!label.trim()||!valor.trim()),rows('escolhas',x=>select('Resposta '+x.nome,x.selecionada??'',v=>change(n=>{n.escolhas.find(e=>e.id===x.id).selecionada=v||null}),x.opcoes.map(o=>[o,o])))),
+    step===3&&h(R.Fragment,null,h('p',null,'Opções fictícias declaradas manualmente; não demonstram elegibilidade.'),
+     escopoRC03(f.escopo)&&h('section',{className:'hub-panel','aria-label':'Conjunto 03 — bônus de antecedente'},
+      h('h4',null,'Conjunto 03 — escolha livre +2/+1'),
+      h('p',null,'Decisão do responsável: dois atributos distintos; sem alternativa +1/+1/+1 ou acumulação com o conjunto 08. Apenas registro de escolha, não altera valores nem aplica efeitos.'),
+      grid(select('Atributo +2',rc03.mais2,v=>src03(old=>({...old,mais2:v})),atributosRC03.map(a=>[a,a])),select('Atributo +1',rc03.mais1,v=>src03(old=>({...old,mais1:v})),atributosRC03.map(a=>[a,a]))),
+      button('Registrar escolha do conjunto 03',()=>run(()=>{const n=registrarEscolhaRC03(f,catalogo,rc03);sf(n);sm('Escolha do conjunto 03 registrada no rascunho. Guarde a ficha no servidor.')}),busy||!rc03.mais2||!rc03.mais1),
+      h('p',null,'Registrado: '+(lerEscolhaRC03(f).mais2?lerEscolhaRC03(f).mais2+' +2 · '+lerEscolhaRC03(f).mais1+' +1':'nenhuma escolha')),
+      button('Remover escolha do conjunto 03',()=>run(()=>{sf(removerEscolhaRC03(f,catalogo));src03({mais2:'',mais1:''})}),busy||!lerEscolhaRC03(f).mais2)),
+grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv,1000)),button('Adicionar escolha',()=>add('escolhas'),!label.trim()||!valor.trim()),rows('escolhas',x=>select('Resposta '+x.nome,x.selecionada??'',v=>change(n=>{n.escolhas.find(e=>e.id===x.id).selecionada=v||null}),x.opcoes.map(o=>[o,o])))),
     step===4&&h(R.Fragment,null,h('p',null,'Registro de evolução, sem validar níveis, requisitos, PV ou efeitos.'),grid(input('Nome do registro',label,sl),input('Patamar informado',valor,sv,100),input('Notas de progressão',extra,sx,1000)),button('Adicionar progressão',()=>add('progressao'),!label.trim()||!valor.trim()||!extra.trim()),rows('progressao',x=>h('p',null,x.patamar+' · '+x.notas))),
     step===5&&h(R.Fragment,null,h('p',null,'Camada de anotações fictícias independente, nunca aplicada às regras oficiais.'),grid(input('Nome da anotação',label,sl),input('Texto fictício',valor,sv,1000)),button('Adicionar anotação',()=>add('regras_da_casa'),!label.trim()||!valor.trim()),rows('regras_da_casa',x=>h('p',null,x.texto+' — não aplicada'))),
     h('p',null,'Regras da Casa consultivas fixadas na revisão gravada: '+(records.find(a=>a.id===rid)?.revisoes.find(v=>v.numero===revision)?.regras.regras.length??0)+' · Aplicação bloqueada'),

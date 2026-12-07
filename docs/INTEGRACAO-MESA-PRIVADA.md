@@ -8,3 +8,6 @@ Aproveita o fluxo de ficha → combate da mesa privada, dentro das rotas e do se
 - A interface é instalada apenas pela montagem remota isolada existente. Não modifica o bundle publicado em main nem configura Firebase real.
 
 Testes: três novos casos de unidade no core de personagens e extensão do cenário de ponta a ponta ficha → combate → reinício. Resultados devem ser lidos no GitHub Actions do commit; não constituem homologação ou teste do Firebase real.
+
+## Recorte 2 — decisão RC-03-08-20261204
+Na rota remota existente de criação/fichas, etapa Escolhas, a decisão expressa do responsável (+2/+1 livres em dois atributos distintos, conjunto 03) é registrada como par de escolhas informadas no envelope existente, somente no perfil dnd5e/5.5e/2024. Validação estrutural no core utilizado pelo servidor; sem alteração de atributos, cálculo, acumulação, aplicação automática, importação ou homologação. A escolha é persistida pelo comando existente e pode ser removida em par. O código privado da prévia não estava acessível nesta retomada; esta integração restrita usa a decisão registrada, não reproduz a prévia nem presume os valores-base do conjunto 06. Dois casos unitários (incluindo 30 combinações) e um cenário Chromium foram adicionados; consultar CI antes de declarar aprovação.
