@@ -23,6 +23,10 @@ service cloud.firestore {
         allow list, create, update, delete: if false;
       }
     }
+    // Snapshot misto privado: servidor confiável do laboratório é o único acesso.
+    // fixtureOperationalV1/state: payload JSON <= 600 KB, digest SHA-256;
+    // validação de domínio e CAS são do serviço Node, nunca do cliente.
+    match /fixtureOperationalV1/{document=**} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }

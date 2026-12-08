@@ -12,7 +12,7 @@ const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const ids=['teste-mestre','teste-jogador-a','teste-jogador-b','teste-jogador-c'];
 const files=['biblioteca/biblioteca.json','operacao/operacao.json'];
 const limit=60*1024*1024;
-function workspace(S,E,s,fn){
+export function workspace(S,E,s,fn){
  const dir=mkdtempSync(join(tmpdir(),'hub-transacao-'));
  try{
   if(s){check(Array.isArray(s)&&s.length===2&&s.every(x=>typeof x==='string')&&JSON.stringify(s).length<=limit,'Snapshot inválido');
@@ -23,7 +23,7 @@ function workspace(S,E,s,fn){
   return fn({biblioteca,op,snapshot});
  }finally{rmSync(dir,{recursive:true,force:true})}
 }
-function verify(s,a){
+export function verify(s,a){
  check(Array.isArray(a)&&a.length<=2000,'Auditoria inválida');let prev=null,after=null;
  for(let i=0;i<a.length;i++){const {digest,...event}=a[i];check(event.seq===i+1&&event.anterior===prev&&(!after||event.antes===after)&&hash(event)===digest,'Cadeia de auditoria inválida');prev=digest;after=event.depois}
  check(!after||after===hash(s),'Estado divergente da auditoria');
