@@ -25,7 +25,7 @@ export function novaFicha(escopo,nome){
  return {formato:'hub-ficha-rascunho/1.0',modo:'teste_sintetico',nome,escopo:{...escopo},entidades:[],atributos:[],escolhas:[],progressao:[],regras_da_casa:[],homologado:false,bloquear_importacao:true};
 }
 export function validarFicha(f,c){
- const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[]),...(Object.hasOwn(f??{},'conjuracao')?['conjuracao']:[])]);
+ const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[]),...(Object.hasOwn(f??{},'conjuracao')?['conjuracao']:[]),...(Object.hasOwn(f??{},'trilhas')?['trilhas']:[])]);
  exigir(f.formato==='hub-ficha-rascunho/1.0'&&f.modo==='teste_sintetico'&&f.homologado===false&&f.bloquear_importacao===true,'Ficha fora do escopo');
  texto(f.nome,100);scope(f.escopo);exigir(escopos(c).some(x=>chave(x)===chave(f.escopo)),'Sistema ou edição indisponível');
  lista(f.entidades,100);f.entidades.forEach(ref);unico(f.entidades.map(r=>r.id));
@@ -52,9 +52,9 @@ export function validarFicha(f,c){
  });
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
  for(const n of f.regras_da_casa){registro(n,['id','nome','texto','aplicada']);texto(n.texto,1000);exigir(n.aplicada===false,'Aplicação de Regra da Casa bloqueada')}
- const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f),conjuracao=validarConjuracao(f,progressao,recursos);
+ const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f),conjuracao=validarConjuracao(f,progressao,recursos),trilhas=validarTrilhas(f,progressao,recursos);
  if(f.regras_da_casa.length)pendencias.push('Regras da Casa apenas anotadas; não aplicadas');
- return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),...(Object.hasOwn(f,'conjuracao')?{conjuracao}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
+ return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),...(Object.hasOwn(f,'conjuracao')?{conjuracao}:{}),...(Object.hasOwn(f,'trilhas')?{trilhas,total_niveis_informados:trilhas.reduce((s,t)=>s+t.nivel,0)}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
 }
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
@@ -263,5 +263,43 @@ export function removerConjuracao(f,c,v){
  validarFicha(f,c);exact(v,['progressao_id','recurso_id']);
  const n=structuredClone(f),i=n.conjuracao?.findIndex(x=>x.progressao_id===v.progressao_id&&x.recurso_id===v.recurso_id);
  exigir(i>=0,'Associação de conjuração ausente');n.conjuracao.splice(i,1);if(!n.conjuracao.length)delete n.conjuracao;
+ validarFicha(n,c);return n;
+}
+
+// Trilhas adjudicadas de classe. A soma é aritmética, não é nível homologado.
+// As associações não afirmam relação documental, elegibilidade, concessão ou requisito.
+function validarTrilhas(f,progressao,recursos){
+ if(!Object.hasOwn(f,'trilhas'))return [];
+ lista(f.trilhas,100);const classes=new Set(),subclasses=new Set();
+ const fonte=(rid,modulo)=>{
+  id(rid);const p=progressao.find(v=>v.id===rid);
+  exigir(p?.fonte?.modulo===modulo,'Trilha exige progressão vinculada a '+modulo.toUpperCase()+'; remova o vínculo antes da progressão');
+  return {id:p.id,nome:p.nome,referencia:structuredClone(p.referencia)};
+ };
+ return f.trilhas.map(t=>{
+  exact(t,['classe_id','nivel','subclasse_id','talentos_ids','recursos_ids','origem']);
+  exigir(t.origem==='informado','Trilha automática bloqueada');
+  exigir(Number.isSafeInteger(t.nivel)&&t.nivel>=1&&t.nivel<=9999,'Nível informado: inteiro de 1 a 9999 (limite técnico)');
+  const classe=fonte(t.classe_id,'m02');exigir(!classes.has(classe.referencia.id),'Classe duplicada na trilha');classes.add(classe.referencia.id);
+  const subclasse=t.subclasse_id===null?null:fonte(t.subclasse_id,'m03');
+  if(subclasse){exigir(!subclasses.has(subclasse.referencia.id),'Subclasse duplicada na trilha');subclasses.add(subclasse.referencia.id)}
+  lista(t.talentos_ids,100);unico(t.talentos_ids);const talentos=t.talentos_ids.map(rid=>fonte(rid,'m06'));unico(talentos.map(v=>v.referencia.id));
+  lista(t.recursos_ids,100);unico(t.recursos_ids);
+  for(const rid of t.recursos_ids){id(rid);exigir(recursos.some(r=>r.id===rid),'Recurso de trilha ausente; remova o vínculo antes do recurso')}
+  return {...structuredClone(t),classe,subclasse,talentos};
+ });
+}
+export function registrarTrilha(f,c,v){
+ validarFicha(f,c);exact(v,['classe_id','nivel','subclasse_id','talentos_ids','recursos_ids']);
+ exigir(typeof v.nivel==='string'&&/^\d{1,4}$/.test(v.nivel),'Nível informado: inteiro de 1 a 9999 (limite técnico)');
+ const n=structuredClone(f),t={...structuredClone(v),nivel:Number(v.nivel),origem:'informado'};
+ n.trilhas??=[];const pos=n.trilhas.findIndex(x=>x.classe_id===t.classe_id);
+ if(pos<0)n.trilhas.push(t);else n.trilhas[pos]=t;
+ validarFicha(n,c);return n;
+}
+export function removerTrilha(f,c,classeId){
+ validarFicha(f,c);id(classeId);const n=structuredClone(f);
+ exigir(n.trilhas?.some(t=>t.classe_id===classeId),'Trilha ausente');
+ n.trilhas=n.trilhas.filter(t=>t.classe_id!==classeId);if(!n.trilhas.length)delete n.trilhas;
  validarFicha(n,c);return n;
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ambiente,A,B,DM,PA,PB,PC,dados,cmd,request,preparar,manual} from './harness.mjs';
 const stage=process.env.REMOTO_STAGE;
-async function use(fn,conjuracao=false){const x=await ambiente(stage,{conjuracao});try{await fn(x)}finally{await x.fechar()}}
+async function use(fn,conjuracao=false,trilhas=false){const x=await ambiente(stage,{conjuracao,trilhas});try{await fn(x)}finally{await x.fechar()}}
 const ficha=(x,id,nome,rev=0)=>({tipo:'ficha',id,contexto:'contexto-a',revisao_esperada:rev,ficha:x.ficha(nome)});
 test('HTTP: sem cookie, origem externa, papel fornecido e emissor público negados',()=>use(async x=>{
  const dm=await preparar(x),pa=x.http.emitir(PA);
@@ -126,3 +126,25 @@ test('HTTP: associação de conjuração fixada na revisão, saldo local e autor
  assert.equal((await dados(x,pa)).estado.sessoes.length,0);
  await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],u);
 },true));
+
+test('HTTP: trilhas de multiclasse privadas fixam revisão e rejeitam adulteração',()=>use(async x=>{
+ let dm=await preparar(x),pa=x.http.emitir(PA),pc=x.http.emitir(PC);const c=ficha(x,'f-trilha','Ficha trilha');
+ const cat=x.biblioteca.catalogoCriacao(),refs=nome=>{const i=cat.itens.find(v=>v.nome===nome&&v.edicao==='2024');return {id:i.id,revisao:i.revisao}};
+ const p=(id,nome,referencia)=>({id,nome,patamar:'Informado',notas:'Sem efeito',origem:'informado',referencia});
+ c.ficha.progressao=[p('a','Classe fictícia A',refs('Classe fictícia A')),p('b','Classe fictícia B',refs('Classe fictícia B')),p('s','Subclasse fictícia',x.ref('m03'))];
+ c.ficha.recursos=[{id:'r',nome:'Contador fictício',atual:2,maximo:3,origem:'informado'}];
+ c.ficha.trilhas=[{classe_id:'a',nivel:3,subclasse_id:'s',talentos_ids:[],recursos_ids:['r'],origem:'informado'},{classe_id:'b',nivel:2,subclasse_id:null,talentos_ids:[],recursos_ids:['r'],origem:'informado'}];await cmd(x,pa,c);
+ const d=await dados(x,pa);for(const bad of [{nivel:0},{classe_id:'s'},{recursos_ids:['ausente']},{origem:'automatico'},{bonus:1}]){
+  const invalid={...c,revisao_esperada:1,ficha:{...c.ficha,trilhas:[{...c.ficha.trilhas[0],...bad},c.ficha.trilhas[1]]}};
+  const res=await request(x,pa,'comando',{campanha:A,geracao:d.estado.geracao,comando:invalid});assert.ok(res.status>=400&&res.status<500);
+ }
+ assert.deepEqual((await dados(x,pa)).estado,d.estado);assert.equal((await dados(x,pc)).estado.fichas.length,0);
+ await cmd(x,dm,{tipo:'sessao',id:'s-trilha',contexto:'contexto-a'});
+ await cmd(x,dm,{tipo:'incluir',sessao:'s-trilha',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-trilha',acao:{type:'start'}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-trilha',acao:{type:'recurso_informado',id:1,recurso:'r',esperado:2,valor:1}});
+ const u=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(u.trilhas_ficha.reduce((s,t)=>s+t.nivel,0),5);assert.equal(u.recursos_combate[0].atual,1);
+ await cmd(x,pa,{...c,revisao_esperada:1,ficha:{...c.ficha,trilhas:[{...c.ficha.trilhas[0],nivel:4},c.ficha.trilhas[1]]}});
+ assert.equal((await dados(x,pa)).estado.sessoes.length,0);
+ await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],u);
+},false,true));

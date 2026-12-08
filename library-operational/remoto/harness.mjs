@@ -11,9 +11,9 @@ import {pacoteCombate} from '../combate/fixture.mjs';
 import {escopos,novaFicha} from '../personagens/core.mjs';
 import {servirLaboratorio} from './servidor.mjs';
 export const A='teste-campanha-a',B='teste-campanha-b',DM='teste-mestre',PA='teste-jogador-a',PB='teste-jogador-b',PC='teste-jogador-c';
-export async function ambiente(stage,{conjuracao=false}={}){
+export async function ambiente(stage,{conjuracao=false,trilhas=false}={}){
  const root=mkdtempSync(join(tmpdir(),'hub-http-')),f=join(root,'fixture'),run=spawnSync('python3',['extractor-pinned/contrato-livros/gerar_fixture.py',f],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
- const raw=readFileSync(join(f,'pacote.json')),p=JSON.parse(raw),docs=new Map(p.fontes.map(x=>[x.id,readFileSync(join(f,x.id+'.bin'))])),bytes=pacoteCombate(raw,{conjuracao}),pkg=JSON.parse(bytes);
+ const raw=readFileSync(join(f,'pacote.json')),p=JSON.parse(raw),docs=new Map(p.fontes.map(x=>[x.id,readFileSync(join(f,x.id+'.bin'))])),bytes=pacoteCombate(raw,{conjuracao,trilhas}),pkg=JSON.parse(bytes);
  const dir=join(root,'conjunto');let storage=abrirConjunto(dir,{S,E,criar:true}),biblioteca=storage.biblioteca; biblioteca.registrar(bytes,docs,0);
  const catalogo=biblioteca.catalogoCriacao(),escopo=escopos(catalogo).find(x=>x.edicao==='2024');
  let op=storage.op,http=await servirLaboratorio(stage,op);

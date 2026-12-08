@@ -15,7 +15,7 @@ const click=(l,n)=>l.getByRole('button',{name:n,exact:true}).click();
 const fill=(l,n,v)=>l.getByLabel(n,{exact:true}).fill(String(v));
 const select=(l,n,v)=>l.getByLabel(n,{exact:true}).selectOption(v);
 async function go(x,p,route){await p.goto(x.http.origin+'/teias-de-anansi/#'+route,{waitUntil:'domcontentloaded'});await visible(lab(p))}
-async function use(fn,conjuracao=false){const x=await ambiente(process.env.REMOTO_STAGE,{conjuracao}),contexts=[],errors=[];try{
+async function use(fn,conjuracao=false,trilhas=false){const x=await ambiente(process.env.REMOTO_STAGE,{conjuracao,trilhas}),contexts=[],errors=[];try{
  async function page(uid){const c=await browser.newContext({serviceWorkers:'block'});contexts.push(c);if(uid)await c.addCookies([x.http.emitir(uid)]);await c.route('**/*',route=>new URL(route.request().url()).origin===x.http.origin?route.continue():route.abort());const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')console.error('Console remoto:',m.text().slice(0,600))});return p}
  await fn(x,page);assert.deepEqual(errors,[]);
  }catch(e){console.error('Erros da página:',JSON.stringify(errors));for(const c of contexts)for(const p of c.pages())console.error('Diagnóstico remoto',p.url(),(await p.locator('[aria-label="Operação persistente experimental"]').innerText({timeout:1000}).catch(()=>'' )).slice(0,4000));throw e}finally{for(const c of contexts)await c.close();await x.fechar()}}
@@ -140,3 +140,20 @@ test('Chromium HTTP: conjuração consultiva associa progressão e recurso, pers
  const rc=combate(dm).getByRole('region',{name:'Recursos do combatente'});await select(rc,'Recurso para ajuste',{label:'Contador fictício'});await fill(rc,'Novo saldo informado',1);await click(rc,'Registrar saldo de recurso');await visible(mc.getByText(/Magia fictícia · Contador fictício · 1\/3/));
  await click(rc,'Desfazer último ajuste de recurso');await visible(mc.getByText(/Magia fictícia · Contador fictício · 2\/3/));
 },true));
+
+test('Chromium HTTP: multiclasse informada persiste e consulta saldo compartilhado no combate',()=>use(async(x,page)=>{
+ await preparar(x);const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha multiclasse');await click(ficha(p),'Progressão');
+ for(const nome of ['Classe fictícia A · m02','Classe fictícia B · m02','Subclasse fictícia · m03','Vínculo fictício · m06']){
+  await select(ficha(p),'Referência de progressão (opcional)',{label:nome});await fill(ficha(p),'Patamar informado','Informado');await fill(ficha(p),'Notas de progressão','Sem efeito');await click(ficha(p),'Adicionar progressão');
+ }
+ const rec=ficha(p).getByRole('region',{name:'Recursos informados'});await fill(rec,'Nome do recurso','Contador fictício');await fill(rec,'Saldo informado',2);await fill(rec,'Capacidade informada',3);await click(rec,'Adicionar recurso informado');
+ const t=ficha(p).getByRole('region',{name:'Trilhas de classe informadas'});
+ await select(t,'Classe da trilha',{label:'Classe fictícia A'});await fill(t,'Nível informado da classe',3);await select(t,'Subclasse da trilha (opcional)',{label:'Subclasse fictícia'});await select(t,'Talento da trilha',{label:'Vínculo fictício'});await click(t,'Vincular talento à trilha');await select(t,'Recurso da trilha',{label:'Contador fictício'});await click(t,'Vincular recurso à trilha');await click(t,'Registrar trilha de classe');
+ await select(t,'Classe da trilha',{label:'Classe fictícia B'});await fill(t,'Nível informado da classe',2);await select(t,'Recurso da trilha',{label:'Contador fictício'});await click(t,'Vincular recurso à trilha');await click(t,'Registrar trilha de classe');await visible(t.getByText('Soma dos níveis informados: 5 · Classes registradas: 2'));
+ await click(t,'Editar trilha Classe fictícia B');await fill(t,'Nível informado da classe',4);await click(t,'Confirmar alteração de trilha');await visible(t.getByText('Soma dos níveis informados: 7 · Classes registradas: 2'));
+ await click(rec,'Remover recurso Contador fictício');await visible(ficha(p).getByRole('alert').filter({hasText:'remova o vínculo'}));await save(p);
+ const p2=await page(PA);await go(x,p2,'/personagens/fichas');await select(ficha(p2),'Recuperar ficha',{label:'Ficha multiclasse'});await click(ficha(p2),'Progressão');await visible(ficha(p2).getByRole('region',{name:'Trilhas de classe informadas'}).getByText('Soma dos níveis informados: 7 · Classes registradas: 2'));
+ const dm=await page(DM);await go(x,dm,'/ferramentas/combate');await click(combate(dm),'Preparar sessão');await visible(combate(dm).getByRole('table'));await click(combate(dm),'Adicionar combatente');await select(combate(dm),'Origem','ficha');await select(combate(dm),'Ficha persistida',{label:'Ficha multiclasse'});await fill(combate(dm),'Iniciativa informada',12);await fill(combate(dm),'PVs totais',20);await fill(combate(dm),'PVs atuais',13);await click(combate(dm),'Confirmar combatente');await visible(combate(dm).getByRole('button',{name:'Ficha multiclasse',exact:true}));await click(combate(dm),'Iniciar combate');await visible(combate(dm).getByText(/Rodada 1 · Ficha multiclasse/));await click(combate(dm),'Ficha multiclasse');
+ const tc=combate(dm).getByRole('region',{name:'Trilhas do combatente'});await visible(tc.getByText('Soma dos níveis informados: 7 · Sem efeitos automáticos.'));assert.equal(await tc.getByText('Recursos da sessão: Contador fictício · 2/3',{exact:true}).count(),2);
+ const rc=combate(dm).getByRole('region',{name:'Recursos do combatente'});await select(rc,'Recurso para ajuste',{label:'Contador fictício'});await fill(rc,'Novo saldo informado',1);await click(rc,'Registrar saldo de recurso');await visible(tc.getByText('Recursos da sessão: Contador fictício · 1/3',{exact:true}).first());assert.equal(await tc.getByText('Recursos da sessão: Contador fictício · 1/3',{exact:true}).count(),2);
+},false,true));
