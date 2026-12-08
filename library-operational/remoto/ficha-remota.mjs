@@ -1,4 +1,4 @@
-import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03} from './ficha-core.mjs';
+import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario} from './ficha-core.mjs';
 const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
@@ -16,18 +16,22 @@ export function paginaFichaRemota(R){
   const [mesa,smesa]=R.useState({iniciativa:'',pv_total:'',pv_atual:''});
   const [rc03,src03]=R.useState({mais2:'',mais1:''});
   const [basesRC03,sbasesRC03]=R.useState({mais2:'',mais1:''}),[previaRC03,sprevRC03]=R.useState(null);
+  const [invId,sinvId]=R.useState(''),[invNome,sinvNome]=R.useState(''),[invRef,sinvRef]=R.useState(''),[invQtd,sinvQtd]=R.useState('1');
+  const limparInventario=()=>{sinvId('');sinvNome('');sinvRef('');sinvQtd('1')};
   const limparPrevia=()=>{sbasesRC03({mais2:'',mais1:''});sprevRC03(null)};
-  const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));limparPrevia();sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
+  const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));limparPrevia();limparInventario();sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
   const run=fn=>{ser('');sm('');try{fn()}catch(e){ser(e.message)}};
   const change=fn=>run(()=>{if(!f)throw Error('Crie uma ficha de teste primeiro');const n=structuredClone(f);fn(n);validarFicha(n,catalogo);sf(n)});
   const clear=()=>{sl('');sv('');sx('');sent('')};
   const nav=i=>{clear();st(i);ser('');sm('')};
-  const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();nav(1)});
+  const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();limparInventario();nav(1)});
   const save=()=>{ser('');sm('');send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:f}).then(()=>{srevision(revision+1);sm('Ficha gravada no servidor.')}).catch(e=>ser(e.message))};
-  const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});src03({mais2:'',mais1:''});limparPrevia();sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
+  const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});src03({mais2:'',mais1:''});limparPrevia();limparInventario();sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
   const add=(kind)=>{change(n=>{const base={id:newId(),nome:label};if(kind==='atributos')n[kind].push({...base,valor,origem:'informado'});if(kind==='escolhas')n[kind].push({...base,opcoes:valor.split('|').map(v=>v.trim()),selecionada:null,origem:'informado'});if(kind==='progressao')n[kind].push({...base,patamar:valor,notas:extra,origem:'informado'});if(kind==='regras_da_casa')n[kind].push({...base,texto:valor,aplicada:false})});clear()};
   const remove=(kind,id)=>change(n=>{n[kind]=n[kind].filter(x=>x.id!==id)});
   const r=f&&!x.desatualizado?validarFicha(f,catalogo):null,disponiveis=f&&!x.desatualizado?entidadesDisponiveis(catalogo,f.escopo):[];
+  const itensInv=f&&!x.desatualizado?itensInventarioDisponiveis(catalogo,f.escopo):[];
+  const salvarItem=()=>run(()=>{const item=itensInv.find(i=>i.id===invRef);if(invRef&&!item)throw Error('Selecione referência válida');sf(registrarItemInventario(f,catalogo,{id:invId||newId(),nome:invNome,quantidade:invQtd,referencia:item?{id:item.id,revisao:item.revisao}:null}));limparInventario();sm('Inventário atualizado no rascunho. Guarde a ficha no servidor.')});
   const rows=(kind,render)=>h('ul',{className:'hub-tile-grid'},...f[kind].filter(x=>kind!=='escolhas'||!escolhaRC03Reservada(x.id)).map(x=>h('li',{key:x.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,x.nome),render(x),button('Remover '+x.nome,()=>remove(kind,x.id))))));
   return h('section',{'aria-label':'Criação experimental PT-BR',className:'hub-panel hub-section'},
    h('h2',null,'Fichas experimentais — '+(rota.endsWith('/evolucao')?'Evolução':rota.endsWith('/fichas')?'Rascunho':'Criação guiada')),
@@ -41,6 +45,10 @@ export function paginaFichaRemota(R){
     step===0&&grid(input('Nome do rascunho',f.nome,v=>change(n=>{n.nome=v}),100)),
     step===1&&h(R.Fragment,null,select('Entidade da Biblioteca',ent,sent,disponiveis.filter(i=>!f.entidades.some(e=>e.id===i.id)).map(i=>[i.id,i.nome+' · '+i.modulo])),button('Vincular entidade',()=>change(n=>{const i=disponiveis.find(x=>x.id===ent);if(!i)throw Error('Selecione entidade');n.entidades.push({id:i.id,revisao:i.revisao});sent('')}),!ent),
      h('ul',{className:'hub-tile-grid'},...r.entidades.map(i=>h('li',{key:i.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,i.nome),h('p',null,'Publicação: '+i.publicacao+' · Revisão: '+i.revisao.slice(0,12)),h('p',null,'Página PDF: '+i.localizadores[0].pagina_pdf),...i.dependencias.map((d,j)=>h('p',{key:j},d.tipo+' — '+d.estado+' — '+d.motivo)),button('Desvincular '+i.nome,()=>remove('entidades',i.id))))))),
+    step===1&&h('section',{className:'hub-panel','aria-label':'Inventário informado'},h('h4',null,'Inventário informado'),h('p',null,'Registre itens fictícios e quantidades adjudicadas. Referências não concedem equipamento, propriedades, peso ou efeitos.'),
+      grid(select('Referência de inventário (opcional)',invRef,v=>{sinvRef(v);sinvNome('')},itensInv.map(i=>[i.id,i.nome+' · '+i.modulo])),!invRef&&input('Nome do item manual',invNome,sinvNome),input('Quantidade informada',invQtd,sinvQtd,6)),
+      button(invId?'Confirmar alteração de item':'Adicionar item ao inventário',salvarItem,busy||(!invRef&&!invNome.trim())||!invQtd),invId&&button('Cancelar alteração de item',limparInventario),
+      h('ul',{className:'hub-tile-grid'},...(r.inventario??[]).map(i=>h('li',{key:i.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,i.nome+' × '+i.quantidade),h('p',null,i.fonte?'Referência '+i.fonte.modulo+' · Revisão '+i.fonte.revisao.slice(0,12):'Item manual'),button('Editar item '+i.nome,()=>{sinvId(i.id);sinvNome(i.nome);sinvRef(i.referencia?.id??'');sinvQtd(String(i.quantidade))}),button('Remover item '+i.nome,()=>run(()=>{sf(removerItemInventario(f,catalogo,i.id));limparInventario()}),busy)))))),
     step===2&&h(R.Fragment,null,h('p',null,'Atributos informados manualmente, sem modificadores ou limites mecânicos presumidos.'),grid(input('Nome do atributo',label,sl),input('Valor informado',valor,sv,100)),button('Adicionar atributo',()=>add('atributos'),!label.trim()||!valor.trim()),rows('atributos',x=>h('p',null,x.valor+' (informado)')),
      h('section',{className:'hub-panel','aria-label':'Valores manuais de mesa'},
       h('h4',null,'Preparar valores para o combate'),
@@ -64,7 +72,7 @@ grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv
     step===4&&h(R.Fragment,null,h('p',null,'Registro de evolução, sem validar níveis, requisitos, PV ou efeitos.'),grid(input('Nome do registro',label,sl),input('Patamar informado',valor,sv,100),input('Notas de progressão',extra,sx,1000)),button('Adicionar progressão',()=>add('progressao'),!label.trim()||!valor.trim()||!extra.trim()),rows('progressao',x=>h('p',null,x.patamar+' · '+x.notas))),
     step===5&&h(R.Fragment,null,h('p',null,'Camada de anotações fictícias independente, nunca aplicada às regras oficiais.'),grid(input('Nome da anotação',label,sl),input('Texto fictício',valor,sv,1000)),button('Adicionar anotação',()=>add('regras_da_casa'),!label.trim()||!valor.trim()),rows('regras_da_casa',x=>h('p',null,x.texto+' — não aplicada'))),
     h('p',null,'Regras da Casa consultivas fixadas na revisão gravada: '+(records.find(a=>a.id===rid)?.revisoes.find(v=>v.numero===revision)?.regras.regras.length??0)+' · Aplicação bloqueada'),
-    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
+    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
     h('div',{className:'hub-filter'},button('Etapa anterior',()=>nav(step-1),step===0),button('Próxima etapa',()=>nav(step+1),step===6),button('Guardar ficha no servidor',save,busy),button('Descartar edição',discard))));
  }
 }

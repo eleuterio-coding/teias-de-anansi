@@ -25,7 +25,7 @@ export function novaFicha(escopo,nome){
  return {formato:'hub-ficha-rascunho/1.0',modo:'teste_sintetico',nome,escopo:{...escopo},entidades:[],atributos:[],escolhas:[],progressao:[],regras_da_casa:[],homologado:false,bloquear_importacao:true};
 }
 export function validarFicha(f,c){
- const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao']);
+ const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[])]);
  exigir(f.formato==='hub-ficha-rascunho/1.0'&&f.modo==='teste_sintetico'&&f.homologado===false&&f.bloquear_importacao===true,'Ficha fora do escopo');
  texto(f.nome,100);scope(f.escopo);exigir(escopos(c).some(x=>chave(x)===chave(f.escopo)),'Sistema ou edição indisponível');
  lista(f.entidades,100);f.entidades.forEach(ref);unico(f.entidades.map(r=>r.id));
@@ -47,8 +47,9 @@ export function validarFicha(f,c){
  for(const p of f.progressao){registro(p,['id','nome','patamar','notas','origem']);texto(p.patamar,100);texto(p.notas,1000);exigir(p.origem==='informado','Progressão automática bloqueada')}
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
  for(const n of f.regras_da_casa){registro(n,['id','nome','texto','aplicada']);texto(n.texto,1000);exigir(n.aplicada===false,'Aplicação de Regra da Casa bloqueada')}
+ const inventario=validarInventario(f,mapa,pendencias);
  if(f.regras_da_casa.length)pendencias.push('Regras da Casa apenas anotadas; não aplicadas');
- return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao:structuredClone(f.progressao),regras_da_casa:structuredClone(f.regras_da_casa),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
+ return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao:structuredClone(f.progressao),regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
 }
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
@@ -133,4 +134,52 @@ export function preverDistribuicaoRC03(f,c,bases){
   const base=Number(raw);
   return {atributo:v[k],base,bonus,total:base+bonus};
  });
+}
+
+// Inventário consultivo opcional: quantidades adjudicadas, sem concessões,
+// peso, preço, capacidade, equipar ou aplicar propriedades dos itens.
+const modulosInventario=Object.freeze(['m09','m10','m11','m12','m13','m15','m16']);
+export function itensInventarioDisponiveis(c,escopo){
+ return entidadesDisponiveis(c,escopo).filter(i=>escopo.sistema==='dnd5e'&&modulosInventario.includes(i.modulo));
+}
+function fonteInventario(r,f,mapa){
+ ref(r);const i=mapa.get(r.id);
+ exigir(i&&chave(i)===chave(f.escopo)&&f.escopo.sistema==='dnd5e'&&modulosInventario.includes(i.modulo),'Item de inventário ausente, de outro escopo ou módulo incompatível');
+ exigir(i.revisao===r.revisao,'Revisão do item de inventário desatualizada');
+ return i;
+}
+function quantidadeInventario(n){
+ exigir(Number.isSafeInteger(n)&&n>=1&&n<=999999,'Quantidade de inventário: informe inteiro de 1 a 999999');
+ return n;
+}
+function validarInventario(f,mapa,pendencias){
+ if(!Object.hasOwn(f,'inventario'))return [];
+ lista(f.inventario,100);unico(f.inventario.map(i=>i.id));const refs=new Set();
+ return f.inventario.map(i=>{
+  registro(i,['id','nome','quantidade','referencia','origem']);quantidadeInventario(i.quantidade);exigir(i.origem==='informado','Concessão automática de item bloqueada');
+  let fonte=null;
+  if(i.referencia!==null){
+   const v=fonteInventario(i.referencia,f,mapa);
+   exigir(i.nome===v.nome,'Nome do item diverge da referência');
+   exigir(!refs.has(v.id),'Item vinculado duplicado: altere a quantidade');refs.add(v.id);
+   fonte={id:v.id,revisao:v.revisao,modulo:v.modulo,publicacao:v.publicacao,localizadores:structuredClone(v.localizadores),pendencias:structuredClone(v.pendencias)};
+   for(const d of v.relacoes)if(d.estado==='pendente')pendencias.push('Referência documental pendente de inventário: '+v.nome+' — '+d.motivo);
+  }
+  return {...structuredClone(i),fonte};
+ });
+}
+export function registrarItemInventario(f,c,entrada){
+ validarFicha(f,c);exact(entrada,['id','nome','quantidade','referencia']);id(entrada.id);
+ exigir(typeof entrada.quantidade==='string'&&/^\d{1,6}$/.test(entrada.quantidade),'Quantidade de inventário: informe inteiro de 1 a 999999');
+ const n=structuredClone(f),quantidade=quantidadeInventario(Number(entrada.quantidade)),referencia=structuredClone(entrada.referencia);
+ const nome=referencia===null?entrada.nome:fonteInventario(referencia,f,catalogo(c)).nome;
+ const item={id:entrada.id,nome,quantidade,referencia,origem:'informado'};
+ n.inventario??=[];const pos=n.inventario.findIndex(i=>i.id===item.id);
+ if(pos<0)n.inventario.push(item);else n.inventario[pos]=item;
+ validarFicha(n,c);return n;
+}
+export function removerItemInventario(f,c,itemId){
+ validarFicha(f,c);const n=structuredClone(f);exigir(n.inventario?.some(i=>i.id===itemId),'Item de inventário ausente');
+ n.inventario=n.inventario.filter(i=>i.id!==itemId);if(!n.inventario.length)delete n.inventario;
+ validarFicha(n,c);return n;
 }

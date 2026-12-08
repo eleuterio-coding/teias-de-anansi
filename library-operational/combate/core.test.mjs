@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {S} from '../../extractor-pinned/organizador-combate/src/schema.js';
 import {E} from '../../extractor-pinned/organizador-combate/src/engine.js';
-import {novaFicha,validarFicha,entidadesDisponiveis,escopos} from '../personagens/core.mjs';
+import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis} from '../personagens/core.mjs';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {criarOrganizador} from './core.mjs';
 import {pacoteCombate} from './fixture.mjs';
@@ -36,4 +36,21 @@ test('CA informada permanece metadado opcional, nunca defesa do motor',()=>{
  assert.equal(api.resumo(api.acao(s,c,{type:'undo'}),c).combatentes.length,0);
  for(const v of ['17',1.5,1000000,true])assert.throws(()=>api.adicionar(state(),c,{...base(),ca_informada:v}));
  assert.equal(api.resumo(s,c).bloquear_importacao,true);assert.equal(api.resumo(s,c).homologado,false);
+});
+
+test('inventário vinculado por revisão fica consultivo e fixado no combatente, sem alterar motor',()=>{
+ const f=novaFicha(scope,'Ficha com inventário'),p={...base(),origem:'ficha',papel:'Jogador'};
+ const r=ref('m11'),i={id:'equip-1',nome:'',quantidade:'3',referencia:r};
+ assert.ok(itensInventarioDisponiveis(c,scope).some(v=>v.id===r.id));
+ const n=registrarItemInventario(f,c,i),v=validarFicha(n,c).inventario[0];
+ assert.equal(v.nome,'Equipamento fictício');assert.equal(v.fonte.revisao,r.revisao);assert.equal(v.fonte.modulo,'m11');
+ assert.throws(()=>registrarItemInventario(n,c,{...i,id:'duplicado'}),/duplicado/);
+ assert.throws(()=>registrarItemInventario(f,c,{...i,referencia:{...r,revisao:'0'.repeat(64)}}),/desatualizada/);
+ assert.throws(()=>validarFicha({...n,inventario:[{...n.inventario[0],nome:'Adulterado'}]},c),/diverge/);
+ const s=api.adicionar(state(),c,p,n),old=api.adicionar(state(),c,p,f);
+ assert.deepEqual(s.motor,old.motor);assert.equal(api.resumo(s,c).combatentes[0].inventario_ficha[0].quantidade,3);
+ assert.equal(Object.hasOwn(old.dados[0],'inventario_ficha'),false);
+ const alterado=registrarItemInventario(n,c,{...i,quantidade:'5'});assert.equal(alterado.inventario[0].quantidade,5);assert.equal(api.resumo(s,c).combatentes[0].inventario_ficha[0].quantidade,3);
+ assert.throws(()=>api.adicionar(state(),c,{...p,inventario_ficha:[]},n));
+ assert.equal(api.resumo(api.acao(s,c,{type:'start'}),c).combatentes[0].inventario_ficha[0].quantidade,3);
 });

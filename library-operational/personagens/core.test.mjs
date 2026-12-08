@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {canonico,revisao} from '../../contrato-livros/validar.mjs';
-import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03} from './core.mjs';
+import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,registrarItemInventario,removerItemInventario,itensInventarioDisponiveis} from './core.mjs';
 const root=mkdtempSync(join(tmpdir(),'ficha-fixture-')),dest=join(root,'fixture');
 const p=spawnSync('python3',['contrato-livros/gerar_fixture.py',dest],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);
 const b=readFileSync(join(dest,'pacote.json')),pkg=JSON.parse(b),docs=new Map(pkg.fontes.map(f=>[f.id,readFileSync(join(dest,f.id+'.bin'))]));
@@ -88,4 +88,25 @@ test('RC03: prévia aritmética usa bases explícitas, não altera ficha nem acu
  const n=registrarEscolhaRC03(f,c,{mais2:'Força',mais1:'Destreza'});
  for(const bases of [{mais2:'',mais1:'8'},{mais2:'1.5',mais1:'8'},{mais2:10,mais1:'8'},{mais2:'1000000',mais1:'8'},{mais2:'10',mais1:'8',mais3:'6'}])assert.throws(()=>preverDistribuicaoRC03(n,c,bases));
  assert.throws(()=>preverDistribuicaoRC03({...n,homologado:true},c,{mais2:'10',mais1:'8'}));
+});
+
+test('inventário manual: adicionar, alterar, guardar e remover sem modificar ficha anterior',()=>{
+ const f=base(),item={id:'item-a',nome:'Objeto fictício',quantidade:'2',referencia:null};
+ const n=registrarItemInventario(f,c,item);
+ assert.equal(Object.hasOwn(f,'inventario'),false);assert.equal(validarFicha(n,c).inventario[0].quantidade,2);assert.equal(validarFicha(n,c).inventario[0].fonte,null);
+ const v=registrarItemInventario(n,c,{...item,quantidade:'4'});assert.equal(v.inventario.length,1);assert.equal(v.inventario[0].quantidade,4);assert.equal(n.inventario[0].quantidade,2);
+ const m=storage();guardarRascunho(m,v,c);assert.deepEqual(recuperarRascunho(m,c),v);
+ assert.deepEqual(removerItemInventario(v,c,'item-a'),f);assert.equal(v.homologado,false);assert.equal(v.bloquear_importacao,true);
+});
+test('inventário rejeita quantidade, campos extras, origem automática, referência e edição inválidas',()=>{
+ const f=base(),item={id:'item-a',nome:'Objeto fictício',quantidade:'2',referencia:null};
+ for(const q of ['0','-1','1.5','1000000','',2])assert.throws(()=>registrarItemInventario(f,c,{...item,quantidade:q}));
+ for(const extra of [{efeito:true},{origem:'automatico'}])assert.throws(()=>registrarItemInventario(f,c,{...item,...extra}));
+ assert.throws(()=>registrarItemInventario(f,c,{...item,referencia:link(available[0])}),/módulo incompatível/);
+ const n=registrarItemInventario(f,c,item);
+ for(const bad of [{...n.inventario[0],quantidade:0},{...n.inventario[0],origem:'automatico'},{...n.inventario[0],efeito:'aplicado'}])assert.throws(()=>validarFicha({...n,inventario:[bad]},c));
+ assert.throws(()=>validarFicha({...n,inventario:[n.inventario[0],n.inventario[0]]},c),/duplicada/);
+ const outro=novaFicha(escopos(c).find(x=>x.edicao==='2014'),'Outra edição');
+ assert.throws(()=>registrarItemInventario(outro,c,{...item,referencia:link(available[0])}));
+ assert.equal(itensInventarioDisponiveis(c,scope).length,0);
 });
