@@ -88,3 +88,21 @@ test('HTTP: recursos copiados de revisão vigente sobrevivem a nova revisão e r
  await cmd(x,dm,{tipo:'acao',sessao:'s-rec',acao:{type:'start'}});
  await x.reiniciar();dm=x.http.emitir(DM);const after=(await dados(x,dm)).estado.sessoes[0];assert.deepEqual(after.resumo.combatentes[0].recursos_ficha,[recurso]);assert.equal(after.transferencias[0].revisao,1);
 }));
+
+test('HTTP: Mestre registra saldo, recuperação e desfazer sem alterar ficha fonte ou autorizar jogador',()=>use(async x=>{
+ let dm=await preparar(x),pa=x.http.emitir(PA);const c=ficha(x,'f-saldo','Ficha saldo'),recurso={id:'r1',nome:'Contador fictício',atual:2,maximo:3,origem:'informado'};
+ c.ficha.recursos=[recurso];await cmd(x,pa,c);await cmd(x,dm,{tipo:'sessao',id:'s-saldo',contexto:'contexto-a'});
+ await cmd(x,dm,{tipo:'incluir',sessao:'s-saldo',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-saldo',acao:{type:'start'}});
+ const action={tipo:'acao',sessao:'s-saldo',acao:{type:'recurso_informado',id:1,recurso:'r1',esperado:2,valor:0}};
+ const d=await dados(x,dm),g=d.estado.geracao;
+ assert.equal((await request(x,pa,'comando',{campanha:A,geracao:g,comando:action})).status,403);
+ for(const bad of [{valor:4},{esperado:0},{recurso:'outro'},{maximo:4}]){const r=await request(x,dm,'comando',{campanha:A,geracao:g,comando:{...action,acao:{...action.acao,...bad}}});assert.ok(r.status>=400&&r.status<500)}
+ assert.equal((await dados(x,dm)).estado.geracao,g);await cmd(x,dm,action);
+ const u=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(u.recursos_combate[0].atual,0);assert.deepEqual(u.recursos_ficha,[recurso]);assert.equal(u.ajustes_recursos.length,1);
+ assert.deepEqual((await dados(x,pa)).estado.fichas[0].revisoes[0].ficha.recursos,[recurso]);
+ await x.reiniciar();dm=x.http.emitir(DM);const restored=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.deepEqual(restored,u);
+ await cmd(x,dm,{tipo:'acao',sessao:'s-saldo',acao:{type:'desfazer_recurso',id:1}});
+ const undone=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(undone.recursos_combate[0].atual,2);assert.equal(undone.ajustes_recursos.length,2);assert.equal(undone.pode_desfazer_recurso,false);
+ await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],undone);
+}));

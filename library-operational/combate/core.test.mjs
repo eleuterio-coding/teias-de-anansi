@@ -69,3 +69,24 @@ test('recursos da ficha são snapshot consultivo, não alteram o motor nem a rev
  assert.equal(api.resumo(api.acao(s,c,{type:'undo'}),c).combatentes.length,0);
  assert.equal(api.resumo(s,c).bloquear_importacao,true);
 });
+
+test('ajuste manual de recursos preserva origem, motor, PV e histórico independente',()=>{
+ const f=registrarRecurso(registrarRecurso(novaFicha(scope,'Ficha'),c,{id:'r1',nome:'Contador A',atual:'2',maximo:'3'}),c,{id:'r2',nome:'Contador B',atual:'0',maximo:'1'});
+ const p={...base(),origem:'ficha',papel:'Jogador'},inicial=api.adicionar(state(),c,p,f);
+ const edit=(a,recurso,esperado,valor)=>api.acao(a,c,{type:'recurso_informado',id:1,recurso,esperado,valor});
+ assert.throws(()=>edit(inicial,'r1',2,1),/Inicie/);
+ let a=api.acao(inicial,c,{type:'start'});const motor=structuredClone(a.motor);
+ a=edit(a,'r1',2,0);a=edit(a,'r2',0,1);assert.deepEqual(a.motor,motor);
+ const atual=()=>api.resumo(a,c).combatentes[0];
+ assert.deepEqual(atual().recursos_ficha,f.recursos);assert.deepEqual(atual().recursos_combate.map(r=>r.atual),[0,1]);
+ assert.equal(atual().pode_desfazer_recurso,true);assert.equal(atual().ajustes_recursos.length,2);
+ for(const v of [-1,4,1.5,'1',true])assert.throws(()=>edit(a,'r1',0,v));
+ assert.throws(()=>edit(a,'r1',2,1),/desatualizado/);assert.throws(()=>edit(a,'r1',0,0),/sem alteração/);assert.throws(()=>edit(a,'ausente',0,1),/ausente/);
+ assert.throws(()=>api.acao(a,c,{type:'recurso_informado',id:1,recurso:'r1',esperado:0,valor:1,maximo:10}));
+ a=api.acao(a,c,{type:'pv_informado',id:1,valor:7});a=api.acao(a,c,{type:'undo'});assert.equal(atual().pv_atual,13);assert.deepEqual(atual().recursos_combate.map(r=>r.atual),[0,1]);
+ a=api.acao(a,c,{type:'desfazer_recurso',id:1});assert.deepEqual(atual().recursos_combate.map(r=>r.atual),[0,0]);
+ a=api.acao(a,c,{type:'desfazer_recurso',id:1});assert.deepEqual(atual().recursos_combate.map(r=>r.atual),[2,0]);assert.equal(atual().pode_desfazer_recurso,false);
+ assert.deepEqual(atual().ajustes_recursos.map(e=>e.tipo),['ajuste','ajuste','desfazer','desfazer']);assert.throws(()=>api.acao(a,c,{type:'desfazer_recurso',id:1}),/Nenhum ajuste/);
+ assert.equal(f.recursos[0].atual,2);assert.equal(api.resumo(a,c).bloquear_importacao,true);assert.equal(api.resumo(a,c).homologado,false);
+ const manual=api.acao(api.adicionar(state(),c,base()),c,{type:'start'});assert.throws(()=>edit(manual,'r1',0,1),/sem recursos/);
+});

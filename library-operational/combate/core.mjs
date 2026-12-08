@@ -32,12 +32,53 @@ export function criarOrganizador(S,E,validarFicha,entidadesDisponiveis,escopos){
   const unit={name:nome,role:p.papel,init:iniciativa,initiativeBonus:'',max,hp,temp:0,defense:'',conditions:'',notes:'Valores informados; sem efeitos automáticos.',size:'',speed:'',attributes:{},weaponAttacks:armas.map(w=>({name:w.nome,kind:'',attack:w.ataque,attackAdjustment:0,damage:w.dano,range:w.alcance}))};
   const motor=S.change(s.motor,{type:'add',unit});return {...s,motor,dados:[...s.dados,{...dados,id:motor.combat.seq}]};
  }
+ // O snapshot de origem não muda. O histórico local é reproduzido sem enviar recursos ao motor.
+ function projetarRecursos(d){
+  const recursos=clone(d.recursos_ficha??[]),pilha=[],historico=d.ajustes_recursos??[];
+  exigir(Array.isArray(historico)&&historico.length<=200,'Histórico de recursos inválido');
+  for(const e of historico){
+   exact(e,['tipo','recurso','anterior','valor']);
+   const r=recursos.find(v=>v.id===e.recurso);
+   exigir(r&&r.atual===e.anterior,'Histórico de recursos divergente');
+   int(e.valor,0,r.maximo);
+   if(e.tipo==='ajuste'){exigir(e.valor!==e.anterior,'Ajuste de recurso sem alteração');pilha.push(e)}
+   else{const anterior=pilha.pop();exigir(e.tipo==='desfazer'&&anterior&&anterior.recurso===e.recurso&&anterior.valor===e.anterior&&anterior.anterior===e.valor,'Desfazer recurso divergente')}
+   r.atual=e.valor;
+  }
+  return {recursos,pilha};
+ }
+ function ajustarRecurso(s,a){
+  const undo=a.type==='desfazer_recurso';
+  exact(a,undo?['type','id']:['type','id','recurso','esperado','valor']);
+  const d=s.dados.find(v=>v.id===a.id);
+  exigir(d?.origem==='ficha'&&d.recursos_ficha?.length,'Combatente sem recursos de ficha');
+  const {recursos,pilha}=projetarRecursos(d),historico=d.ajustes_recursos??[];
+  exigir(historico.length<200,'Limite de ajustes de recursos');
+  let e;
+  if(undo){
+   const ultimo=pilha.at(-1);exigir(ultimo,'Nenhum ajuste de recurso para desfazer');
+   e={tipo:'desfazer',recurso:ultimo.recurso,anterior:ultimo.valor,valor:ultimo.anterior};
+  }else{
+   exigir(s.motor.combat.round>0,'Inicie o combate antes de ajustar recursos');
+   const r=recursos.find(v=>v.id===a.recurso);exigir(r,'Recurso ausente');
+   exigir(r.atual===a.esperado,'Saldo de recurso desatualizado');
+   const valor=int(a.valor,0,r.maximo);exigir(valor!==r.atual,'Ajuste de recurso sem alteração');
+   e={tipo:'ajuste',recurso:r.id,anterior:r.atual,valor};
+  }
+  const dados=s.dados.map(v=>v.id===a.id?{...v,ajustes_recursos:[...historico,e]}:v);
+  return {...s,dados};
+ }
  function acao(s,c,a){
-  conferir(s,c);exigir(a&&typeof a.type==='string','Ação inválida');let motor;
+  conferir(s,c);exigir(a&&typeof a.type==='string','Ação inválida');if(['recurso_informado','desfazer_recurso'].includes(a.type))return ajustarRecurso(s,a);let motor;
   if(a.type==='pv_informado'){exact(a,['type','id','valor']);const u=s.motor.combat.units.find(u=>u.id===a.id);exigir(u,'Combatente ausente');motor=S.change(s.motor,{type:'edit',id:a.id,unit:{hp:int(a.valor,0,u.max)}})}
   else{exigir(['start','next','end','pause','resume','undo'].includes(a.type),'Mecânica ou ação bloqueada');exact(a,['type']);motor=S.change(s.motor,a)}
   const dados=s.dados.filter(d=>motor.combat.units.some(u=>u.id===d.id));return {...s,motor,dados};
  }
- function resumo(s,c){conferir(s,c);return {rodada:s.motor.combat.round,ativo:s.motor.combat.active,pausado:s.motor.combat.paused,pode_desfazer:!!s.motor.history.length,combatentes:E.order(s.motor.combat).map(u=>({id:u.id,nome:u.name,papel:u.role,iniciativa:u.init,pv_total:u.max,pv_atual:u.hp,...clone(s.dados.find(d=>d.id===u.id)),calculos:'bloqueados'})),historico:[...s.motor.combat.log],homologado:false,bloquear_importacao:true}}
+ function resumoDados(d){
+  const dados=clone(d);
+  if(d.ajustes_recursos?.length){const {recursos,pilha}=projetarRecursos(d);dados.recursos_combate=recursos;dados.pode_desfazer_recurso=!!pilha.length}
+  return dados;
+ }
+ function resumo(s,c){conferir(s,c);return {rodada:s.motor.combat.round,ativo:s.motor.combat.active,pausado:s.motor.combat.paused,pode_desfazer:!!s.motor.history.length,combatentes:E.order(s.motor.combat).map(u=>({id:u.id,nome:u.name,papel:u.role,iniciativa:u.init,pv_total:u.max,pv_atual:u.hp,...resumoDados(s.dados.find(d=>d.id===u.id)),calculos:'bloqueados'})),historico:[...s.motor.combat.log],homologado:false,bloquear_importacao:true}}
  return Object.freeze({iniciar,adicionar,acao,resumo});
 }
