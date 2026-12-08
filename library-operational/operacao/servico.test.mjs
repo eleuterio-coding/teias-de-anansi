@@ -39,3 +39,35 @@ test('sessão em andamento termina no snapshot fixado, sem reinício obsoleto',(
 test('nova revisão de Regra da Casa impede transferência e início obsoletos',()=>{const x=env();context(x);rule(x);save(x);session(x);include(x,{id:'ficha',revisao:1});send(x,{tipo:'regra',contexto:'ctx',acao:{tipo:'desativar',geracao:2,id:'regra',revisao:1}});assert.throws(()=>act(x,'start'),/Regras da Casa/);assert.throws(()=>include(x,{id:'ficha',revisao:1}),/Regras da Casa/);assert.equal(state(x).sessoes[0].regras.regras.length,1);assert.equal(state(x).contextos[0].meta.geracao_regras,3)});
 test('carga arbitrária, efeitos e promoção bloqueados',()=>{const x=env();assert.throws(()=>send(x,{tipo:'contexto',id:'ctx',escopo:x.e,catalogo:x.c}),/Campos/);context(x);assert.throws(()=>save(x,{...ficha(x),homologado:true}));session(x);include(x);assert.throws(()=>act(x,'damage'),/bloqueada/);assert.throws(()=>send(x,{tipo:'importar'}),/bloqueada/);assert.equal(state(x).homologado,false)});
 test('adulteração de arquivo detectada sem reparo silencioso',()=>{const x=env();context(x);const path=join(x.path,'operacao.json'),v=JSON.parse(readFileSync(path));v.eventos[0].cmd.id='adulterado';writeFileSync(path,JSON.stringify(v));assert.throws(()=>abrirOperacao(x.path,{biblioteca:x.biblioteca,S,E}),/Integridade/)});
+
+const reconc=(x,over={})=>({tipo:'reconciliar',sessao:'combate',combatente:1,revisao_esperada:1,geracao_previa:state(x).geracao,confirmado:true,...over});
+test('reconciliação explícita cria revisão imutável com PV, saldo, inclusão e retirada de marcadores',()=>{
+ const x=env();context(x);const f=ficha(x);f.atributos=[{id:'mesa-iniciativa',nome:'Iniciativa de mesa',valor:'7',origem:'informado'},{id:'mesa-ca-informada',nome:'CA de mesa',valor:'12',origem:'informado'}];
+ f.recursos=[{id:'r1',nome:'Contador',atual:2,maximo:4,origem:'informado'}];
+ f.marcadores=[{id:'m1',nome:'Condição fictícia',tipo:'condicao',descricao:'Nota',origem:'informado'}];
+ save(x,f);session(x);include(x,{id:'ficha',revisao:1});
+ assert.throws(()=>send(x,reconc(x)),/Encerre/);act(x,'start');assert.throws(()=>send(x,reconc(x)),/Encerre/);
+ const a=acao=>send(x,{tipo:'acao',sessao:'combate',acao});
+ a({type:'pv_informado',id:1,valor:8});a({type:'recurso_informado',id:1,recurso:'r1',esperado:2,valor:0});a({type:'retirar_marcador',id:1,marcador_id:'m1'});a({type:'marcador_informado',id:1,marcador:{id:'m2',nome:'Efeito fictício',tipo:'efeito',descricao:'Adjudicado'}});
+ act(x,'end');const old=state(x),p=old.sessoes[0].previas_reconciliacao[0];assert.equal(p.alteracoes.length,5);assert.equal(p.geracao,old.geracao);
+ assert.throws(()=>send(x,reconc(x,{confirmado:false})),/Confirmação/);assert.throws(()=>send(x,reconc(x,{geracao_previa:p.geracao-1})),/Prévia/);assert.throws(()=>send(x,reconc(x,{revisao_esperada:2})),/Revisão/);assert.throws(()=>send(x,reconc(x,{ficha:f})),/Campos/);assert.throws(()=>send(x,reconc(x),x.pa),/Vínculo/);assert.deepEqual(state(x),old);
+ send(x,reconc(x));const d=state(x),b=d.sessoes[0],rs=d.fichas[0].revisoes;
+ assert.equal(rs.length,2);assert.deepEqual(rs[0].ficha,f);assert.deepEqual(rs[1].ficha,{...f,atributos:[...f.atributos,{id:'mesa-pv-total',nome:'PV total de mesa',valor:'20',origem:'informado'},{id:'mesa-pv-atual',nome:'PV atual de mesa',valor:'8',origem:'informado'}],recursos:[{...f.recursos[0],atual:0}],marcadores:[{id:'m2',nome:'Efeito fictício',tipo:'efeito',descricao:'Adjudicado',origem:'informado'}]});
+ assert.deepEqual(b.estado,old.sessoes[0].estado);assert.deepEqual(b.transferencias,old.sessoes[0].transferencias);
+ assert.deepEqual(b.reconciliacoes,[{combatente:1,ficha:'ficha',revisao_origem:1,revisao_resultante:2}]);assert.throws(()=>send(x,reconc(x)),/já reconciliado/);assert.throws(()=>act(x,'undo'),/Sessão reconciliada/);assert.throws(()=>act(x,'start'),/Sessão reconciliada/);
+ const op=abrirOperacao(x.path,{biblioteca:x.biblioteca,S,E});assert.deepEqual(op.consultarEstado(op.sessaoFixture('teste-mestre'),A),d);
+});
+test('reconciliação recusa ficha concorrente, vínculo duplicado, sessão reaberta e catálogo obsoleto',()=>{
+ const x=env();context(x);save(x);session(x);include(x,{id:'ficha',revisao:1});act(x,'start');act(x,'end');const p=state(x).sessoes[0].previas_reconciliacao[0];
+ act(x,'undo');assert.throws(()=>send(x,reconc(x)),/Encerre/);act(x,'end');assert.throws(()=>send(x,reconc(x,{geracao_previa:p.geracao})),/Prévia/);
+ save(x,{...ficha(x),nome:'Edição concorrente'},1);assert.throws(()=>send(x,reconc(x)),/Revisão/);assert.equal(state(x).fichas[0].revisoes.length,2);
+ const y=env();context(y);save(y);session(y);include(y,{id:'ficha',revisao:1});include(y,{id:'ficha',revisao:1});act(y,'start');act(y,'end');assert.throws(()=>send(y,reconc(y)),/mais de um/);
+ const z=env();context(z);save(z);session(z);include(z,{id:'ficha',revisao:1});act(z,'start');act(z,'end');revise(z);assert.throws(()=>send(z,reconc(z)),/Catálogo/);
+});
+
+test('reconciliação sem alterações não grava, e revogação ou regras revisadas impedem a escrita',()=>{
+ const x=env();context(x);const f=ficha(x);f.atributos=[{id:'mesa-pv-total',nome:'PV total de mesa',valor:'20',origem:'informado'},{id:'mesa-pv-atual',nome:'PV atual de mesa',valor:'13',origem:'informado'}];
+ save(x,f);session(x);include(x,{id:'ficha',revisao:1});act(x,'start');act(x,'end');const d=state(x);assert.throws(()=>send(x,reconc(x)),/Nenhuma alteração/);assert.deepEqual(state(x),d);
+ send(x,{tipo:'revogar',uid:'teste-jogador-a'});assert.throws(()=>send(x,reconc(x)),/Vínculo/);
+ const y=env();context(y);save(y);session(y);include(y,{id:'ficha',revisao:1});act(y,'start');act(y,'end');rule(y);assert.throws(()=>send(y,reconc(y)),/Regras da Casa/);
+});

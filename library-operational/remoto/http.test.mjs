@@ -161,3 +161,22 @@ test('HTTP: marcadores e recuperação manual persistem sem alteração retroati
  const u=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(u.recursos_combate[0].atual,3);assert.deepEqual(u.marcadores_combate.map(v=>v.id),['m2']);assert.deepEqual(u.marcadores_ficha,c.ficha.marcadores);
  assert.deepEqual((await dados(x,pa)).estado.fichas[0].revisoes[0].ficha,c.ficha);await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],u);
 }));
+
+test('HTTP SQLite: prévia, confirmação e conflito pós-combate são persistidos atomicamente',()=>use(async x=>{
+ let dm=await preparar(x),pa=x.http.emitir(PA);const c=ficha(x,'recon','Ficha reconciliação');
+ c.ficha.recursos=[{id:'r1',nome:'Contador',atual:1,maximo:4,origem:'informado'}];await cmd(x,pa,c);
+ await cmd(x,dm,{tipo:'sessao',id:'s-recon',contexto:'contexto-a'});await cmd(x,dm,{tipo:'incluir',sessao:'s-recon',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}});
+ const act=acao=>cmd(x,dm,{tipo:'acao',sessao:'s-recon',acao});await act({type:'start'});await act({type:'end'});
+ const first=(await dados(x,dm)).estado,old=first.sessoes[0].previas_reconciliacao[0],command={tipo:'reconciliar',sessao:'s-recon',combatente:1,revisao_esperada:1,geracao_previa:old.geracao,confirmado:true};
+ await act({type:'recuperar_recurso_informado',id:1,recurso:'r1',esperado:1,quantidade:2,motivo:'Manual'});
+ const d=(await dados(x,dm)).estado,g=d.geracao;
+ assert.equal((await request(x,dm,'comando',{campanha:A,geracao:g,comando:command})).status,409);
+ const fresh={...command,geracao_previa:g};
+ assert.equal((await request(x,pa,'comando',{campanha:A,geracao:g,comando:fresh})).status,403);
+ assert.equal((await request(x,dm,'comando',{campanha:A,geracao:g,comando:{...fresh,confirmado:false}})).status,400);
+ assert.deepEqual((await dados(x,dm)).estado,d);await cmd(x,dm,fresh);
+ const after=(await dados(x,dm)).estado;assert.equal(after.fichas[0].revisoes[1].ficha.recursos[0].atual,3);
+ assert.equal((await dados(x,pa)).estado.sessoes.length,0);
+ await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado,after);
+ const history=await request(x,dm,'historico',{campanha:A,filtro:{tipo:'operacoes',offset:0,limite:10}});assert.ok(history.body.auditoria.some(a=>a.operacao==='operacao.reconciliar'));
+}));

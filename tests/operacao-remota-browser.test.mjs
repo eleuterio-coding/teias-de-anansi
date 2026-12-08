@@ -168,4 +168,12 @@ test('Chromium HTTP: condições e efeitos e recuperação manual na ficha e na 
  await click(combate(dm),'Encerrar combate');await visible(combate(dm).getByText('dnd5e · 2024 · Rodada 0 · Sem turno ativo',{exact:true}));
  const rc=combate(dm).getByRole('region',{name:'Recursos do combatente'});await select(rc,'Recurso para recuperação',{label:'Contador fictício'});await fill(rc,'Quantidade a recuperar',1);await fill(rc,'Motivo da recuperação','Decisão de mesa');await click(rc,'Registrar recuperação manual');await visible(rc.getByText('Contador fictício · 3/4'));await click(rc,'Desfazer último ajuste de recurso');await visible(rc.getByText('Contador fictício · 2/4'));
  assert.equal(await combate(dm).getByRole('progressbar',{name:'PV de Ficha marcadores'}).evaluate(e=>e.value),13);
+ const pr=combate(dm).getByRole('region',{name:'Reconciliação pós-combate'});await click(pr,'Conferir prévia da reconciliação');
+ await visible(pr.getByText('PV total de mesa',{exact:true}));await visible(pr.getByText('Não informado → 20',{exact:true}));await visible(pr.getByText('Ausente → Efeito: Efeito fictício · Sem cálculo',{exact:true}));
+ await click(pr,'Cancelar prévia');assert.equal(await pr.getByRole('button',{name:'Confirmar reconciliação e criar revisão'}).count(),0);
+ await click(pr,'Conferir prévia da reconciliação');await click(pr,'Confirmar reconciliação e criar revisão');await visible(pr.getByText('Reconciliação concluída · Revisão 1 → 2',{exact:true}));
+ assert.equal(await combate(dm).getByRole('button',{name:'Iniciar combate',exact:true}).isDisabled(),true);
+ const p2=await page(PA);await go(x,p2,'/personagens/fichas');await select(ficha(p2),'Recuperar ficha',{label:'Ficha marcadores'});await visible(ficha(p2).getByText('Revisão em edição: 2',{exact:true}));await click(ficha(p2),'Progressão');
+ const m2=ficha(p2).getByRole('region',{name:'Condições e efeitos informados'});await visible(m2.getByText('Efeito fictício',{exact:true}));assert.equal(await m2.getByText('Condição fictícia',{exact:true}).count(),0);
+
 }));
