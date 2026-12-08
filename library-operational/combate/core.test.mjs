@@ -6,13 +6,13 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {S} from '../../extractor-pinned/organizador-combate/src/schema.js';
 import {E} from '../../extractor-pinned/organizador-combate/src/engine.js';
-import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis,registrarRecurso} from '../personagens/core.mjs';
+import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis,registrarRecurso,registrarProgressaoVinculada,registrarConjuracao,removerConjuracao,removerRecurso} from '../personagens/core.mjs';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {criarOrganizador} from './core.mjs';
 import {pacoteCombate} from './fixture.mjs';
 const root=mkdtempSync(join(tmpdir(),'combate-livros-')),fixture=join(root,'fixture');
 const run=spawnSync('python3',['extractor-pinned/contrato-livros/gerar_fixture.py',fixture],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
-const raw=readFileSync(join(fixture,'pacote.json')),p=JSON.parse(raw),docs=new Map(p.fontes.map(f=>[f.id,readFileSync(join(fixture,f.id+'.bin'))])),db=abrirBiblioteca(join(root,'db'),{criar:true});db.registrar(pacoteCombate(raw),docs,0);
+const raw=readFileSync(join(fixture,'pacote.json')),p=JSON.parse(raw),docs=new Map(p.fontes.map(f=>[f.id,readFileSync(join(fixture,f.id+'.bin'))])),db=abrirBiblioteca(join(root,'db'),{criar:true});db.registrar(pacoteCombate(raw,{conjuracao:true}),docs,0);
 const c=db.catalogoCriacao(),scope=escopos(c).find(x=>x.edicao==='2024'),api=criarOrganizador(S,E,validarFicha,entidadesDisponiveis,escopos);
 const ref=m=>{const i=c.itens.find(x=>x.modulo===m&&x.edicao==='2024');return {id:i.id,revisao:i.revisao}};
 const base=()=>({origem:'manual',nome:'Combatente fictício',papel:'Inimigo',criatura:null,tamanho:'Forma fictícia',deslocamento:'Informado',iniciativa:12,pv_total:20,pv_atual:13,atributos:'Texto manual',armas:[],equipamentos:[],habilidades:'Nota',condicoes:'Não aplicada',recursos:'Marcador'});
@@ -89,4 +89,31 @@ test('ajuste manual de recursos preserva origem, motor, PV e histórico independ
  assert.deepEqual(atual().ajustes_recursos.map(e=>e.tipo),['ajuste','ajuste','desfazer','desfazer']);assert.throws(()=>api.acao(a,c,{type:'desfazer_recurso',id:1}),/Nenhum ajuste/);
  assert.equal(f.recursos[0].atual,2);assert.equal(api.resumo(a,c).bloquear_importacao,true);assert.equal(api.resumo(a,c).homologado,false);
  const manual=api.acao(api.adicionar(state(),c,base()),c,{type:'start'});assert.throws(()=>edit(manual,'r1',0,1),/sem recursos/);
+});
+
+test('conjuração consultiva exige progressão M17 e recurso existentes; remoção e escopo preservados',()=>{
+ const f=registrarRecurso(novaFicha(scope,'Ficha'),c,{id:'r',nome:'Contador',atual:'2',maximo:'3'});
+ const prog=(f,id,modulo)=>registrarProgressaoVinculada(f,c,{id,patamar:'Informado',notas:'Sem efeito',referencia:ref(modulo)});
+ const n=prog(prog(f,'p','m17'),'talento','m06'),v={progressao_id:'p',recurso_id:'r'};
+ const a=registrarConjuracao(n,c,v),r=validarFicha(a,c);
+ assert.deepEqual(r.conjuracao,[{...v,origem:'informado',magia:'Magia fictícia',referencia:ref('m17')}]);assert.equal(Object.hasOwn(n,'conjuracao'),false);
+ assert.throws(()=>registrarConjuracao(a,c,v),/duplicada/);assert.throws(()=>registrarConjuracao(n,c,{...v,progressao_id:'talento'}),/M17/);
+ assert.throws(()=>registrarConjuracao(n,c,{...v,recurso_id:'ausente'}),/ausente/);
+ assert.throws(()=>registrarConjuracao(n,c,{...v,custo:1}));
+ assert.throws(()=>validarFicha({...a,conjuracao:[{...a.conjuracao[0],origem:'automatico'}]},c),/automática/);
+ assert.throws(()=>validarFicha({...a,conjuracao:[{...a.conjuracao[0],magia:'Forjada'}]},c));
+ assert.throws(()=>validarFicha({...a,progressao:[]},c),/M17/);assert.throws(()=>removerRecurso(a,c,'r'),/remova a associação/);
+ assert.throws(()=>validarFicha({...a,progressao:a.progressao.map(p=>p.id==='p'?{...p,referencia:{...p.referencia,revisao:'0'.repeat(64)}}:p)},c),/desatualizada/);
+ assert.deepEqual(removerConjuracao(a,c,v),n);
+});
+test('conjuração fixada na transferência usa o saldo local sem alterar motor nem origem',()=>{
+ const f=registrarRecurso(novaFicha(scope,'Ficha'),c,{id:'r',nome:'Contador',atual:'2',maximo:'3'});
+ const n=registrarProgressaoVinculada(f,c,{id:'p',patamar:'Informado',notas:'Sem efeito',referencia:ref('m17')});
+ const a=registrarConjuracao(n,c,{progressao_id:'p',recurso_id:'r'}),p={...base(),origem:'ficha',papel:'Jogador'};
+ const s=api.adicionar(state(),c,p,a),old=api.adicionar(state(),c,p,n);
+ assert.deepEqual(s.motor,old.motor);assert.equal(Object.hasOwn(old.dados[0],'conjuracao_ficha'),false);
+ const u=api.resumo(s,c).combatentes[0];assert.deepEqual(u.conjuracao_ficha,validarFicha(a,c).conjuracao);
+ let b=api.acao(s,c,{type:'start'});b=api.acao(b,c,{type:'recurso_informado',id:1,recurso:'r',esperado:2,valor:0});
+ const atual=api.resumo(b,c).combatentes[0];assert.deepEqual(atual.conjuracao_ficha,u.conjuracao_ficha);assert.equal(atual.recursos_combate[0].atual,0);assert.equal(a.recursos[0].atual,2);
+ assert.throws(()=>api.acao(b,c,{type:'conjurar'}),/bloqueada/);assert.throws(()=>api.adicionar(state(),c,{...p,conjuracao_ficha:[]},a));
 });

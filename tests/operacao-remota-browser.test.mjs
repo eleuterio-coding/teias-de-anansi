@@ -15,7 +15,7 @@ const click=(l,n)=>l.getByRole('button',{name:n,exact:true}).click();
 const fill=(l,n,v)=>l.getByLabel(n,{exact:true}).fill(String(v));
 const select=(l,n,v)=>l.getByLabel(n,{exact:true}).selectOption(v);
 async function go(x,p,route){await p.goto(x.http.origin+'/teias-de-anansi/#'+route,{waitUntil:'domcontentloaded'});await visible(lab(p))}
-async function use(fn){const x=await ambiente(process.env.REMOTO_STAGE),contexts=[],errors=[];try{
+async function use(fn,conjuracao=false){const x=await ambiente(process.env.REMOTO_STAGE,{conjuracao}),contexts=[],errors=[];try{
  async function page(uid){const c=await browser.newContext({serviceWorkers:'block'});contexts.push(c);if(uid)await c.addCookies([x.http.emitir(uid)]);await c.route('**/*',route=>new URL(route.request().url()).origin===x.http.origin?route.continue():route.abort());const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')console.error('Console remoto:',m.text().slice(0,600))});return p}
  await fn(x,page);assert.deepEqual(errors,[]);
  }catch(e){console.error('Erros da página:',JSON.stringify(errors));for(const c of contexts)for(const p of c.pages())console.error('Diagnóstico remoto',p.url(),(await p.locator('[aria-label="Operação persistente experimental"]').innerText({timeout:1000}).catch(()=>'' )).slice(0,4000));throw e}finally{for(const c of contexts)await c.close();await x.fechar()}}
@@ -127,3 +127,16 @@ test('Chromium HTTP: gravação em andamento impede trocar revisão, contexto ou
  await visible(ficha(p).getByText('Ficha gravada no servidor.'));await visible(ficha(p).getByText('Revisão em edição: 1'));
  assert.equal(await ficha(p).getByRole('button',{name:'Descartar edição',exact:true}).isEnabled(),true);
 }));
+
+test('Chromium HTTP: conjuração consultiva associa progressão e recurso, persiste e mostra saldo do combate',()=>use(async(x,page)=>{
+ await preparar(x);const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha magia');await click(ficha(p),'Progressão');
+ await select(ficha(p),'Referência de progressão (opcional)',{label:'Magia fictícia · m17'});await fill(ficha(p),'Patamar informado','Informado');await fill(ficha(p),'Notas de progressão','Sem efeito');await click(ficha(p),'Adicionar progressão');
+ const rec=ficha(p).getByRole('region',{name:'Recursos informados'});await fill(rec,'Nome do recurso','Contador fictício');await fill(rec,'Saldo informado',2);await fill(rec,'Capacidade informada',3);await click(rec,'Adicionar recurso informado');
+ const conj=ficha(p).getByRole('region',{name:'Conjuração consultiva'});await select(conj,'Magia da progressão',{label:'Magia fictícia · Informado'});await select(conj,'Recurso associado',{label:'Contador fictício'});await click(conj,'Associar magia e recurso');await visible(conj.getByText('Magia fictícia · Contador fictício',{exact:true}));
+ await click(rec,'Remover recurso Contador fictício');await visible(ficha(p).getByRole('alert').filter({hasText:'remova a associação'}));await save(p);
+ const p2=await page(PA);await go(x,p2,'/personagens/fichas');await select(ficha(p2),'Recuperar ficha',{label:'Ficha magia'});await click(ficha(p2),'Progressão');await visible(ficha(p2).getByRole('region',{name:'Conjuração consultiva'}).getByText('Magia fictícia · Contador fictício',{exact:true}));
+ const dm=await page(DM);await go(x,dm,'/ferramentas/combate');await click(combate(dm),'Preparar sessão');await visible(combate(dm).getByRole('table'));await click(combate(dm),'Adicionar combatente');await select(combate(dm),'Origem','ficha');await select(combate(dm),'Ficha persistida',{label:'Ficha magia'});await fill(combate(dm),'Iniciativa informada',12);await fill(combate(dm),'PVs totais',20);await fill(combate(dm),'PVs atuais',13);await click(combate(dm),'Confirmar combatente');await visible(combate(dm).getByRole('button',{name:'Ficha magia',exact:true}));await click(combate(dm),'Iniciar combate');await visible(combate(dm).getByText(/Rodada 1 · Ficha magia/));await click(combate(dm),'Ficha magia');
+ const mc=combate(dm).getByRole('region',{name:'Conjuração do combatente'});await visible(mc.getByText(/Magia fictícia · Contador fictício · 2\/3/));
+ const rc=combate(dm).getByRole('region',{name:'Recursos do combatente'});await select(rc,'Recurso para ajuste',{label:'Contador fictício'});await fill(rc,'Novo saldo informado',1);await click(rc,'Registrar saldo de recurso');await visible(mc.getByText(/Magia fictícia · Contador fictício · 1\/3/));
+ await click(rc,'Desfazer último ajuste de recurso');await visible(mc.getByText(/Magia fictícia · Contador fictício · 2\/3/));
+},true));

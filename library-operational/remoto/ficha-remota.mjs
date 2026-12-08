@@ -1,4 +1,4 @@
-import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario,entidadesProgressaoDisponiveis,registrarProgressaoVinculada,registrarRecurso,removerRecurso} from './ficha-core.mjs';
+import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario,entidadesProgressaoDisponiveis,registrarProgressaoVinculada,registrarRecurso,removerRecurso,registrarConjuracao,removerConjuracao} from './ficha-core.mjs';
 const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
@@ -25,13 +25,15 @@ export function paginaFichaRemota(R){
   const [basesRC03,sbasesRC03]=R.useState({mais2:'',mais1:''}),[previaRC03,sprevRC03]=R.useState(null);
   const [invId,sinvId]=R.useState(''),[invNome,sinvNome]=R.useState(''),[invRef,sinvRef]=R.useState(''),[invQtd,sinvQtd]=R.useState('1');
   const [rec,srec]=R.useState({id:'',nome:'',atual:'',maximo:''});
+  const [magia,smagia]=R.useState(''),[recurso,srecurso]=R.useState('');
+  const limparConjuracao=()=>{smagia('');srecurso('')};
   const limparRecurso=()=>srec({id:'',nome:'',atual:'',maximo:''});
   const limparInventario=()=>{sinvId('');sinvNome('');sinvRef('');sinvQtd('1')};
   const limparPrevia=()=>{sbasesRC03({mais2:'',mais1:''});sprevRC03(null)};
   const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));limparPrevia();limparInventario();sprogRef('');clear();sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
   const run=fn=>{ser('');sm('');try{fn()}catch(e){ser(e.message)}};
   const change=fn=>run(()=>{if(!f)throw Error('Crie uma ficha de teste primeiro');const n=structuredClone(f);fn(n);validarFicha(n,catalogo);sf(n)});
-  const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('');limparRecurso()};
+  const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('');limparRecurso();limparConjuracao()};
   const nav=i=>{clear();st(i);ser('');sm('')};
   const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();limparInventario();nav(1)});
   const save=async()=>{if(locked())return;saving.current=true;ser('');sm('');try{await send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:structuredClone(f)});srevision(revision+1);sm('Ficha gravada no servidor.')}catch(e){ser(e.message)}finally{saving.current=false}};
@@ -91,9 +93,14 @@ grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv
      button(rec.id?'Confirmar alteração de recurso':'Adicionar recurso informado',salvarRecurso,busy||!rec.nome.trim()||rec.atual===''||rec.maximo===''),
      rec.id&&button('Cancelar alteração de recurso',limparRecurso,busy),
      h('ul',{className:'hub-tile-grid'},...(r.recursos??[]).map(v=>h('li',{key:v.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,v.nome+' · '+v.atual+'/'+v.maximo),h('p',null,'Informado manualmente'),button('Editar recurso '+v.nome,()=>srec({id:v.id,nome:v.nome,atual:String(v.atual),maximo:String(v.maximo)}),busy),button('Remover recurso '+v.nome,()=>run(()=>{sf(removerRecurso(f,catalogo,v.id));limparRecurso()}),busy)))))),
+    step===4&&h('section',{className:'hub-panel','aria-label':'Conjuração consultiva'},
+     h('h4',null,'Conjuração consultiva'),h('p',null,'Associe explicitamente uma referência de magia M17 da progressão a um contador informado. Não valida preparo, elegibilidade, custo, espaços ou efeitos.'),
+     grid(select('Magia da progressão',magia,smagia,r.progressao.filter(p=>p.fonte?.modulo==='m17').map(p=>[p.id,p.nome+' · '+p.patamar])),select('Recurso associado',recurso,srecurso,(r.recursos??[]).map(v=>[v.id,v.nome]))),
+     button('Associar magia e recurso',()=>run(()=>{sf(registrarConjuracao(f,catalogo,{progressao_id:magia,recurso_id:recurso}));limparConjuracao();sm('Associação consultiva registrada no rascunho. Guarde a ficha no servidor.')}),!magia||!recurso),
+     h('ul',{className:'hub-tile-grid'},...(r.conjuracao??[]).map(v=>h('li',{key:JSON.stringify([v.progressao_id,v.recurso_id]),className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,v.magia+' · '+r.recursos.find(a=>a.id===v.recurso_id).nome),h('p',null,'M17 · Revisão '+v.referencia.revisao.slice(0,12)+' · Sem efeito'),button('Remover associação '+v.magia+' · '+r.recursos.find(a=>a.id===v.recurso_id).nome,()=>run(()=>{sf(removerConjuracao(f,catalogo,{progressao_id:v.progressao_id,recurso_id:v.recurso_id}));limparConjuracao()}))))))),
     step===5&&h(R.Fragment,null,h('p',null,'Camada de anotações fictícias independente, nunca aplicada às regras oficiais.'),grid(input('Nome da anotação',label,sl),input('Texto fictício',valor,sv,1000)),button('Adicionar anotação',()=>add('regras_da_casa'),!label.trim()||!valor.trim()),rows('regras_da_casa',x=>h('p',null,x.texto+' — não aplicada'))),
     h('p',null,'Regras da Casa consultivas fixadas na revisão gravada: '+(records.find(a=>a.id===rid)?.revisoes.find(v=>v.numero===revision)?.regras.regras.length??0)+' · Aplicação bloqueada'),
-    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)+' · Recursos informados: '+(f.recursos?.length??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
+    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)+' · Recursos informados: '+(f.recursos?.length??0)+' · Associações de conjuração: '+(f.conjuracao?.length??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
     h('div',{className:'hub-filter'},button('Etapa anterior',()=>nav(step-1),step===0),button('Próxima etapa',()=>nav(step+1),step===6),button('Guardar ficha no servidor',save,busy),button('Descartar edição',discard))));
  }
 }

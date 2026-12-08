@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ambiente,A,B,DM,PA,PB,PC,dados,cmd,request,preparar,manual} from './harness.mjs';
 const stage=process.env.REMOTO_STAGE;
-async function use(fn){const x=await ambiente(stage);try{await fn(x)}finally{await x.fechar()}}
+async function use(fn,conjuracao=false){const x=await ambiente(stage,{conjuracao});try{await fn(x)}finally{await x.fechar()}}
 const ficha=(x,id,nome,rev=0)=>({tipo:'ficha',id,contexto:'contexto-a',revisao_esperada:rev,ficha:x.ficha(nome)});
 test('HTTP: sem cookie, origem externa, papel fornecido e emissor público negados',()=>use(async x=>{
  const dm=await preparar(x),pa=x.http.emitir(PA);
@@ -106,3 +106,23 @@ test('HTTP: Mestre registra saldo, recuperação e desfazer sem alterar ficha fo
  const undone=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(undone.recursos_combate[0].atual,2);assert.equal(undone.ajustes_recursos.length,2);assert.equal(undone.pode_desfazer_recurso,false);
  await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],undone);
 }));
+
+test('HTTP: associação de conjuração fixada na revisão, saldo local e autorização após reinício',()=>use(async x=>{
+ let dm=await preparar(x),pa=x.http.emitir(PA),pc=x.http.emitir(PC);const c=ficha(x,'f-magia','Ficha magia');
+ c.ficha.progressao=[{id:'p',nome:'Magia fictícia',patamar:'Informado',notas:'Sem efeito',origem:'informado',referencia:x.ref('m17')}];
+ c.ficha.recursos=[{id:'r',nome:'Contador fictício',atual:2,maximo:3,origem:'informado'}];
+ c.ficha.conjuracao=[{progressao_id:'p',recurso_id:'r',origem:'informado'}];await cmd(x,pa,c);
+ const d=await dados(x,pa);for(const bad of [{recurso_id:'outro'},{progressao_id:'outro'},{custo:1},{origem:'automatico'}]){
+  const invalid={...c,revisao_esperada:1,ficha:{...c.ficha,conjuracao:[{...c.ficha.conjuracao[0],...bad}]}};
+  const res=await request(x,pa,'comando',{campanha:A,geracao:d.estado.geracao,comando:invalid});assert.ok(res.status>=400&&res.status<500);
+ }
+ assert.deepEqual((await dados(x,pa)).estado,d.estado);assert.equal((await dados(x,pc)).estado.fichas.length,0);
+ await cmd(x,dm,{tipo:'sessao',id:'s-magia',contexto:'contexto-a'});
+ await cmd(x,dm,{tipo:'incluir',sessao:'s-magia',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-magia',acao:{type:'start'}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-magia',acao:{type:'recurso_informado',id:1,recurso:'r',esperado:2,valor:1}});
+ const u=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(u.conjuracao_ficha[0].magia,'Magia fictícia');assert.equal(u.recursos_combate[0].atual,1);
+ await cmd(x,pa,{...c,revisao_esperada:1,ficha:{...c.ficha,conjuracao:[]}});
+ assert.equal((await dados(x,pa)).estado.sessoes.length,0);
+ await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],u);
+},true));

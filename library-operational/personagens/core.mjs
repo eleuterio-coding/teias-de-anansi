@@ -25,7 +25,7 @@ export function novaFicha(escopo,nome){
  return {formato:'hub-ficha-rascunho/1.0',modo:'teste_sintetico',nome,escopo:{...escopo},entidades:[],atributos:[],escolhas:[],progressao:[],regras_da_casa:[],homologado:false,bloquear_importacao:true};
 }
 export function validarFicha(f,c){
- const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[])]);
+ const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[]),...(Object.hasOwn(f??{},'conjuracao')?['conjuracao']:[])]);
  exigir(f.formato==='hub-ficha-rascunho/1.0'&&f.modo==='teste_sintetico'&&f.homologado===false&&f.bloquear_importacao===true,'Ficha fora do escopo');
  texto(f.nome,100);scope(f.escopo);exigir(escopos(c).some(x=>chave(x)===chave(f.escopo)),'Sistema ou edição indisponível');
  lista(f.entidades,100);f.entidades.forEach(ref);unico(f.entidades.map(r=>r.id));
@@ -52,9 +52,9 @@ export function validarFicha(f,c){
  });
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
  for(const n of f.regras_da_casa){registro(n,['id','nome','texto','aplicada']);texto(n.texto,1000);exigir(n.aplicada===false,'Aplicação de Regra da Casa bloqueada')}
- const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f);
+ const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f),conjuracao=validarConjuracao(f,progressao,recursos);
  if(f.regras_da_casa.length)pendencias.push('Regras da Casa apenas anotadas; não aplicadas');
- return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
+ return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),...(Object.hasOwn(f,'conjuracao')?{conjuracao}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
 }
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
@@ -236,5 +236,32 @@ export function removerRecurso(f,c,rid){
  validarFicha(f,c);const n=structuredClone(f);
  exigir(n.recursos?.some(r=>r.id===rid),'Recurso ausente');
  n.recursos=n.recursos.filter(r=>r.id!==rid);if(!n.recursos.length)delete n.recursos;
+ validarFicha(n,c);return n;
+}
+
+// Associação declarada, não constitui magia conhecida/preparada, custo ou autorização de conjuração.
+function validarConjuracao(f,progressao,recursos){
+ if(!Object.hasOwn(f,'conjuracao'))return [];
+ lista(f.conjuracao,100);
+ const pares=new Set();
+ return f.conjuracao.map(v=>{
+  exact(v,['progressao_id','recurso_id','origem']);id(v.progressao_id);id(v.recurso_id);
+  exigir(v.origem==='informado','Associação automática de conjuração bloqueada');
+  const p=progressao.find(p=>p.id===v.progressao_id),r=recursos.find(r=>r.id===v.recurso_id);
+  exigir(p?.fonte?.modulo==='m17','Conjuração exige registro de progressão vinculado a M17; remova a associação antes da progressão');
+  exigir(r,'Recurso associado ausente; remova a associação antes do recurso');
+  const par=JSON.stringify([v.progressao_id,v.recurso_id]);exigir(!pares.has(par),'Associação de conjuração duplicada');pares.add(par);
+  return {...structuredClone(v),magia:p.nome,referencia:structuredClone(p.referencia)};
+ });
+}
+export function registrarConjuracao(f,c,v){
+ validarFicha(f,c);exact(v,['progressao_id','recurso_id']);
+ const n=structuredClone(f);n.conjuracao??=[];n.conjuracao.push({...structuredClone(v),origem:'informado'});
+ validarFicha(n,c);return n;
+}
+export function removerConjuracao(f,c,v){
+ validarFicha(f,c);exact(v,['progressao_id','recurso_id']);
+ const n=structuredClone(f),i=n.conjuracao?.findIndex(x=>x.progressao_id===v.progressao_id&&x.recurso_id===v.recurso_id);
+ exigir(i>=0,'Associação de conjuração ausente');n.conjuracao.splice(i,1);if(!n.conjuracao.length)delete n.conjuracao;
  validarFicha(n,c);return n;
 }
