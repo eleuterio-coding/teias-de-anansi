@@ -89,3 +89,13 @@ test('Chromium HTTP: inventário manual guarda revisões e permite alterar ou re
  const c=await page(PC);await go(x,c,'/personagens/fichas');const sel=ficha(c).getByLabel('Recuperar ficha');await visible(sel);assert.equal(await sel.locator('option').filter({hasText:'Ficha inventário'}).count(),0);
  const p3=await page(PA);await go(x,p3,'/personagens/fichas');await select(ficha(p3),'Recuperar ficha',{label:'Ficha inventário'});await click(ficha(p3),'Entidades');assert.equal(await ficha(p3).getByText('Objeto fictício × 5').count(),0);
 }));
+
+test('Chromium HTTP: evolução consultiva fixa referência e preserva registro manual',()=>use(async(x,page)=>{
+ await preparar(x);const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha evolução');await click(ficha(p),'Progressão');
+ await select(ficha(p),'Referência de progressão (opcional)',{label:'Vínculo fictício · m06'});await fill(ficha(p),'Patamar informado','3 informado');await fill(ficha(p),'Notas de progressão','Sem aplicar efeitos');
+ await click(ficha(p),'Adicionar progressão');await visible(ficha(p).getByText('3 informado · Sem aplicar efeitos'));await save(p);
+ const p2=await page(PA);await go(x,p2,'/personagens/fichas');await select(ficha(p2),'Recuperar ficha',{label:'Ficha evolução'});await click(ficha(p2),'Progressão');
+ await visible(ficha(p2).getByText('3 informado · Sem aplicar efeitos'));await visible(ficha(p2).getByText(/Referência m06 · Revisão .* · Não aplicada/));
+ await fill(ficha(p2),'Nome do registro','Marco fictício');await fill(ficha(p2),'Patamar informado','Manual');await fill(ficha(p2),'Notas de progressão','Nota');await click(ficha(p2),'Adicionar progressão');
+ await visible(ficha(p2).getByText('Manual · Nota'));await save(p2);
+}));

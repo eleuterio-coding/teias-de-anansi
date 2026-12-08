@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {canonico,revisao} from '../../contrato-livros/validar.mjs';
-import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,registrarItemInventario,removerItemInventario,itensInventarioDisponiveis} from './core.mjs';
+import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,registrarItemInventario,removerItemInventario,itensInventarioDisponiveis,registrarProgressaoVinculada,entidadesProgressaoDisponiveis} from './core.mjs';
 const root=mkdtempSync(join(tmpdir(),'ficha-fixture-')),dest=join(root,'fixture');
 const p=spawnSync('python3',['contrato-livros/gerar_fixture.py',dest],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);
 const b=readFileSync(join(dest,'pacote.json')),pkg=JSON.parse(b),docs=new Map(pkg.fontes.map(f=>[f.id,readFileSync(join(dest,f.id+'.bin'))]));
@@ -109,4 +109,20 @@ test('inventário rejeita quantidade, campos extras, origem automática, referê
  const outro=novaFicha(escopos(c).find(x=>x.edicao==='2014'),'Outra edição');
  assert.throws(()=>registrarItemInventario(outro,c,{...item,referencia:link(available[0])}));
  assert.equal(itensInventarioDisponiveis(c,scope).length,0);
+});
+
+test('progressão vinculada registra referência e patamar informado, sem concessão',()=>{
+ const f=base(),i=available.find(i=>i.modulo==='m06');
+ assert.ok(i);assert.ok(entidadesProgressaoDisponiveis(c,scope).some(v=>v.id===i.id));
+ const v={id:'p-vinc',patamar:'3 informado',notas:'Registro fictício',referencia:link(i)};
+ const n=registrarProgressaoVinculada(f,c,v),res=validarFicha(n,c);
+ assert.deepEqual(f.progressao,[]);assert.equal(res.progressao[0].nome,i.nome);assert.equal(res.progressao[0].fonte.revisao,i.revisao);assert.equal(res.progressao[0].origem,'informado');
+ assert.deepEqual(n.entidades,[]);assert.deepEqual(n.atributos,[]);assert.equal(res.completo,false);assert.equal(res.homologado,false);
+ assert.throws(()=>registrarProgressaoVinculada(n,c,v),/duplicada/);
+ assert.throws(()=>registrarProgressaoVinculada(f,c,{...v,referencia:{...link(i),revisao:'0'.repeat(64)}}),/desatualizada/);
+ assert.throws(()=>registrarProgressaoVinculada(f,c,{...v,beneficio:true}));
+ assert.throws(()=>validarFicha({...n,progressao:[{...n.progressao[0],nome:'Forjado'}]},c),/diverge/);
+ assert.throws(()=>validarFicha({...n,progressao:[{...n.progressao[0],origem:'automatico'}]},c),/automática/);
+ const outra=novaFicha(escopos(c).find(x=>x.edicao==='2014'),'Outra edição');assert.throws(()=>registrarProgressaoVinculada(outra,c,v),/outro escopo/);
+ const m=storage();guardarRascunho(m,n,c);assert.deepEqual(recuperarRascunho(m,c),n);
 });

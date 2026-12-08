@@ -44,12 +44,17 @@ export function validarFicha(f,c){
  for(const e of f.escolhas){registro(e,['id','nome','opcoes','selecionada','origem']);lista(e.opcoes,30);exigir(e.opcoes.length>0,'Escolha sem opções');e.opcoes.forEach(o=>texto(o));unico(e.opcoes);exigir(e.selecionada===null||e.opcoes.includes(e.selecionada),'Escolha fora das opções declaradas');exigir(e.origem==='informado','Escolha automática bloqueada');if(e.selecionada===null)pendencias.push('Escolha não preenchida: '+e.nome)}
  validarEscolhaRC03(f);
  lista(f.progressao,100);unico(f.progressao.map(x=>x.id));
- for(const p of f.progressao){registro(p,['id','nome','patamar','notas','origem']);texto(p.patamar,100);texto(p.notas,1000);exigir(p.origem==='informado','Progressão automática bloqueada')}
+ const progressao=f.progressao.map(p=>{registro(p,['id','nome','patamar','notas','origem',...(Object.hasOwn(p??{},'referencia')?['referencia']:[])]);texto(p.patamar,100);texto(p.notas,1000);exigir(p.origem==='informado','Progressão automática bloqueada');
+  if(!Object.hasOwn(p,'referencia'))return structuredClone(p);
+  const i=fonteProgressao(p.referencia,f,mapa);exigir(p.nome===i.nome,'Nome da progressão diverge da referência');
+  for(const d of i.relacoes)if(d.estado==='pendente')pendencias.push('Referência documental pendente de progressão: '+i.nome+' — '+d.motivo);
+  return {...structuredClone(p),fonte:{id:i.id,revisao:i.revisao,modulo:i.modulo,publicacao:i.publicacao,localizadores:structuredClone(i.localizadores),pendencias:structuredClone(i.pendencias)}};
+ });
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
  for(const n of f.regras_da_casa){registro(n,['id','nome','texto','aplicada']);texto(n.texto,1000);exigir(n.aplicada===false,'Aplicação de Regra da Casa bloqueada')}
  const inventario=validarInventario(f,mapa,pendencias);
  if(f.regras_da_casa.length)pendencias.push('Regras da Casa apenas anotadas; não aplicadas');
- return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao:structuredClone(f.progressao),regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
+ return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
 }
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
@@ -181,5 +186,24 @@ export function registrarItemInventario(f,c,entrada){
 export function removerItemInventario(f,c,itemId){
  validarFicha(f,c);const n=structuredClone(f);exigir(n.inventario?.some(i=>i.id===itemId),'Item de inventário ausente');
  n.inventario=n.inventario.filter(i=>i.id!==itemId);if(!n.inventario.length)delete n.inventario;
+ validarFicha(n,c);return n;
+}
+
+// Vínculos de evolução consultivos: nenhum nível, talento, magia ou classe é concedido.
+const modulosProgressao=Object.freeze(['m02','m03','m06','m17']);
+export function entidadesProgressaoDisponiveis(c,escopo){
+ return entidadesDisponiveis(c,escopo).filter(i=>escopo.sistema==='dnd5e'&&modulosProgressao.includes(i.modulo));
+}
+function fonteProgressao(r,f,mapa){
+ ref(r);const i=mapa.get(r.id);
+ exigir(i&&chave(i)===chave(f.escopo)&&f.escopo.sistema==='dnd5e'&&modulosProgressao.includes(i.modulo),'Referência de progressão ausente, de outro escopo ou módulo incompatível');
+ exigir(i.revisao===r.revisao,'Revisão da progressão desatualizada');
+ return i;
+}
+export function registrarProgressaoVinculada(f,c,v){
+ validarFicha(f,c);exact(v,['id','patamar','notas','referencia']);id(v.id);
+ const i=fonteProgressao(v.referencia,f,catalogo(c)),n=structuredClone(f);
+ exigir(!n.progressao.some(p=>p.id===v.id),'Identidade de progressão duplicada');
+ n.progressao.push({id:v.id,nome:i.nome,patamar:v.patamar,notas:v.notas,origem:'informado',referencia:structuredClone(v.referencia)});
  validarFicha(n,c);return n;
 }
