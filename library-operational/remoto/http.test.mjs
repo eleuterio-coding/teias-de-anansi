@@ -148,3 +148,16 @@ test('HTTP: trilhas de multiclasse privadas fixam revisão e rejeitam adulteraç
  assert.equal((await dados(x,pa)).estado.sessoes.length,0);
  await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],u);
 },false,true));
+
+test('HTTP: marcadores e recuperação manual persistem sem alteração retroativa ou autorização de jogador',()=>use(async x=>{
+ let dm=await preparar(x),pa=x.http.emitir(PA),pc=x.http.emitir(PC);const c=ficha(x,'f-marc','Ficha marcadores');
+ c.ficha.marcadores=[{id:'m1',nome:'Condição fictícia',tipo:'condicao',descricao:'Nota de mesa',origem:'informado'}];c.ficha.recursos=[{id:'r',nome:'Contador',atual:1,maximo:4,origem:'informado'}];await cmd(x,pa,c);
+ const d=await dados(x,pa);const bad=await request(x,pa,'comando',{campanha:A,geracao:d.estado.geracao,comando:{...c,revisao_esperada:1,ficha:{...c.ficha,marcadores:[{...c.ficha.marcadores[0],bonus:2}]}}});assert.ok(bad.status>=400&&bad.status<500);assert.equal((await dados(x,pc)).estado.fichas.length,0);
+ await cmd(x,dm,{tipo:'sessao',id:'s-marc',contexto:'contexto-a'});await cmd(x,dm,{tipo:'incluir',sessao:'s-marc',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-marc',acao:{type:'start'}});
+ const ac={tipo:'acao',sessao:'s-marc',acao:{type:'marcador_informado',id:1,marcador:{id:'m2',nome:'Efeito fictício',tipo:'efeito',descricao:'Anotado'}}};const g=(await dados(x,dm)).estado.geracao;assert.equal((await request(x,pa,'comando',{campanha:A,geracao:g,comando:ac})).status,403);
+ await cmd(x,dm,ac);await cmd(x,dm,{tipo:'acao',sessao:'s-marc',acao:{type:'retirar_marcador',id:1,marcador_id:'m1'}});await cmd(x,dm,{tipo:'acao',sessao:'s-marc',acao:{type:'end'}});
+ await cmd(x,dm,{tipo:'acao',sessao:'s-marc',acao:{type:'recuperar_recurso_informado',id:1,recurso:'r',esperado:1,quantidade:2,motivo:'Decisão manual'}});
+ const u=(await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0];assert.equal(u.recursos_combate[0].atual,3);assert.deepEqual(u.marcadores_combate.map(v=>v.id),['m2']);assert.deepEqual(u.marcadores_ficha,c.ficha.marcadores);
+ assert.deepEqual((await dados(x,pa)).estado.fichas[0].revisoes[0].ficha,c.ficha);await x.reiniciar();dm=x.http.emitir(DM);assert.deepEqual((await dados(x,dm)).estado.sessoes[0].resumo.combatentes[0],u);
+}));

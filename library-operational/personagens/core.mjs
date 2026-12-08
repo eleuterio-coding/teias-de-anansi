@@ -25,7 +25,7 @@ export function novaFicha(escopo,nome){
  return {formato:'hub-ficha-rascunho/1.0',modo:'teste_sintetico',nome,escopo:{...escopo},entidades:[],atributos:[],escolhas:[],progressao:[],regras_da_casa:[],homologado:false,bloquear_importacao:true};
 }
 export function validarFicha(f,c){
- const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[]),...(Object.hasOwn(f??{},'conjuracao')?['conjuracao']:[]),...(Object.hasOwn(f??{},'trilhas')?['trilhas']:[])]);
+ const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[]),...(Object.hasOwn(f??{},'conjuracao')?['conjuracao']:[]),...(Object.hasOwn(f??{},'trilhas')?['trilhas']:[]),...(Object.hasOwn(f??{},'marcadores')?['marcadores']:[])]);
  exigir(f.formato==='hub-ficha-rascunho/1.0'&&f.modo==='teste_sintetico'&&f.homologado===false&&f.bloquear_importacao===true,'Ficha fora do escopo');
  texto(f.nome,100);scope(f.escopo);exigir(escopos(c).some(x=>chave(x)===chave(f.escopo)),'Sistema ou edição indisponível');
  lista(f.entidades,100);f.entidades.forEach(ref);unico(f.entidades.map(r=>r.id));
@@ -52,9 +52,9 @@ export function validarFicha(f,c){
  });
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
  for(const n of f.regras_da_casa){registro(n,['id','nome','texto','aplicada']);texto(n.texto,1000);exigir(n.aplicada===false,'Aplicação de Regra da Casa bloqueada')}
- const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f),conjuracao=validarConjuracao(f,progressao,recursos),trilhas=validarTrilhas(f,progressao,recursos);
+ const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f),conjuracao=validarConjuracao(f,progressao,recursos),trilhas=validarTrilhas(f,progressao,recursos),marcadores=validarMarcadores(f);
  if(f.regras_da_casa.length)pendencias.push('Regras da Casa apenas anotadas; não aplicadas');
- return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),...(Object.hasOwn(f,'conjuracao')?{conjuracao}:{}),...(Object.hasOwn(f,'trilhas')?{trilhas,total_niveis_informados:trilhas.reduce((s,t)=>s+t.nivel,0)}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
+ return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),...(Object.hasOwn(f,'conjuracao')?{conjuracao}:{}),...(Object.hasOwn(f,'trilhas')?{trilhas,total_niveis_informados:trilhas.reduce((s,t)=>s+t.nivel,0)}:{}),...(Object.hasOwn(f,'marcadores')?{marcadores}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
 }
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
@@ -302,4 +302,29 @@ export function removerTrilha(f,c,classeId){
  exigir(n.trilhas?.some(t=>t.classe_id===classeId),'Trilha ausente');
  n.trilhas=n.trilhas.filter(t=>t.classe_id!==classeId);if(!n.trilhas.length)delete n.trilhas;
  validarFicha(n,c);return n;
+}
+
+// Marcadores adjudicados: textos, não regras, modificadores ou duração calculada.
+function validarMarcadores(f){
+ if(!Object.hasOwn(f,'marcadores'))return [];
+ lista(f.marcadores,100);unico(f.marcadores.map(m=>m.id));
+ for(const m of f.marcadores){registro(m,['id','nome','tipo','descricao','origem']);exigir(['condicao','efeito'].includes(m.tipo),'Tipo de marcador inválido');texto(m.descricao,1000);exigir(m.origem==='informado','Marcador automático bloqueado')}
+ return structuredClone(f.marcadores);
+}
+export function registrarMarcador(f,c,v){
+ validarFicha(f,c);exact(v,['id','nome','tipo','descricao']);id(v.id);
+ const n=structuredClone(f),m={...structuredClone(v),origem:'informado'};
+ n.marcadores??=[];const pos=n.marcadores.findIndex(x=>x.id===m.id);if(pos<0)n.marcadores.push(m);else n.marcadores[pos]=m;
+ validarFicha(n,c);return n;
+}
+export function removerMarcador(f,c,mid){
+ validarFicha(f,c);const n=structuredClone(f);exigir(n.marcadores?.some(m=>m.id===mid),'Marcador ausente');
+ n.marcadores=n.marcadores.filter(m=>m.id!==mid);if(!n.marcadores.length)delete n.marcadores;validarFicha(n,c);return n;
+}
+export function recuperarRecursoFicha(f,c,v){
+ validarFicha(f,c);exact(v,['id','esperado','quantidade']);id(v.id);
+ const r=f.recursos?.find(x=>x.id===v.id);exigir(r&&r.atual===v.esperado,'Recurso ausente ou saldo desatualizado');
+ exigir(typeof v.quantidade==='string'&&/^\d{1,6}$/.test(v.quantidade)&&Number(v.quantidade)>0,'Quantidade de recuperação positiva obrigatória');
+ const atual=r.atual+Number(v.quantidade);exigir(atual<=r.maximo,'Recuperação excede capacidade');
+ return registrarRecurso(f,c,{id:r.id,nome:r.nome,atual:String(atual),maximo:String(r.maximo)});
 }

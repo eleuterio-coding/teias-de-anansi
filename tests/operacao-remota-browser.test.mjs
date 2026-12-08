@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import {ambiente,A,B,DM,PA,PC,PB,dados,cmd,preparar} from '../library-operational/remoto/harness.mjs';
-const browser=await chromium.launch({headless:true,args:['--disable-background-networking']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.HUB_CHROMIUM_EXECUTABLE||undefined,args:['--disable-background-networking']});
 test.after(()=>browser.close());
 const visible=l=>l.waitFor({state:'visible',timeout:15000});
 const lab=p=>p.getByRole('region',{name:'Operação persistente experimental'});
@@ -157,3 +157,15 @@ test('Chromium HTTP: multiclasse informada persiste e consulta saldo compartilha
  const tc=combate(dm).getByRole('region',{name:'Trilhas do combatente'});await visible(tc.getByText('Soma dos níveis informados: 7 · Sem efeitos automáticos.'));assert.equal(await tc.getByText('Recursos da sessão: Contador fictício · 2/3',{exact:true}).count(),2);
  const rc=combate(dm).getByRole('region',{name:'Recursos do combatente'});await select(rc,'Recurso para ajuste',{label:'Contador fictício'});await fill(rc,'Novo saldo informado',1);await click(rc,'Registrar saldo de recurso');await visible(tc.getByText('Recursos da sessão: Contador fictício · 1/3',{exact:true}).first());assert.equal(await tc.getByText('Recursos da sessão: Contador fictício · 1/3',{exact:true}).count(),2);
 },false,true));
+
+test('Chromium HTTP: condições e efeitos e recuperação manual na ficha e na sessão',()=>use(async(x,page)=>{
+ await preparar(x);const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha marcadores');await click(ficha(p),'Progressão');
+ const rec=ficha(p).getByRole('region',{name:'Recursos informados'});await fill(rec,'Nome do recurso','Contador fictício');await fill(rec,'Saldo informado',1);await fill(rec,'Capacidade informada',4);await click(rec,'Adicionar recurso informado');
+ const recuperacao=ficha(p).getByRole('region',{name:'Recuperação manual na ficha'});await select(recuperacao,'Recurso para recuperação na ficha',{label:'Contador fictício'});await fill(recuperacao,'Quantidade a recuperar na ficha',1);await click(recuperacao,'Registrar recuperação na ficha');await visible(rec.getByText('Contador fictício · 2/4'));
+ const m=ficha(p).getByRole('region',{name:'Condições e efeitos informados'});await fill(m,'Nome do marcador na ficha','Condição fictícia');await fill(m,'Descrição do marcador na ficha','Nota de mesa');await click(m,'Registrar marcador na ficha');await visible(m.getByText('Condição fictícia',{exact:true}));await save(p);
+ const dm=await page(DM);await go(x,dm,'/ferramentas/combate');await click(combate(dm),'Preparar sessão');await visible(combate(dm).getByRole('table'));await click(combate(dm),'Adicionar combatente');await select(combate(dm),'Origem','ficha');await select(combate(dm),'Ficha persistida',{label:'Ficha marcadores'});await fill(combate(dm),'Iniciativa informada',12);await fill(combate(dm),'PVs totais',20);await fill(combate(dm),'PVs atuais',13);await click(combate(dm),'Confirmar combatente');await visible(combate(dm).getByRole('button',{name:'Ficha marcadores',exact:true}));await click(combate(dm),'Iniciar combate');await visible(combate(dm).getByText(/Rodada 1 · Ficha marcadores/));await click(combate(dm),'Ficha marcadores');
+ const mc=combate(dm).getByRole('region',{name:'Condições e efeitos do combatente'});await visible(mc.getByText('Condição fictícia',{exact:true}));await select(mc,'Tipo de marcador no combate','efeito');await fill(mc,'Nome do marcador no combate','Efeito fictício');await fill(mc,'Descrição do marcador no combate','Sem cálculo');await click(mc,'Registrar marcador no combate');await visible(mc.getByText('Efeito fictício',{exact:true}));await click(mc,'Retirar marcador Condição fictícia');await mc.getByText('Condição fictícia',{exact:true}).waitFor({state:'hidden'});
+ await click(combate(dm),'Encerrar combate');await visible(combate(dm).getByText(/Rodada 0/));
+ const rc=combate(dm).getByRole('region',{name:'Recursos do combatente'});await select(rc,'Recurso para recuperação',{label:'Contador fictício'});await fill(rc,'Quantidade a recuperar',1);await fill(rc,'Motivo da recuperação','Decisão de mesa');await click(rc,'Registrar recuperação manual');await visible(rc.getByText('Contador fictício · 3/4'));await click(rc,'Desfazer último ajuste de recurso');await visible(rc.getByText('Contador fictício · 2/4'));
+ assert.equal(await combate(dm).getByRole('progressbar',{name:'PV de Ficha marcadores'}).evaluate(e=>e.value),13);
+}));

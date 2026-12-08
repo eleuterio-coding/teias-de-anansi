@@ -48,7 +48,7 @@ jobs:
         run: npm install --no-save --no-package-lock --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1 @axe-core/playwright@4.10.2
       - name: Instalar Chromium
         timeout-minutes: 6
-        run: npx --no-install playwright install --with-deps chromium
+        run: bash tests/ci-chromium.sh
       - name: Chromium com serviço HTTP real
         run: REMOTO_STAGE="$RUNNER_TEMP/remoto-stage" node --test tests/operacao-remota-browser.test.mjs
       - name: Interações reais Chromium

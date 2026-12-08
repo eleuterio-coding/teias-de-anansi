@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {S} from '../../extractor-pinned/organizador-combate/src/schema.js';
 import {E} from '../../extractor-pinned/organizador-combate/src/engine.js';
-import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis,registrarRecurso,registrarProgressaoVinculada,registrarConjuracao,removerConjuracao,removerRecurso,registrarTrilha,removerTrilha} from '../personagens/core.mjs';
+import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis,registrarRecurso,registrarProgressaoVinculada,registrarConjuracao,removerConjuracao,removerRecurso,registrarTrilha,removerTrilha,registrarMarcador,removerMarcador,recuperarRecursoFicha} from '../personagens/core.mjs';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {criarOrganizador} from './core.mjs';
 import {pacoteCombate} from './fixture.mjs';
@@ -139,4 +139,29 @@ test('multiclasse informada soma níveis e associa referências e contadores sem
  const u=api.resumo(s,c).combatentes[0];assert.deepEqual(u.trilhas_ficha,r.trilhas);
  let b=api.acao(s,c,{type:'start'});b=api.acao(b,c,{type:'recurso_informado',id:1,recurso:'r',esperado:2,valor:0});assert.deepEqual(api.resumo(b,c).combatentes[0].trilhas_ficha,r.trilhas);assert.equal(api.resumo(b,c).combatentes[0].recursos_combate[0].atual,0);assert.equal(a.recursos[0].atual,2);
  assert.throws(()=>api.adicionar(state(),c,{...p,trilhas_ficha:[]},a));assert.throws(()=>api.acao(b,c,{type:'subir_nivel'}),/bloqueada/);
+});
+
+test('condições e efeitos adjudicados preservam ficha fonte, motor e histórico',()=>{
+ const f=novaFicha(scope,'Ficha'),m={id:'m1',nome:'Condição fictícia',tipo:'condicao',descricao:'Anotação de mesa'},n=registrarMarcador(f,c,m);
+ assert.deepEqual(removerMarcador(n,c,'m1'),f); assert.equal(validarFicha(n,c).marcadores[0].origem,'informado');
+ for(const bad of [{tipo:'automatico'},{descricao:''},{bonus:2},{origem:'automatico'}])assert.throws(()=>registrarMarcador(f,c,{...m,...bad}));
+ assert.throws(()=>validarFicha({...n,marcadores:[n.marcadores[0],n.marcadores[0]]},c));
+ const p={...base(),origem:'ficha',papel:'Jogador'},s=api.adicionar(state(),c,p,n),old=api.adicionar(state(),c,p,f);assert.deepEqual(s.motor,old.motor);
+ const ac={type:'marcador_informado',id:1,marcador:{id:'m2',nome:'Efeito fictício',tipo:'efeito',descricao:'Sem cálculo'}};
+ assert.throws(()=>api.acao(s,c,ac),/Inicie/);let b=api.acao(s,c,{type:'start'});const motor=structuredClone(b.motor);
+ b=api.acao(b,c,ac);assert.throws(()=>api.acao(b,c,ac),/duplicado/);assert.throws(()=>api.acao(b,c,{...ac,marcador:{...ac.marcador,id:'m3',dano:2}}));
+ b=api.acao(b,c,{type:'retirar_marcador',id:1,marcador_id:'m1'});const u=api.resumo(b,c).combatentes[0];
+ assert.deepEqual(b.motor,motor);assert.deepEqual(u.marcadores_ficha,n.marcadores);assert.deepEqual(u.marcadores_combate.map(v=>v.id),['m2']);assert.equal(u.ajustes_marcadores.length,2);
+ assert.throws(()=>api.acao(b,c,{type:'retirar_marcador',id:1,marcador_id:'m1'}),/ausente/);assert.throws(()=>api.acao(b,c,{type:'aplicar_efeito'}),/bloqueada/);
+});
+test('recuperação positiva manual limitada à capacidade e reversível na sessão',()=>{
+ const f=registrarRecurso(novaFicha(scope,'Ficha'),c,{id:'r',nome:'Contador',atual:'1',maximo:'3'});
+ const v={id:'r',esperado:1,quantidade:'1'};const n=recuperarRecursoFicha(f,c,v);assert.equal(n.recursos[0].atual,2);assert.equal(f.recursos[0].atual,1);
+ for(const bad of [{quantidade:'0'},{quantidade:'3'},{esperado:0},{quantidade:'1.5'},{automatica:true}])assert.throws(()=>recuperarRecursoFicha(f,c,{...v,...bad}));
+ const p={...base(),origem:'ficha',papel:'Jogador'},s=api.adicionar(state(),c,p,n);
+ let b=api.acao(api.acao(s,c,{type:'start'}),c,{type:'end'});const motor=structuredClone(b.motor);
+ const ac={type:'recuperar_recurso_informado',id:1,recurso:'r',esperado:2,quantidade:1,motivo:'Decisão de mesa'};
+ for(const bad of [{quantidade:0},{quantidade:2},{esperado:1},{motivo:''},{descanso:true}])assert.throws(()=>api.acao(b,c,{...ac,...bad}));
+ b=api.acao(b,c,ac);const u=api.resumo(b,c).combatentes[0];assert.equal(u.recursos_combate[0].atual,3);assert.equal(u.ajustes_recursos[0].motivo,'Decisão de mesa');assert.equal(u.recursos_ficha[0].atual,2);assert.deepEqual(b.motor,motor);
+ b=api.acao(b,c,{type:'desfazer_recurso',id:1});assert.equal(api.resumo(b,c).combatentes[0].recursos_combate[0].atual,2);assert.deepEqual(b.motor,motor);
 });

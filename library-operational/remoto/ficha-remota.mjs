@@ -1,4 +1,4 @@
-import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario,entidadesProgressaoDisponiveis,registrarProgressaoVinculada,registrarRecurso,removerRecurso,registrarConjuracao,removerConjuracao,registrarTrilha,removerTrilha} from './ficha-core.mjs';
+import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario,entidadesProgressaoDisponiveis,registrarProgressaoVinculada,registrarRecurso,removerRecurso,registrarConjuracao,removerConjuracao,registrarTrilha,removerTrilha,registrarMarcador,removerMarcador,recuperarRecursoFicha} from './ficha-core.mjs';
 const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
@@ -31,13 +31,17 @@ export function paginaFichaRemota(R){
   const [talento,stalento]=R.useState(''),[recursoTrilha,srecursoTrilha]=R.useState('');
   const limparTrilha=()=>{strilha(trilhaVazia());seditTrilha(false);stalento('');srecursoTrilha('')};
   const limparConjuracao=()=>{smagia('');srecurso('')};
+  const [marcador,smarcador]=R.useState({nome:'',tipo:'condicao',descricao:''});
+  const [recuperacao,srecuperacao]=R.useState({id:'',quantidade:''});
+  const limparMarcador=()=>smarcador({nome:'',tipo:'condicao',descricao:''});
+  const limparRecuperacao=()=>srecuperacao({id:'',quantidade:''});
   const limparRecurso=()=>srec({id:'',nome:'',atual:'',maximo:''});
   const limparInventario=()=>{sinvId('');sinvNome('');sinvRef('');sinvQtd('1')};
   const limparPrevia=()=>{sbasesRC03({mais2:'',mais1:''});sprevRC03(null)};
   const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));limparPrevia();limparInventario();sprogRef('');clear();sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
   const run=fn=>{ser('');sm('');try{fn()}catch(e){ser(e.message)}};
   const change=fn=>run(()=>{if(!f)throw Error('Crie uma ficha de teste primeiro');const n=structuredClone(f);fn(n);validarFicha(n,catalogo);sf(n)});
-  const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('');limparRecurso();limparConjuracao();limparTrilha()};
+  const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('');limparRecurso();limparConjuracao();limparTrilha();limparMarcador();limparRecuperacao()};
   const nav=i=>{clear();st(i);ser('');sm('')};
   const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();limparInventario();nav(1)});
   const save=async()=>{if(locked())return;saving.current=true;ser('');sm('');try{await send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:structuredClone(f)});srevision(revision+1);sm('Ficha gravada no servidor.')}catch(e){ser(e.message)}finally{saving.current=false}};
@@ -97,6 +101,15 @@ grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv
      button(rec.id?'Confirmar alteração de recurso':'Adicionar recurso informado',salvarRecurso,busy||!rec.nome.trim()||rec.atual===''||rec.maximo===''),
      rec.id&&button('Cancelar alteração de recurso',limparRecurso,busy),
      h('ul',{className:'hub-tile-grid'},...(r.recursos??[]).map(v=>h('li',{key:v.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,v.nome+' · '+v.atual+'/'+v.maximo),h('p',null,'Informado manualmente'),button('Editar recurso '+v.nome,()=>srec({id:v.id,nome:v.nome,atual:String(v.atual),maximo:String(v.maximo)}),busy),button('Remover recurso '+v.nome,()=>run(()=>{sf(removerRecurso(f,catalogo,v.id));limparRecurso()}),busy)))))),
+    step===4&&h('section',{className:'hub-panel','aria-label':'Recuperação manual na ficha'},
+     h('h4',null,'Recuperação manual na ficha'),h('p',null,'Informe a quantidade a recuperar por decisão de mesa. O saldo não pode exceder a capacidade; não há descanso automático. Guarde a ficha para registrar nova revisão.'),
+     grid(select('Recurso para recuperação na ficha',recuperacao.id,v=>srecuperacao(old=>({...old,id:v})),(r.recursos??[]).map(v=>[v.id,v.nome])),input('Quantidade a recuperar na ficha',recuperacao.quantidade,v=>srecuperacao(old=>({...old,quantidade:v})),6)),
+     button('Registrar recuperação na ficha',()=>run(()=>{const v=r.recursos?.find(v=>v.id===recuperacao.id);if(!v)throw Error('Selecione um recurso');sf(recuperarRecursoFicha(f,catalogo,{id:v.id,esperado:v.atual,quantidade:recuperacao.quantidade}));limparRecuperacao();sm('Recuperação informada no rascunho. Guarde a ficha no servidor.')}),!recuperacao.id||!recuperacao.quantidade)),
+    step===4&&h('section',{className:'hub-panel','aria-label':'Condições e efeitos informados'},
+     h('h4',null,'Condições e efeitos informados'),h('p',null,'Anotações manuais de mesa, sem modificadores, duração ou aplicação automática.'),
+     grid(select('Tipo de marcador na ficha',marcador.tipo,v=>smarcador(old=>({...old,tipo:v})),[['condicao','Condição'],['efeito','Efeito']]),input('Nome do marcador na ficha',marcador.nome,v=>smarcador(old=>({...old,nome:v})),200),input('Descrição do marcador na ficha',marcador.descricao,v=>smarcador(old=>({...old,descricao:v})),1000)),
+     button('Registrar marcador na ficha',()=>run(()=>{sf(registrarMarcador(f,catalogo,{...marcador,id:newId()}));limparMarcador();sm('Marcador informado no rascunho. Guarde a ficha no servidor.')}),!marcador.tipo||!marcador.nome.trim()||!marcador.descricao.trim()),
+     h('ul',{className:'hub-tile-grid'},...(r.marcadores??[]).map(v=>h('li',{key:v.id,className:'hub-tile'},h('strong',null,v.nome),h('p',null,(v.tipo==='condicao'?'Condição':'Efeito')+' · '+v.descricao),button('Remover marcador '+v.nome,()=>run(()=>sf(removerMarcador(f,catalogo,v.id)))))))),
     step===4&&h('section',{className:'hub-panel','aria-label':'Trilhas de classe informadas'},
      h('h4',null,'Classes e multiclasse — níveis informados'),h('p',null,'Registre níveis adjudicados por classe e associe referências de subclasse, talentos e recursos. A soma é apenas aritmética: não valida limites de nível, requisitos ou concessões. Vínculos são informados, não relações documentais certificadas.'),
      grid(select('Classe da trilha',trilha.classe_id,v=>{limparTrilha();strilha({...trilhaVazia(),classe_id:v})},r.progressao.filter(p=>p.fonte?.modulo==='m02'&&(p.id===trilha.classe_id||!(r.trilhas??[]).some(t=>t.classe.referencia.id===p.referencia.id))).map(p=>[p.id,p.nome])),
@@ -116,7 +129,7 @@ grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv
      h('ul',{className:'hub-tile-grid'},...(r.conjuracao??[]).map(v=>h('li',{key:JSON.stringify([v.progressao_id,v.recurso_id]),className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,v.magia+' · '+r.recursos.find(a=>a.id===v.recurso_id).nome),h('p',null,'M17 · Revisão '+v.referencia.revisao.slice(0,12)+' · Sem efeito'),button('Remover associação '+v.magia+' · '+r.recursos.find(a=>a.id===v.recurso_id).nome,()=>run(()=>{sf(removerConjuracao(f,catalogo,{progressao_id:v.progressao_id,recurso_id:v.recurso_id}));limparConjuracao()}))))))),
     step===5&&h(R.Fragment,null,h('p',null,'Camada de anotações fictícias independente, nunca aplicada às regras oficiais.'),grid(input('Nome da anotação',label,sl),input('Texto fictício',valor,sv,1000)),button('Adicionar anotação',()=>add('regras_da_casa'),!label.trim()||!valor.trim()),rows('regras_da_casa',x=>h('p',null,x.texto+' — não aplicada'))),
     h('p',null,'Regras da Casa consultivas fixadas na revisão gravada: '+(records.find(a=>a.id===rid)?.revisoes.find(v=>v.numero===revision)?.regras.regras.length??0)+' · Aplicação bloqueada'),
-    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)+' · Recursos informados: '+(f.recursos?.length??0)+' · Associações de conjuração: '+(f.conjuracao?.length??0)+' · Soma dos níveis informados: '+(r.total_niveis_informados??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
+    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)+' · Recursos informados: '+(f.recursos?.length??0)+' · Associações de conjuração: '+(f.conjuracao?.length??0)+' · Soma dos níveis informados: '+(r.total_niveis_informados??0)+' · Marcadores informados: '+(f.marcadores?.length??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
     h('div',{className:'hub-filter'},button('Etapa anterior',()=>nav(step-1),step===0),button('Próxima etapa',()=>nav(step+1),step===6),button('Guardar ficha no servidor',save,busy),button('Descartar edição',discard))));
  }
 }

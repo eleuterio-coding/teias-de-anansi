@@ -39,6 +39,6 @@ jobs:
         run: npm install --no-save --no-package-lock --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1
       - name: Instalar Chromium
         timeout-minutes: 3
-        run: npx --no-install playwright install --with-deps chromium
+        run: bash tests/ci-chromium.sh
       - name: Interações reais Chromium
         run: BIBLIOTECA_STAGE="$RUNNER_TEMP/biblioteca-stage" node --test tests/combate-livros-browser.test.mjs tests/fichas-browser.test.mjs tests/biblioteca-livros-browser.test.mjs
