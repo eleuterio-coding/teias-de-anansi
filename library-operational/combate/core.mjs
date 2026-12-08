@@ -13,11 +13,11 @@ export function criarOrganizador(S,E,validarFicha,entidadesDisponiveis,escopos){
   conferir(s,c);exigir(!s.motor.combat.round,'Encerre a sessão antes de adicionar');
   exact(p,['origem','nome','papel','criatura','tamanho','deslocamento','iniciativa','pv_total','pv_atual','atributos','armas','equipamentos','habilidades','condicoes','recursos',...(Object.hasOwn(p??{},'ca_informada')?['ca_informada']:[])]);
   exigir(['manual','ficha','criatura'].includes(p.origem)&&E.roles.includes(p.papel),'Origem ou papel inválido');
-  let nome=txt(p.nome,100,true),vinculo=null,atributos_ficha=[],inventario_ficha;
+  let nome=txt(p.nome,100,true),vinculo=null,atributos_ficha=[],inventario_ficha,recursos_ficha;
   if(p.origem==='ficha'){
    const f=validarFicha(ficha,c);exigir(same(f.escopo,s.escopo)&&p.papel==='Jogador'&&p.criatura===null,'Ficha de outro escopo ou papel incompatível');
    exigir(!f.regras_da_casa.length,'Anotações de Regras da Casa pendentes: transferência bloqueada');
-   nome=f.nome;atributos_ficha=clone(f.atributos);if(f.inventario?.length)inventario_ficha=clone(f.inventario);vinculo={origem:'ficha',entidades:clone(f.entidades),pendencias:clone(f.pendencias)};
+   nome=f.nome;atributos_ficha=clone(f.atributos);if(f.inventario?.length)inventario_ficha=clone(f.inventario);if(f.recursos?.length)recursos_ficha=clone(f.recursos);vinculo={origem:'ficha',entidades:clone(f.entidades),pendencias:clone(f.pendencias)};
   }else if(p.origem==='criatura'){exigir(p.papel==='Inimigo','Escolha papel Inimigo para criatura de teste');vinculo=entidade(c,s.escopo,p.criatura,'m08');nome=txt(p.nome,100,true)}
   else exigir(p.criatura===null,'Referência de criatura inesperada');
   const iniciativa=int(p.iniciativa,-999,999),max=int(p.pv_total,1,999999),hp=int(p.pv_atual,0,max);
@@ -26,6 +26,7 @@ export function criarOrganizador(S,E,validarFicha,entidadesDisponiveis,escopos){
   const equipamentos=p.equipamentos.map(r=>entidade(c,s.escopo,r,'m11'));exigir(new Set(equipamentos.map(r=>r.id)).size===equipamentos.length,'Equipamento duplicado');
   const dados={nome,origem:p.origem,vinculo,atributos_ficha,atributos:txt(p.atributos,1000),tamanho:txt(p.tamanho,80),deslocamento:txt(p.deslocamento,120),armas,equipamentos,habilidades:txt(p.habilidades,2000),condicoes:txt(p.condicoes,1000),recursos:txt(p.recursos,1000),valores:'informados',calculos:'bloqueados'};
   if(inventario_ficha)dados.inventario_ficha=inventario_ficha;
+  if(recursos_ficha)dados.recursos_ficha=recursos_ficha;
   if(Object.hasOwn(p,'ca_informada')&&p.ca_informada!==null)dados.ca_informada=int(p.ca_informada,-999999,999999);
   // Não enviar scores, tipo de arma, salvaguardas ou condições ao motor legado.
   const unit={name:nome,role:p.papel,init:iniciativa,initiativeBonus:'',max,hp,temp:0,defense:'',conditions:'',notes:'Valores informados; sem efeitos automáticos.',size:'',speed:'',attributes:{},weaponAttacks:armas.map(w=>({name:w.nome,kind:'',attack:w.ataque,attackAdjustment:0,damage:w.dano,range:w.alcance}))};

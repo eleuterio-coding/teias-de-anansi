@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {S} from '../../extractor-pinned/organizador-combate/src/schema.js';
 import {E} from '../../extractor-pinned/organizador-combate/src/engine.js';
-import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis} from '../personagens/core.mjs';
+import {novaFicha,validarFicha,entidadesDisponiveis,escopos,registrarItemInventario,itensInventarioDisponiveis,registrarRecurso} from '../personagens/core.mjs';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {criarOrganizador} from './core.mjs';
 import {pacoteCombate} from './fixture.mjs';
@@ -53,4 +53,19 @@ test('inventário vinculado por revisão fica consultivo e fixado no combatente,
  const alterado=registrarItemInventario(n,c,{...i,quantidade:'5'});assert.equal(alterado.inventario[0].quantidade,5);assert.equal(api.resumo(s,c).combatentes[0].inventario_ficha[0].quantidade,3);
  assert.throws(()=>api.adicionar(state(),c,{...p,inventario_ficha:[]},n));
  assert.equal(api.resumo(api.acao(s,c,{type:'start'}),c).combatentes[0].inventario_ficha[0].quantidade,3);
+});
+
+test('recursos da ficha são snapshot consultivo, não alteram o motor nem a revisão fonte',()=>{
+ const f=novaFicha(scope,'Ficha com recursos'),p={...base(),origem:'ficha',papel:'Jogador'},v={id:'rec-1',nome:'Contador fictício',atual:'0',maximo:'3'};
+ const n=registrarRecurso(f,c,v),s=api.adicionar(state(),c,p,n),old=api.adicionar(state(),c,p,f);
+ assert.deepEqual(s.motor,old.motor);assert.equal(Object.hasOwn(old.dados[0],'recursos_ficha'),false);
+ assert.deepEqual(api.resumo(s,c).combatentes[0].recursos_ficha,n.recursos);
+ const later=registrarRecurso(n,c,{...v,atual:'2'});assert.equal(later.recursos[0].atual,2);
+ let a=api.acao(s,c,{type:'start'});a=api.acao(a,c,{type:'pv_informado',id:1,valor:7});
+ assert.equal(api.resumo(a,c).combatentes[0].recursos_ficha[0].atual,0);
+ assert.throws(()=>api.acao(a,c,{type:'consumir_recurso'}),/bloqueada/);
+ assert.throws(()=>api.adicionar(state(),c,{...p,recursos_ficha:[]},n));
+ assert.throws(()=>api.adicionar(state(),c,p,{...n,recursos:[{...n.recursos[0],atual:4}]}));
+ assert.equal(api.resumo(api.acao(s,c,{type:'undo'}),c).combatentes.length,0);
+ assert.equal(api.resumo(s,c).bloquear_importacao,true);
 });

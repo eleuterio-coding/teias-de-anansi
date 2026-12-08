@@ -3,11 +3,17 @@ const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
  const h=R.createElement;
- const button=(label,onClick,disabled=false)=>h('button',{type:'button',className:'ds-button ds-button--secondary',onClick,disabled},label);
- const input=(label,value,set,max=200)=>h('label',null,label,h('input',{'aria-label':label,value,maxLength:max,onChange:e=>set(e.target.value)}));
- const select=(label,value,set,opts)=>h('label',null,label,h('select',{'aria-label':label,value,onChange:e=>set(e.target.value)},h('option',{value:''},'Selecione'),...opts.map(([v,l])=>h('option',{key:v,value:v},l))));
+ const rawButton=(label,onClick,disabled=false)=>h('button',{type:'button',className:'ds-button ds-button--secondary',onClick,disabled},label);
+ const rawInput=(label,value,set,max=200,disabled=false)=>h('label',null,label,h('input',{'aria-label':label,value,disabled,maxLength:max,onChange:e=>set(e.target.value)}));
+ const rawSelect=(label,value,set,opts,disabled=false)=>h('label',null,label,h('select',{'aria-label':label,value,disabled,onChange:e=>set(e.target.value)},h('option',{value:''},'Selecione'),...opts.map(([v,l])=>h('option',{key:v,value:v},l))));
  const grid=(...children)=>h('div',{className:'hub-library-filters'},...children);
  return function FichaExperimental({rota,d,x,send,busy}){
+  const saving=R.useRef(false);
+  const locked=()=>busy||saving.current;
+  const guard=fn=>(...args)=>{if(!locked())return fn(...args)};
+  const button=(label,fn,disabled=false)=>rawButton(label,guard(fn),disabled||busy);
+  const input=(label,value,set,max=200)=>rawInput(label,value,guard(set),max,busy);
+  const select=(label,value,set,opts)=>rawSelect(label,value,guard(set),opts,busy);
   const catalogo=d.catalogo,scope={sistema:x.meta.sistema,ruleset:x.meta.ruleset,edicao:x.meta.edicao},scopes=[scope];
   const records=d.estado.fichas.filter(a=>a.revisoes.at(-1).contexto===x.id);
   const [rid,srid]=R.useState(''),[revision,srevision]=R.useState(0);
@@ -28,7 +34,7 @@ export function paginaFichaRemota(R){
   const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('');limparRecurso()};
   const nav=i=>{clear();st(i);ser('');sm('')};
   const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();limparInventario();nav(1)});
-  const save=()=>{ser('');sm('');send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:f}).then(()=>{srevision(revision+1);sm('Ficha gravada no servidor.')}).catch(e=>ser(e.message))};
+  const save=async()=>{if(locked())return;saving.current=true;ser('');sm('');try{await send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:structuredClone(f)});srevision(revision+1);sm('Ficha gravada no servidor.')}catch(e){ser(e.message)}finally{saving.current=false}};
   const discard=()=>run(()=>{srid('');srevision(0);sf(null);smesa({iniciativa:'',pv_total:'',pv_atual:''});src03({mais2:'',mais1:''});limparPrevia();limparInventario();sn('');se('');nav(0);sm('Edição local descartada; histórico do servidor preservado.')});
   const add=(kind)=>{change(n=>{const base={id:newId(),nome:label};if(kind==='atributos')n[kind].push({...base,valor,origem:'informado'});if(kind==='escolhas')n[kind].push({...base,opcoes:valor.split('|').map(v=>v.trim()),selecionada:null,origem:'informado'});if(kind==='progressao')n[kind].push({...base,patamar:valor,notas:extra,origem:'informado'});if(kind==='regras_da_casa')n[kind].push({...base,texto:valor,aplicada:false})});clear()};
   const remove=(kind,id)=>change(n=>{n[kind]=n[kind].filter(x=>x.id!==id)});
@@ -46,7 +52,7 @@ export function paginaFichaRemota(R){
    select('Recuperar ficha',rid,recover,records.map(a=>[a.id,a.revisoes.at(-1).ficha.nome])),h('p',null,'Revisão em edição: '+revision),
    x.desatualizado?h('div',null,...records.map(a=>h('p',{key:a.id},a.revisoes.at(-1).ficha.nome+' · Revisão '+a.revisoes.at(-1).numero+' · Histórico preservado'))):!f?h('div',null,grid(input('Nome fictício',nome,sn,100),select('Sistema e edição',esc,se,scopes.map(x=>[key(x),x.sistema+' · '+x.edicao]))),button('Criar rascunho',create,!nome.trim()),button('Limpar edição',discard)):
    h(R.Fragment,null,h('p',null,f.nome+' · '+f.escopo.sistema+' · '+f.escopo.edicao),
-    h('nav',{className:'hub-filter','aria-label':'Etapas da ficha'},...etapas.map((x,i)=>h('button',{key:x,type:'button',className:'ds-button '+(i===step?'ds-button--primary':'ds-button--secondary'),'aria-current':i===step?'step':undefined,onClick:()=>nav(i)},x))),
+    h('nav',{className:'hub-filter','aria-label':'Etapas da ficha'},...etapas.map((x,i)=>h('button',{key:x,type:'button',className:'ds-button '+(i===step?'ds-button--primary':'ds-button--secondary'),'aria-current':i===step?'step':undefined,disabled:busy,onClick:guard(()=>nav(i))},x))),
     h('h3',null,etapas[step]),
     step===0&&grid(input('Nome do rascunho',f.nome,v=>change(n=>{n.nome=v}),100)),
     step===1&&h(R.Fragment,null,select('Entidade da Biblioteca',ent,sent,disponiveis.filter(i=>!f.entidades.some(e=>e.id===i.id)).map(i=>[i.id,i.nome+' · '+i.modulo])),button('Vincular entidade',()=>change(n=>{const i=disponiveis.find(x=>x.id===ent);if(!i)throw Error('Selecione entidade');n.entidades.push({id:i.id,revisao:i.revisao});sent('')}),!ent),

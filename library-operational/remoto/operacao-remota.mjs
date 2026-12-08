@@ -28,7 +28,7 @@ function paginaHistorico(R){
 export function paginaOperacao(R){
  const h=R.createElement,Ficha=paginaFichaRemota(R),Combate=paginaCombateRemoto(R),Casa=paginaCasaRemota(R),Biblioteca=paginaBibliotecaRemota(R),Historico=paginaHistorico(R);
  const btn=(t,f,d=false)=>h('button',{type:'button',className:'ds-button ds-button--secondary',onClick:f,disabled:d},t);
- const select=(l,v,set,opts)=>h('label',null,l,h('select',{'aria-label':l,value:v,onChange:e=>set(e.target.value)},h('option',{value:''},'Selecione'),...opts.map(([k,n])=>h('option',{key:k,value:k},n))));
+ const select=(l,v,set,opts,disabled=false)=>h('label',null,l,h('select',{'aria-label':l,value:v,disabled,onChange:e=>set(e.target.value)},h('option',{value:''},'Selecione'),...opts.map(([k,n])=>h('option',{key:k,value:k},n))));
  return function Operacao({rota,papel}){
   const [camp,sc]=R.useState('teste-campanha-a'),[d,sd]=R.useState(null),[ctx,sctx]=R.useState(''),[esc,se]=R.useState(''),[err,ser]=R.useState(''),[busy,sb]=R.useState(false);
   const serial=R.useRef(0),lock=R.useRef(false),campRef=R.useRef(camp);campRef.current=camp;
@@ -38,9 +38,9 @@ export function paginaOperacao(R){
   const x=d?.estado.contextos.find(i=>i.id===ctx),opts=d?[...new Map(d.catalogo.itens.map(i=>[JSON.stringify(scope(i)),i.sistema+' · '+i.edicao])).entries()]:[];
   const common={d,x,camp,papel,send,busy};
   return h('section',{className:'hub-panel hub-section','aria-label':'Operação persistente experimental'},h('h2',null,'Laboratório persistente — PT-BR'),h('p',{className:'hub-dashboard-notice'},'Dados exclusivamente fictícios. Autorização por vínculo de teste. Nenhuma regra aplicada, importação e publicação bloqueadas.'),
-   select('Campanha autorizada',camp,v=>{if(v&&!busy){sd(null);sc(v)}},[['teste-campanha-a','Campanha fictícia A'],['teste-campanha-b','Campanha fictícia B']]),btn('Atualizar do servidor',()=>load(camp),busy),
+   select('Campanha autorizada',camp,v=>{if(v&&!lock.current){sd(null);sc(v)}},[['teste-campanha-a','Campanha fictícia A'],['teste-campanha-b','Campanha fictícia B']],busy),btn('Atualizar do servidor',()=>load(camp),busy),
    err&&h('p',{role:'alert'},err),d&&h('p',{role:'status'},'Geração operacional '+d.estado.geracao+' · Catálogo '+d.catalogo.geracao),
-   d&&h(R.Fragment,null,select('Contexto persistente',ctx,sctx,d.estado.contextos.map(i=>[i.id,i.id+' · '+i.meta.edicao+(i.desatualizado?' (histórico)':'')])),
+   d&&h(R.Fragment,null,select('Contexto persistente',ctx,v=>{if(!lock.current)sctx(v)},d.estado.contextos.map(i=>[i.id,i.id+' · '+i.meta.edicao+(i.desatualizado?' (histórico)':'')]),busy),
    papel==='dm'&&h('div',{className:'hub-filter'},select('Escopo do novo contexto',esc,se,opts),btn('Abrir contexto',()=>{const id=crypto.randomUUID();send({tipo:'contexto',id,escopo:JSON.parse(esc)}).then(()=>sctx(id)).catch(()=>{})},!esc||busy)),
    x?.desatualizado&&h('p',null,'Contexto histórico: abra novo contexto para editar.'),
    rota==='/compendio'&&h(Biblioteca,{...common,key:'biblioteca:'+camp}),

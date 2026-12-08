@@ -71,3 +71,20 @@ test('HTTP: recursos adulterados são rejeitados e revisão válida permanece pr
  assert.deepEqual((await dados(x,pa)).estado,before.estado);assert.equal((await dados(x,pc)).estado.fichas.length,0);
  await x.reiniciar();const after=await dados(x,x.http.emitir(PA));assert.deepEqual(after.estado.fichas[0].revisoes[0].ficha.recursos,[r]);
 }));
+
+test('HTTP: recursos copiados de revisão vigente sobrevivem a nova revisão e reinício, sem permitir adulteração ou acesso de jogador',()=>use(async x=>{
+ let dm=await preparar(x),pa=x.http.emitir(PA);const c=ficha(x,'rec-combate','Ficha recursos combate'),recurso={id:'r1',nome:'Contador fictício',atual:1,maximo:3,origem:'informado'};
+ c.ficha.recursos=[recurso];await cmd(x,pa,c);
+ await cmd(x,dm,{tipo:'sessao',id:'s-rec',contexto:'contexto-a'});
+ const incluir={tipo:'incluir',sessao:'s-rec',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}};
+ const g=(await dados(x,dm)).estado.geracao;
+ const bad=await request(x,dm,'comando',{campanha:A,geracao:g,comando:{...incluir,combatente:{...incluir.combatente,recursos_ficha:[{...recurso,atual:3}]}}});
+ assert.ok(bad.status>=400&&bad.status<500);assert.equal((await dados(x,dm)).estado.geracao,g);
+ await cmd(x,dm,incluir);
+ await cmd(x,pa,{...c,revisao_esperada:1,ficha:{...c.ficha,recursos:[{...recurso,atual:2}]}});
+ const d=await dados(x,dm),s=d.estado.sessoes[0];assert.deepEqual(s.resumo.combatentes[0].recursos_ficha,[recurso]);assert.equal(s.transferencias[0].revisao,1);
+ const stale=await request(x,dm,'comando',{campanha:A,geracao:d.estado.geracao,comando:incluir});assert.ok(stale.status>=400&&stale.status<500);assert.equal((await dados(x,dm)).estado.geracao,d.estado.geracao);
+ assert.equal((await dados(x,pa)).estado.sessoes.length,0);
+ await cmd(x,dm,{tipo:'acao',sessao:'s-rec',acao:{type:'start'}});
+ await x.reiniciar();dm=x.http.emitir(DM);const after=(await dados(x,dm)).estado.sessoes[0];assert.deepEqual(after.resumo.combatentes[0].recursos_ficha,[recurso]);assert.equal(after.transferencias[0].revisao,1);
+}));
