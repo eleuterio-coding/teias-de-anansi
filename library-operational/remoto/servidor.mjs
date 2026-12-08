@@ -17,23 +17,54 @@ export async function servirLaboratorio(stage,op,{firebase=false}={}){
  const stub='function NF(){return {observe(cb){let live=true;fetch("/api/sessao",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(live)cb(x?{uid:x.uid,displayName:"Synthetic"}:null)}).catch(()=>{if(live)cb(null)});return ()=>{live=false}}}}async function OF(uid){const r=await fetch("/api/sessao",{cache:"no-store"});const x=r.ok?await r.json():null;return x&&uid===x.uid?{status:"verified",role:x.papel,displayName:"Synthetic",memberships:[],campaignCount:0}:{status:"denied"}}';
  const js=source.slice(0,start)+stub+source.slice(end),sessions=new Map();let origin;
  const send=(res,status,body,type='application/json')=>{res.writeHead(status,{...headers,'content-type':type});res.end(type==='application/json'?JSON.stringify(body):body)};
- const auth=async req=>{const cookies=(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith('hub_fixture='));check(cookies.length===1,'Sessão inválida');const s=sessions.get(cookies[0].slice(12));check(s,'Sessão inválida');if(firebase){const v=await op.identidade(s.token);check(v.uid===s.uid&&v.papel===s.papel,'Sessão inválida')}return s};
+ const cookieKey=(req,optional=false)=>{
+  const cookies=(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith('hub_fixture='));
+  check(cookies.length===1||optional&&cookies.length===0,'Sessão inválida');return cookies.length?cookies[0].slice(12):null;
+ };
+ const now=()=>Math.floor(Date.now()/1000);
+ const auth=async req=>{
+  const key=cookieKey(req),s=sessions.get(key);check(s,'Sessão inválida');
+  if(firebase){
+   if(s.exp<=now()){sessions.delete(key);throw Error('Sessão inválida')}
+   let v;try{v=await op.identidade(s.token)}catch(e){sessions.delete(key);throw e}
+   check(sessions.get(key)===s&&v.uid===s.uid&&v.papel===s.papel,'Sessão inválida');
+  }
+  return s;
+ };
+ const issue=(res,v,token,previous=null)=>{
+  check(Number.isSafeInteger(v.exp)&&v.exp>now(),'Sessão inválida');
+  for(const [k,s] of sessions)if(s.exp<=now())sessions.delete(k);
+  check(sessions.size<100||previous&&sessions.has(previous),'Limite de sessões temporárias');
+  if(previous)sessions.delete(previous);
+  const cookie=randomUUID();sessions.set(cookie,{uid:v.uid,papel:v.papel,token,exp:v.exp});
+  res.setHeader('Set-Cookie','hub_fixture='+cookie+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+Math.min(3600,v.exp-now()));
+  return send(res,200,{uid:v.uid,papel:v.papel,expiraEm:v.exp});
+ };
  async function body(req){check(req.headers['content-type']==='application/json','Formato inválido');let size=0;const parts=[];for await(const b of req){size+=b.length;check(size<=520000,'Comando excessivo');parts.push(b)}return JSON.parse(Buffer.concat(parts).toString('utf8'))}
  const server=createServer(async(req,res)=>{
   try{
    check(req.headers.host===new URL(origin).host,'Host inválido');
    const u=new URL(req.url,origin);check(u.origin===origin,'Origem inválida');
    if(u.pathname.startsWith('/api/')){
-    if(firebase&&u.pathname==='/api/firebase-sessao'){
+    if(firebase&&['/api/firebase-sessao','/api/firebase-renovar','/api/firebase-sair'].includes(u.pathname)){
      check(req.method==='POST'&&req.headers.origin===origin,'Origem ou método inválido');
-     const x=await body(req);exact(x,['idToken']);check(typeof x.idToken==='string'&&x.idToken.length<=8192,'Sessão inválida');
-     const v=await op.identidade(x.idToken);for(const [k,s] of sessions)if(s.exp<=Date.now()/1000)sessions.delete(k);check(sessions.size<100,'Limite de sessões temporárias');
-     const cookie=randomUUID();sessions.set(cookie,{uid:v.uid,papel:v.papel,token:x.idToken,exp:v.exp});
-     res.setHeader('Set-Cookie','hub_fixture='+cookie+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600');
-     return send(res,200,{uid:v.uid,papel:v.papel});
+     const x=await body(req);
+     if(u.pathname==='/api/firebase-sair'){
+      exact(x,[]);const key=cookieKey(req,true);if(key)sessions.delete(key);
+      res.setHeader('Set-Cookie','hub_fixture=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+      return send(res,200,{encerrada:true});
+     }
+     exact(x,['idToken']);check(typeof x.idToken==='string'&&x.idToken.length<=8192,'Sessão inválida');
+     const key=cookieKey(req,true);
+     if(u.pathname==='/api/firebase-renovar'){
+      const old=await auth(req),v=await op.identidade(x.idToken);
+      check(v.uid===old.uid&&v.papel===old.papel&&v.exp>=old.exp&&sessions.get(key)===old,'Sessão inválida');
+      return issue(res,v,x.idToken,key);
+     }
+     const v=await op.identidade(x.idToken);return issue(res,v,x.idToken,key);
     }
     const s=await auth(req);
-    if(req.method==='GET'&&u.pathname==='/api/sessao')return send(res,200,{uid:s.uid,papel:s.papel});
+    if(req.method==='GET'&&u.pathname==='/api/sessao')return send(res,200,{uid:s.uid,papel:s.papel,...(firebase?{expiraEm:s.exp}:{})});
     check(req.method==='POST'&&req.headers.origin===origin,'Origem ou método inválido');
     const x=await body(req);
     if(u.pathname==='/api/dados'){exact(x,['campanha']);return send(res,200,{...await op.consultarDados(s.token,x.campanha),taxonomia})}

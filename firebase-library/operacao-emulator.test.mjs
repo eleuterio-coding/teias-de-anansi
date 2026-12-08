@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -16,6 +16,9 @@ import {escopos,novaFicha} from '../library-operational/personagens/core.mjs';
 import {servirLaboratorio} from '../library-operational/remoto/servidor.mjs';
 import {A,B,DM,PA,PB,PC,manual,request,dados,cmd} from '../library-operational/remoto/harness.mjs';
 import {abrirOperacaoFirebase} from './operacao-emulator.mjs';
+import {gravarBackupFirebaseFixture,lerBackupFixture} from '../library-operational/operacao/backup.mjs';
+import {initializeApp as adminApp,deleteApp as adminDelete} from 'firebase-admin/app';
+import {getFirestore as adminFirestore} from 'firebase-admin/firestore';
 const project='demo-hub-library';
 const visible=l=>l.waitFor({state:'visible',timeout:20000});
 test('Auth + Firestore reais no emulador: operações privadas e reconciliação transacional',async t=>{
@@ -35,8 +38,8 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    if(uid){const login=inscrever?createUserWithEmailAndPassword:signInWithEmailAndPassword;await login(auth,uid+'@example.invalid',senha)}
    return {auth,db,token:uid?await auth.currentUser.getIdToken():null};
   }
-  async function exchange(token,origin=http.origin,extra={}){
-   const r=await fetch(http.origin+'/api/firebase-sessao',{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({idToken:token,...extra})});
+  async function exchange(token,origin=http.origin,extra={},path='firebase-sessao',cookie=null){
+   const r=await fetch(http.origin+'/api/'+path,{method:'POST',headers:{'content-type':'application/json',origin,...(cookie?{cookie:cookie.name+'='+cookie.value}:{})},body:JSON.stringify({idToken:token,...extra})});
    const header=r.headers.get('set-cookie');return {status:r.status,body:await r.json(),header,cookie:header?{name:'hub_fixture',value:header.split(';')[0].slice(12),url:http.origin,httpOnly:true,sameSite:'Strict'}:null};
   }
   let dm,pa,pb,pc;const users={};let c,escopo,catalogo;
@@ -51,9 +54,23 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    for(const uid of [DM,PA,PB,PC]){const r=await exchange(users[uid].token);assert.equal(r.status,200,JSON.stringify(r.body));assert.match(r.header,/HttpOnly/);assert.match(r.header,/SameSite=Strict/);assert.equal(r.body.uid,uid);assert.equal(r.body.papel,uid===DM?'dm':'player');users[uid].cookie=r.cookie}
    dm=users[DM].cookie;pa=users[PA].cookie;pb=users[PB].cookie;pc=users[PC].cookie;
    for(const db of [anon.db,users[DM].db,users[PA].db,unknown.db]){
-    const state=doc(db,'fixtureOperationalV1','state');
-    for(const task of [()=>getDoc(state),()=>getDocs(collection(db,'fixtureOperationalV1')),()=>setDoc(state,{payload:'forjado',digest:'x'}),()=>updateDoc(state,{digest:'x'}),()=>deleteDoc(state),()=>setDoc(doc(db,'fixtureAuthorizedUsers','forjado'),{active:true,isAdmin:true}),()=>setDoc(doc(db,'users','teste-jogador-a'),{role:'dm'})])await assert.rejects(task(),e=>e.code==='permission-denied');
+    const state=doc(db,'fixtureOperationalV1','state'),part=doc(db,'fixtureOperationalV1','state','chunks','000');
+    for(const task of [()=>getDoc(state),()=>getDoc(part),()=>getDocs(collection(db,'fixtureOperationalV1','state','chunks')),()=>setDoc(part,{base64:'forjado'}),()=>deleteDoc(part),()=>getDocs(collection(db,'fixtureOperationalV1')),()=>setDoc(state,{payload:'forjado',digest:'x'}),()=>updateDoc(state,{digest:'x'}),()=>deleteDoc(state),()=>setDoc(doc(db,'fixtureAuthorizedUsers','forjado'),{active:true,isAdmin:true}),()=>setDoc(doc(db,'users','teste-jogador-a'),{role:'dm'})])await assert.rejects(task(),e=>e.code==='permission-denied');
    }
+  });
+  await t.test('sessão Auth renova e roda cookie, rejeita troca de identidade, corrida e replay após logout',async()=>{
+   const old=pc,renew=await users[PC].auth.currentUser.getIdToken(true);
+   assert.equal((await exchange(users[DM].token,http.origin,{},'firebase-renovar',old)).status,401);
+   assert.equal((await exchange(renew,'https://example.invalid',{},'firebase-renovar',old)).status,403);
+   const before=await request(x,old,'sessao');assert.equal(before.status,200);
+   const race=await Promise.all([exchange(renew,http.origin,{},'firebase-renovar',old),exchange(renew,http.origin,{},'firebase-renovar',old)]);
+   assert.deepEqual(race.map(v=>v.status).sort(),[200,401],JSON.stringify(race));const fresh=race.find(v=>v.status===200);
+   assert.notEqual(fresh.cookie.value,old.value);assert.equal(fresh.body.uid,PC);assert.ok(fresh.body.expiraEm>=before.body.expiraEm);assert.match(fresh.header,/HttpOnly/);
+   assert.equal((await request(x,old,'sessao')).status,401);assert.equal((await request(x,fresh.cookie,'sessao')).status,200);
+   assert.equal((await request(x,fresh.cookie,'firebase-sair',{},'https://example.invalid')).status,403);
+   assert.equal((await request(x,fresh.cookie,'firebase-sair',{})).status,200);assert.equal((await request(x,fresh.cookie,'sessao')).status,401);
+   assert.equal((await exchange(renew,http.origin,{},'firebase-renovar',fresh.cookie)).status,401);
+   users[PC].token=renew;pc=(await exchange(renew)).cookie;assert.ok(pc);
   });
   await t.test('fichas e campanhas isoladas; CAS concorrente sem sobrescrita',async()=>{
    const d=await dados(x,dm);catalogo=d.catalogo;escopo=escopos(catalogo).find(v=>v.edicao==='2024');
@@ -89,6 +106,33 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    await bc.close();
    const after=(await dados(x,pa)).estado,rs=after.fichas.find(f=>f.id===c.id).revisoes;assert.equal(rs.length,2);assert.deepEqual(rs[0].ficha,c.ficha);assert.equal(rs[1].ficha.recursos[0].atual,3);assert.equal(rs[1].ficha.atributos.find(a=>a.id==='mesa-pv-atual').valor,'8');assert.deepEqual(rs[1].ficha.marcadores.map(m=>m.id),['m2']);assert.equal(after.sessoes.length,0);
   });
+  await t.test('armazenamento segmentado supera limite anterior, CAS entre adaptadores independentes e backup atômico',async()=>{
+   const large=novaFicha(escopo,'Ficha ampla fictícia');large.progressao=Array.from({length:100},(_,i)=>({id:'p'+i,nome:'Registro '+i,patamar:'Manual',notas:'á'.repeat(1000),origem:'informado'}));
+   for(let i=0;i<3;i++){const d=await storage.op.consultarEstado(users[DM].token,B);await storage.op.executar(users[DM].token,B,d.geracao,{tipo:'ficha',id:'ficha-ampla',contexto:'ctx-b',revisao_esperada:i,ficha:{...large,nome:'Ficha ampla '+i}})}
+   const diag=await storage.diagnosticoFixture();assert.ok(diag.bytes>600000&&diag.partes>1,JSON.stringify(diag));
+   let other=await abrirOperacaoFirebase({S,E});
+   try{
+    const g=(await storage.op.consultarEstado(users[DM].token,B)).geracao;
+    const cmd={tipo:'ficha',id:'ficha-ampla',contexto:'ctx-b',revisao_esperada:3,ficha:{...large,nome:'Ficha edição A'}};
+    const results=await Promise.allSettled([storage.op.executar(users[DM].token,B,g,cmd),other.op.executar(users[DM].token,B,g,{...cmd,ficha:{...large,nome:'Ficha edição B'}})]);
+    assert.equal(results.filter(v=>v.status==='fulfilled').length,1);assert.match(results.find(v=>v.status==='rejected').reason.message,/Conflito de geração/);const d=await other.op.consultarEstado(users[DM].token,B);assert.equal(d.geracao,g+1);assert.equal(d.fichas.find(f=>f.id==='ficha-ampla').revisoes.length,4);
+   }finally{await other.fechar()}
+   const d=join(root,'backup');mkdirSync(d);await gravarBackupFirebaseFixture(d,storage);const b=lerBackupFixture(d);assert.deepEqual(b,await storage.backup());await assert.rejects(gravarBackupFirebaseFixture(d,storage),/EEXIST/);
+   const bad=structuredClone(b);bad.dados.bloquear_importacao=false;await assert.rejects(abrirOperacaoFirebase({S,E,criar:true,instancia:'fixture-restore',backupFixture:bad}),/Backup Firebase inválido/);
+   await assert.rejects(abrirOperacaoFirebase({S,E,criar:true,backupFixture:b}),/Restauração/);
+   const copy=await abrirOperacaoFirebase({S,E,criar:true,instancia:'fixture-restore',backupFixture:b});
+   try{
+    assert.deepEqual(await copy.op.consultarEstado(users[DM].token,A),await storage.op.consultarEstado(users[DM].token,A));
+    assert.deepEqual(await copy.op.consultarEstado(users[DM].token,B),await storage.op.consultarEstado(users[DM].token,B));
+    assert.equal((await copy.backup()).dados.auditoria.at(-1).operacao,'conjunto.restaurar');
+    await assert.rejects(abrirOperacaoFirebase({S,E,criar:true,instancia:'fixture-restore',backupFixture:b}),/já existe/);
+    await assert.rejects(getDoc(doc(users[DM].db,'fixtureOperationalV1','fixture-restore','chunks','000')),e=>e.code==='permission-denied');
+    // Corrupção efetuada apenas pelo harness privilegiado, em cópia descartável.
+    const admin=adminApp({projectId:project},'fixture-corruption-'+randomUUID());
+    try{await adminFirestore(admin).doc('fixtureOperationalV1/fixture-restore/chunks/000').update({sha256:'0'.repeat(64)});await assert.rejects(copy.backup(),/Integridade da parte/);await assert.rejects(abrirOperacaoFirebase({S,E,instancia:'fixture-restore'}),/Integridade da parte/);assert.deepEqual(await storage.backup(),b)}
+    finally{await adminDelete(admin)}
+   }finally{await copy.fechar()}
+  });
   await t.test('reabertura Firestore e auditoria persistida; revogação do vínculo impede próxima operação',async()=>{
    const prior=(await dados(x,dm)).estado;
    await http.fechar();await storage.fechar();storage=await abrirOperacaoFirebase({S,E});http=await servirLaboratorio(process.env.REMOTO_STAGE,storage.op,{firebase:true});
@@ -98,6 +142,7 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    const hist=await request(x,dm,'historico',{campanha:A,filtro:{tipo:'operacoes',offset:0,limite:10}});assert.equal(hist.status,200);assert.ok(hist.body.auditoria.some(a=>a.operacao==='operacao.reconciliar'&&a.ator===DM));
    assert.equal((await request(x,pa,'historico',{campanha:A,filtro:{tipo:'operacoes',offset:0,limite:10}})).status,403);
    await cmd(x,dm,{tipo:'revogar',uid:PA});assert.equal((await request(x,pa,'dados',{campanha:A})).status,403);
+   const rest=await abrirOperacaoFirebase({S,E,criar:true,instancia:'fixture-revogado',backupFixture:await storage.backup()});try{await assert.rejects(rest.op.consultarEstado(users[PA].token,A),/negado/)}finally{await rest.fechar()}
    await storage.desativarContaFixture(PC);assert.equal((await request(x,pc,'dados',{campanha:A})).status,401);assert.equal((await exchange(users[PC].token)).status,401);
   });
  }finally{if(browser)await browser.close();if(http)await http.fechar().catch(()=>{});if(storage)await storage.fechar().catch(()=>{});for(const {app,db} of clients){await terminate(db).catch(()=>{});await deleteApp(app)}rmSync(root,{recursive:true,force:true})}
