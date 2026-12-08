@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {abrirBiblioteca} from '../livros/store.mjs';
 import {canonico,revisao} from '../../contrato-livros/validar.mjs';
-import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,registrarItemInventario,removerItemInventario,itensInventarioDisponiveis,registrarProgressaoVinculada,entidadesProgressaoDisponiveis} from './core.mjs';
+import {novaFicha,validarFicha,escopos,entidadesDisponiveis,guardarRascunho,recuperarRascunho,descartarRascunho,lerValoresMesa,registrarValoresMesa,prepararValoresMesa,validarValoresMesa,atributosRC03,registrarEscolhaRC03,lerEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,registrarItemInventario,removerItemInventario,itensInventarioDisponiveis,registrarProgressaoVinculada,entidadesProgressaoDisponiveis,registrarRecurso,removerRecurso} from './core.mjs';
 const root=mkdtempSync(join(tmpdir(),'ficha-fixture-')),dest=join(root,'fixture');
 const p=spawnSync('python3',['contrato-livros/gerar_fixture.py',dest],{encoding:'utf8'});assert.equal(p.status,0,p.stderr);
 const b=readFileSync(join(dest,'pacote.json')),pkg=JSON.parse(b),docs=new Map(pkg.fontes.map(f=>[f.id,readFileSync(join(dest,f.id+'.bin'))]));
@@ -125,4 +125,25 @@ test('progressão vinculada registra referência e patamar informado, sem conces
  assert.throws(()=>validarFicha({...n,progressao:[{...n.progressao[0],origem:'automatico'}]},c),/automática/);
  const outra=novaFicha(escopos(c).find(x=>x.edicao==='2014'),'Outra edição');assert.throws(()=>registrarProgressaoVinculada(outra,c,v),/outro escopo/);
  const m=storage();guardarRascunho(m,n,c);assert.deepEqual(recuperarRascunho(m,c),n);
+});
+
+test('recursos manuais: saldo zero, edição, persistência e remoção preservam ficha antiga',()=>{
+ const f=base(),v={id:'recurso-a',nome:'Contador fictício',atual:'0',maximo:'3'};
+ const n=registrarRecurso(f,c,v);
+ assert.equal(Object.hasOwn(f,'recursos'),false);
+ assert.deepEqual(validarFicha(n,c).recursos,[{id:v.id,nome:v.nome,atual:0,maximo:3,origem:'informado'}]);
+ const z=registrarRecurso(n,c,{...v,atual:'2',maximo:'2'});
+ assert.equal(z.recursos.length,1);assert.equal(z.recursos[0].atual,2);assert.equal(n.recursos[0].atual,0);
+ assert.equal(registrarRecurso(f,c,{...v,maximo:'0'}).recursos[0].maximo,0);
+ const m=storage();guardarRascunho(m,z,c);assert.deepEqual(recuperarRascunho(m,c),z);
+ assert.deepEqual(removerRecurso(z,c,v.id),f);assert.throws(()=>removerRecurso(f,c,v.id),/ausente/);
+ assert.deepEqual(z.atributos,[]);assert.deepEqual(z.progressao,[]);assert.equal(z.homologado,false);assert.equal(z.bloquear_importacao,true);
+});
+test('recursos rejeitam saldo acima da capacidade, campos extras, origem automática e duplicata',()=>{
+ const f=base(),v={id:'recurso-a',nome:'Contador fictício',atual:'2',maximo:'3'};
+ for(const bad of [{atual:'4'},{atual:'-1'},{atual:'1.5'},{atual:2},{maximo:''},{maximo:'1000000'},{maximo:'-1'},{origem:'automatico'},{descanso:true}])assert.throws(()=>registrarRecurso(f,c,{...v,...bad}));
+ const n=registrarRecurso(f,c,v),r=n.recursos[0];
+ for(const bad of [{atual:4},{atual:'2'},{maximo:-1},{origem:'automatico'},{efeito:true}])assert.throws(()=>validarFicha({...n,recursos:[{...r,...bad}]},c));
+ assert.throws(()=>validarFicha({...n,recursos:[r,r]},c),/duplicada/);
+ assert.throws(()=>validarFicha({...n,recursos:Array.from({length:101},(_,i)=>({...r,id:'r'+i}))},c),/Lista inválida/);
 });

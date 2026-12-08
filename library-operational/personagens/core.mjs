@@ -25,7 +25,7 @@ export function novaFicha(escopo,nome){
  return {formato:'hub-ficha-rascunho/1.0',modo:'teste_sintetico',nome,escopo:{...escopo},entidades:[],atributos:[],escolhas:[],progressao:[],regras_da_casa:[],homologado:false,bloquear_importacao:true};
 }
 export function validarFicha(f,c){
- const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[])]);
+ const mapa=catalogo(c);exact(f,['formato','modo','nome','escopo','entidades','atributos','escolhas','progressao','regras_da_casa','homologado','bloquear_importacao',...(Object.hasOwn(f??{},'inventario')?['inventario']:[]),...(Object.hasOwn(f??{},'recursos')?['recursos']:[])]);
  exigir(f.formato==='hub-ficha-rascunho/1.0'&&f.modo==='teste_sintetico'&&f.homologado===false&&f.bloquear_importacao===true,'Ficha fora do escopo');
  texto(f.nome,100);scope(f.escopo);exigir(escopos(c).some(x=>chave(x)===chave(f.escopo)),'Sistema ou edição indisponível');
  lista(f.entidades,100);f.entidades.forEach(ref);unico(f.entidades.map(r=>r.id));
@@ -52,9 +52,9 @@ export function validarFicha(f,c){
  });
  lista(f.regras_da_casa,50);unico(f.regras_da_casa.map(x=>x.id));
  for(const n of f.regras_da_casa){registro(n,['id','nome','texto','aplicada']);texto(n.texto,1000);exigir(n.aplicada===false,'Aplicação de Regra da Casa bloqueada')}
- const inventario=validarInventario(f,mapa,pendencias);
+ const inventario=validarInventario(f,mapa,pendencias),recursos=validarRecursos(f);
  if(f.regras_da_casa.length)pendencias.push('Regras da Casa apenas anotadas; não aplicadas');
- return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
+ return {valido_estruturalmente:true,nome:f.nome,escopo:{...f.escopo},entidades,atributos:structuredClone(f.atributos),escolhas:structuredClone(f.escolhas),progressao,regras_da_casa:structuredClone(f.regras_da_casa),...(Object.hasOwn(f,'inventario')?{inventario}:{}),...(Object.hasOwn(f,'recursos')?{recursos}:{}),pendencias:['Dados sintéticos; elegibilidade, pré-requisitos, cálculos, recursos, concessões e ficha final não homologados.',...pendencias],geracao_catalogo:c.geracao,completo:false,homologado:false,bloquear_importacao:true};
 }
 export function guardarRascunho(storage,f,c){const r=validarFicha(f,c);storage.setItem('hub-ficha-fixture-v1',JSON.stringify(f));return r}
 export function recuperarRascunho(storage,c){const s=storage.getItem('hub-ficha-fixture-v1');if(s===null)return null;exigir(s.length<=500000,'Rascunho excessivo');const f=JSON.parse(s);validarFicha(f,c);return f}
@@ -205,5 +205,36 @@ export function registrarProgressaoVinculada(f,c,v){
  const i=fonteProgressao(v.referencia,f,catalogo(c)),n=structuredClone(f);
  exigir(!n.progressao.some(p=>p.id===v.id),'Identidade de progressão duplicada');
  n.progressao.push({id:v.id,nome:i.nome,patamar:v.patamar,notas:v.notas,origem:'informado',referencia:structuredClone(v.referencia)});
+ validarFicha(n,c);return n;
+}
+
+// Recursos de mesa informados: contagem manual, sem conceder, consumir ou recuperar automaticamente.
+function validarContagemRecurso(atual,maximo){
+ exigir(Number.isSafeInteger(maximo)&&maximo>=0&&maximo<=999999,'Capacidade informada: inteiro de 0 a 999999');
+ exigir(Number.isSafeInteger(atual)&&atual>=0&&atual<=maximo,'Saldo informado: inteiro de 0 até a capacidade');
+}
+function validarRecursos(f){
+ if(!Object.hasOwn(f,'recursos'))return [];
+ lista(f.recursos,100);unico(f.recursos.map(r=>r.id));
+ for(const r of f.recursos){
+  registro(r,['id','nome','atual','maximo','origem']);
+  exigir(r.origem==='informado','Recurso automático bloqueado');
+  validarContagemRecurso(r.atual,r.maximo);
+ }
+ return structuredClone(f.recursos);
+}
+export function registrarRecurso(f,c,v){
+ validarFicha(f,c);exact(v,['id','nome','atual','maximo']);id(v.id);
+ exigir(typeof v.atual==='string'&&/^\d{1,6}$/.test(v.atual),'Saldo informado: inteiro de 0 até a capacidade');
+ exigir(typeof v.maximo==='string'&&/^\d{1,6}$/.test(v.maximo),'Capacidade informada: inteiro de 0 a 999999');
+ const n=structuredClone(f),r={id:v.id,nome:v.nome,atual:Number(v.atual),maximo:Number(v.maximo),origem:'informado'};
+ n.recursos??=[];const pos=n.recursos.findIndex(x=>x.id===r.id);
+ if(pos<0)n.recursos.push(r);else n.recursos[pos]=r;
+ validarFicha(n,c);return n;
+}
+export function removerRecurso(f,c,rid){
+ validarFicha(f,c);const n=structuredClone(f);
+ exigir(n.recursos?.some(r=>r.id===rid),'Recurso ausente');
+ n.recursos=n.recursos.filter(r=>r.id!==rid);if(!n.recursos.length)delete n.recursos;
  validarFicha(n,c);return n;
 }

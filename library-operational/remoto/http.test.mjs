@@ -58,3 +58,16 @@ test('HTTP: histórico apresenta revisão do alvo por pacote, sem promover pend�
  assert.equal(ev.observacoes[0].relacoes[1].comparacao,'pendente_documental');assert.equal(ev.observacoes[0].relacoes[1].revisao_alvo_ativa,null);
  assert.equal((await request(x,pa,'historico',{campanha:B,filtro:{tipo:'catalogo',offset:0,limite:10}})).status,403);
 }));
+
+test('HTTP: recursos adulterados são rejeitados e revisão válida permanece privada e recuperável',()=>use(async x=>{
+ await preparar(x);const pa=x.http.emitir(PA),pc=x.http.emitir(PC),c=ficha(x,'rec','Ficha recursos');
+ const r={id:'contador',nome:'Contador fictício',atual:0,maximo:3,origem:'informado'};
+ c.ficha.recursos=[r];await cmd(x,pa,c);
+ const before=await dados(x,pa);
+ for(const bad of [{atual:4},{origem:'automatico'},{efeito:true}]){
+  const invalid={...c,revisao_esperada:1,ficha:{...c.ficha,recursos:[{...r,...bad}]}};
+  const response=await request(x,pa,'comando',{campanha:A,geracao:before.estado.geracao,comando:invalid});assert.ok(response.status>=400&&response.status<500,JSON.stringify(response));
+ }
+ assert.deepEqual((await dados(x,pa)).estado,before.estado);assert.equal((await dados(x,pc)).estado.fichas.length,0);
+ await x.reiniciar();const after=await dados(x,x.http.emitir(PA));assert.deepEqual(after.estado.fichas[0].revisoes[0].ficha.recursos,[r]);
+}));

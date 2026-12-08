@@ -1,4 +1,4 @@
-import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario,entidadesProgressaoDisponiveis,registrarProgressaoVinculada} from './ficha-core.mjs';
+import {etapas,escopos,entidadesDisponiveis,novaFicha,validarFicha,lerValoresMesa,registrarValoresMesa,atributosRC03,escopoRC03,escolhaRC03Reservada,lerEscolhaRC03,registrarEscolhaRC03,removerEscolhaRC03,preverDistribuicaoRC03,itensInventarioDisponiveis,registrarItemInventario,removerItemInventario,entidadesProgressaoDisponiveis,registrarProgressaoVinculada,registrarRecurso,removerRecurso} from './ficha-core.mjs';
 const key=x=>JSON.stringify(x);
 const newId=()=>crypto.randomUUID();
 export function paginaFichaRemota(R){
@@ -18,12 +18,14 @@ export function paginaFichaRemota(R){
   const [rc03,src03]=R.useState({mais2:'',mais1:''});
   const [basesRC03,sbasesRC03]=R.useState({mais2:'',mais1:''}),[previaRC03,sprevRC03]=R.useState(null);
   const [invId,sinvId]=R.useState(''),[invNome,sinvNome]=R.useState(''),[invRef,sinvRef]=R.useState(''),[invQtd,sinvQtd]=R.useState('1');
+  const [rec,srec]=R.useState({id:'',nome:'',atual:'',maximo:''});
+  const limparRecurso=()=>srec({id:'',nome:'',atual:'',maximo:''});
   const limparInventario=()=>{sinvId('');sinvNome('');sinvRef('');sinvQtd('1')};
   const limparPrevia=()=>{sbasesRC03({mais2:'',mais1:''});sprevRC03(null)};
   const recover=id=>run(()=>{const a=records.find(i=>i.id===id),v=a?.revisoes.at(-1);if(!v)throw Error('Ficha indisponível');srid(id);srevision(v.numero);sf(structuredClone(v.ficha));smesa(lerValoresMesa(v.ficha));src03(lerEscolhaRC03(v.ficha));limparPrevia();limparInventario();sprogRef('');clear();sn(v.ficha.nome);se(key(v.ficha.escopo));st(6)});
   const run=fn=>{ser('');sm('');try{fn()}catch(e){ser(e.message)}};
   const change=fn=>run(()=>{if(!f)throw Error('Crie uma ficha de teste primeiro');const n=structuredClone(f);fn(n);validarFicha(n,catalogo);sf(n)});
-  const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('')};
+  const clear=()=>{sl('');sv('');sx('');sent('');sprogRef('');limparRecurso()};
   const nav=i=>{clear();st(i);ser('');sm('')};
   const create=()=>run(()=>{if(f)throw Error('Descarte o rascunho antes de trocar o escopo');const n=novaFicha(scope,nome);srid(newId());srevision(0);validarFicha(n,catalogo);sf(n);smesa(lerValoresMesa(n));src03(lerEscolhaRC03(n));limparPrevia();limparInventario();nav(1)});
   const save=()=>{ser('');sm('');send({tipo:'ficha',id:rid,contexto:x.id,revisao_esperada:revision,ficha:f}).then(()=>{srevision(revision+1);sm('Ficha gravada no servidor.')}).catch(e=>ser(e.message))};
@@ -35,6 +37,7 @@ export function paginaFichaRemota(R){
   const salvarProgressao=()=>run(()=>{const item=itensProg.find(i=>i.id===progRef);if(!item)throw Error('Selecione uma referência válida');sf(registrarProgressaoVinculada(f,catalogo,{id:newId(),patamar:valor,notas:extra,referencia:{id:item.id,revisao:item.revisao}}));clear();sm('Registro consultivo incluído no rascunho. Guarde a ficha no servidor.')});
   const itensInv=f&&!x.desatualizado?itensInventarioDisponiveis(catalogo,f.escopo):[];
   const salvarItem=()=>run(()=>{const item=itensInv.find(i=>i.id===invRef);if(invRef&&!item)throw Error('Selecione referência válida');sf(registrarItemInventario(f,catalogo,{id:invId||newId(),nome:invNome,quantidade:invQtd,referencia:item?{id:item.id,revisao:item.revisao}:null}));limparInventario();sm('Inventário atualizado no rascunho. Guarde a ficha no servidor.')});
+  const salvarRecurso=()=>run(()=>{sf(registrarRecurso(f,catalogo,{...rec,id:rec.id||newId()}));limparRecurso();sm('Recurso atualizado no rascunho. Guarde a ficha no servidor.')});
   const rows=(kind,render)=>h('ul',{className:'hub-tile-grid'},...f[kind].filter(x=>kind!=='escolhas'||!escolhaRC03Reservada(x.id)).map(x=>h('li',{key:x.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,x.nome),render(x),button('Remover '+x.nome,()=>remove(kind,x.id))))));
   return h('section',{'aria-label':'Criação experimental PT-BR',className:'hub-panel hub-section'},
    h('h2',null,'Fichas experimentais — '+(rota.endsWith('/evolucao')?'Evolução':rota.endsWith('/fichas')?'Rascunho':'Criação guiada')),
@@ -76,9 +79,15 @@ grid(input('Nome da escolha',label,sl),input('Opções separadas por |',valor,sv
       grid(select('Referência de progressão (opcional)',progRef,sprogRef,itensProg.map(i=>[i.id,i.nome+' · '+i.modulo])),!progRef&&input('Nome do registro',label,sl),input('Patamar informado',valor,sv,100),input('Notas de progressão',extra,sx,1000)),
       button('Adicionar progressão',()=>progRef?salvarProgressao():add('progressao'),(!progRef&&!label.trim())||!valor.trim()||!extra.trim()),
       h('ul',{className:'hub-tile-grid'},...r.progressao.map(p=>h('li',{key:p.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,p.nome),h('p',null,p.patamar+' · '+p.notas),p.fonte&&h('p',null,'Referência '+p.fonte.modulo+' · Revisão '+p.fonte.revisao.slice(0,12)+' · Não aplicada'),button('Remover '+p.nome,()=>remove('progressao',p.id))))))),
+    step===4&&h('section',{className:'hub-panel','aria-label':'Recursos informados'},
+     h('h4',null,'Recursos informados'),h('p',null,'Contadores fictícios de mesa, como usos de classe e espaços de magia. Informe saldo e capacidade: nenhum consumo, concessão, descanso ou cálculo automático.'),
+     grid(input('Nome do recurso',rec.nome,v=>srec(old=>({...old,nome:v}))),input('Saldo informado',rec.atual,v=>srec(old=>({...old,atual:v})),6),input('Capacidade informada',rec.maximo,v=>srec(old=>({...old,maximo:v})),6)),
+     button(rec.id?'Confirmar alteração de recurso':'Adicionar recurso informado',salvarRecurso,busy||!rec.nome.trim()||rec.atual===''||rec.maximo===''),
+     rec.id&&button('Cancelar alteração de recurso',limparRecurso,busy),
+     h('ul',{className:'hub-tile-grid'},...(r.recursos??[]).map(v=>h('li',{key:v.id,className:'hub-tile'},h('div',{className:'hub-tile-copy'},h('strong',null,v.nome+' · '+v.atual+'/'+v.maximo),h('p',null,'Informado manualmente'),button('Editar recurso '+v.nome,()=>srec({id:v.id,nome:v.nome,atual:String(v.atual),maximo:String(v.maximo)}),busy),button('Remover recurso '+v.nome,()=>run(()=>{sf(removerRecurso(f,catalogo,v.id));limparRecurso()}),busy)))))),
     step===5&&h(R.Fragment,null,h('p',null,'Camada de anotações fictícias independente, nunca aplicada às regras oficiais.'),grid(input('Nome da anotação',label,sl),input('Texto fictício',valor,sv,1000)),button('Adicionar anotação',()=>add('regras_da_casa'),!label.trim()||!valor.trim()),rows('regras_da_casa',x=>h('p',null,x.texto+' — não aplicada'))),
     h('p',null,'Regras da Casa consultivas fixadas na revisão gravada: '+(records.find(a=>a.id===rid)?.revisoes.find(v=>v.numero===revision)?.regras.regras.length??0)+' · Aplicação bloqueada'),
-    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
+    step===6&&h('section',{'aria-label':'Resumo estrutural'},h('p',null,'Entidades: '+f.entidades.length+' · Atributos: '+f.atributos.length+' · Escolhas: '+f.escolhas.length+' · Progressão: '+f.progressao.length+' · Anotações: '+f.regras_da_casa.length+' · Itens de inventário: '+(f.inventario?.length??0)+' · Recursos informados: '+(f.recursos?.length??0)),h('ul',null,...r.pendencias.map((p,i)=>h('li',{key:i},p))),h('p',null,'Validação estrutural apenas. Ficha final bloqueada.')),
     h('div',{className:'hub-filter'},button('Etapa anterior',()=>nav(step-1),step===0),button('Próxima etapa',()=>nav(step+1),step===6),button('Guardar ficha no servidor',save,busy),button('Descartar edição',discard))));
  }
 }

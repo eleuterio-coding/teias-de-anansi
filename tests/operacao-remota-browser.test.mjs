@@ -99,3 +99,16 @@ test('Chromium HTTP: evolução consultiva fixa referência e preserva registro 
  await fill(ficha(p2),'Nome do registro','Marco fictício');await fill(ficha(p2),'Patamar informado','Manual');await fill(ficha(p2),'Notas de progressão','Nota');await click(ficha(p2),'Adicionar progressão');
  await visible(ficha(p2).getByText('Manual · Nota'));await save(p2);
 }));
+
+test('Chromium HTTP: recursos informados validam saldo, recuperam revisão e preservam edição manual',()=>use(async(x,page)=>{
+ await preparar(x);const p=await page(PA);await go(x,p,'/personagens/criacao');await nova(p,'Ficha recursos');await click(ficha(p),'Progressão');
+ let r=ficha(p).getByRole('region',{name:'Recursos informados'});
+ await fill(r,'Nome do recurso','Contador fictício');await fill(r,'Saldo informado',4);await fill(r,'Capacidade informada',3);
+ await click(r,'Adicionar recurso informado');await visible(ficha(p).getByRole('alert').filter({hasText:'Saldo informado'}));
+ await fill(r,'Saldo informado',0);await click(r,'Adicionar recurso informado');await visible(r.getByText('Contador fictício · 0/3'));await save(p);
+ const p2=await page(PA);await go(x,p2,'/personagens/fichas');await select(ficha(p2),'Recuperar ficha',{label:'Ficha recursos'});await click(ficha(p2),'Progressão');
+ r=ficha(p2).getByRole('region',{name:'Recursos informados'});await visible(r.getByText('Contador fictício · 0/3'));
+ await click(r,'Editar recurso Contador fictício');await fill(r,'Saldo informado',2);await click(r,'Confirmar alteração de recurso');await visible(r.getByText('Contador fictício · 2/3'));await save(p2);
+ await click(r,'Remover recurso Contador fictício');assert.equal(await r.getByText('Contador fictício · 2/3').count(),0);await save(p2);
+ const p3=await page(PA);await go(x,p3,'/personagens/fichas');await select(ficha(p3),'Recuperar ficha',{label:'Ficha recursos'});await visible(ficha(p3).getByText(/Recursos informados: 0/));
+}));
