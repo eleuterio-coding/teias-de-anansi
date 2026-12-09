@@ -18,6 +18,7 @@ CODES = ("XPHB", "XDMG", "XMM", "XGE", "TCE", "MTF")
 # Somente mapeamento nominal preexistente no checkpoint privado, nao semantico.
 MAPPING = {
     "background": "m05", "class": "m02", "classFeature": "m02",
+    "facility": "m25",
     "cult": "m23", "deity": "m23", "feat": "m06",
     "itemMastery": "m07", "language": "m20", "monster": "m08",
     "race": "m04", "spell": "m17", "subclass": "m03",
@@ -79,6 +80,9 @@ def projetar_registro(code, record):
         raise ValueError("Formato invalido de categoria ou dados")
     if cat not in MAPPING:
         return None, "categoria_sem_modulo_inequivoco"
+    if cat == "facility" and not (code == "XDMG" and record.get("path") == "data/bastions.json"
+                                     and data.get("source") == "XDMG"):
+        return None, "bastiao_escopo_incompativel"
     name = data.get("name")
     if not isinstance(name, str) or not name.strip():
         return None, "nome_ausente"
