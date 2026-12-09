@@ -1,0 +1,76 @@
+{
+  "formato": "hub-projecao-consultiva-etapa19-3/1.0",
+  "data": "2026-12-09",
+  "estado": "transformacao_consultiva_privada_executada_com_gates_preservados",
+  "fonte": "seis ZIPs privados fornecidos pelo responsavel, SHA-256 de lote conferidos pelo preflight oficial 19.2 e novamente pelo conversor; sem fonte externa",
+  "escopo": {
+    "total_entidades_observadas": 4403,
+    "total_projecoes": 2909,
+    "sem_mapeamento_univoco": 1494,
+    "modulos_mapeados": 12,
+    "modulos_taxonomia": 25,
+    "por_livro": {
+      "XPHB": 1188,
+      "XDMG": 65,
+      "XMM": 518,
+      "XGE": 402,
+      "TCE": 479,
+      "MTF": 257
+    },
+    "motivos_rejeicao": {
+      "categoria_sem_modulo_inequivoco": 1494
+    },
+    "refinamento_xdmg": {
+      "quantidade": 35,
+      "categoria_historica": "facility",
+      "criterio": "XDMG + data/bastions.json + fonte XDMG",
+      "modulo_candidato": "M25",
+      "aceite_semantico": false
+    }
+  },
+  "implementacao": {
+    "codigo": "library-operational/livros/previa_consultiva_privada.py",
+    "testes": "library-operational/livros/test_previa_consultiva_privada.py",
+    "workflow": ".github/workflows/private-consultation-projection.yml",
+    "blob_git_codigo": "1a5ae2eb85261428d31d1bb9b44016c4ec102141",
+    "blob_git_testes": "9c8280037d63cf0b985fd79471585b974260c4cb",
+    "testes_unitarios_locais": {
+      "aprovados": 7,
+      "total": 7
+    },
+    "contrato_oficial": "contrato-livros/contrato.schema.json e validar.mjs preservados sem alteracao",
+    "nove_blocos_estruturais": true,
+    "preenchimento_sem_evidencia": "null; rastreio historico separado; nao emitir fonte, pagina_pdf, edicao nem revisao_sha256 ficticias",
+    "arquivo_de_resultado": "previa-consultiva19-3b-privada.jsonl mantido fora dos repositorios",
+    "arquivo_resumo": "previa-consultiva19-3b-resumo.json mantido fora dos repositorios"
+  },
+  "controle": {
+    "aceite_documental_responsavel": true,
+    "validacao_canonica_contrato": false,
+    "homologacao_tecnica": false,
+    "importacao_autorizada": false,
+    "modo_leitura_consultiva": true,
+    "escritor_persistente": false,
+    "automacao_de_regras": false,
+    "alteracao_producao": false,
+    "conteudo_de_livro_publicado": false
+  },
+  "rc4": {
+    "zips_historicos_inalterados": true,
+    "integridade_selos_internos": 6,
+    "planStatus_bloqueado": 6,
+    "snapshotInput_ausente": 6,
+    "releaseIntegrity_divergente": 6,
+    "contrato_escopo_pendente": 5,
+    "correcao_normativa_realizada": false,
+    "justificativa": "Dados atuais permitem construir previas privadas, mas nao reconstituir snapshots de entrada RC4 ausentes, autenticar edicoes ou reemitir selos sem nova cadeia verificavel."
+  },
+  "proximos_gates": [
+    "validar identidade de fonte/edicao e localizadores documentais em camada separada sem nova certificacao documental exigida do responsavel",
+    "reconciliar o contrato candidato por campo, preservando pendencias",
+    "revisar mapeamento de 1494 registros, sem atribuicao automatica de modulos ambiguos",
+    "obter reconstruir snapshot RC4 verificavel de nova revisao; preservar flags historicas",
+    "testar autorizacao e escritor transacional em ambiente de homologacao, nao producao"
+  ],
+  "observacao": "Contagens e testes locais comprovam apenas geracao de projecoes consultivas; nenhuma entidade validada pelo contrato oficial."
+}
