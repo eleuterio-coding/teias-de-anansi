@@ -45,5 +45,21 @@
     "rightsAvailabilityBlocker": false,
     "declaredCustomContent": true,
     "officialBooksRequired": false
+  },
+  "ownerDocumentaryAcceptance": {
+    "date": "2026-12-09",
+    "accepted": true,
+    "codes": [
+      "XPHB",
+      "XDMG",
+      "XMM",
+      "XGE",
+      "TCE",
+      "MTF"
+    ],
+    "documentaryRecertificationRequired": false,
+    "technicalCertification": false,
+    "importAuthorization": false,
+    "productionAuthorization": false
   }
 }
