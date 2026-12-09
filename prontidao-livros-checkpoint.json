@@ -1217,5 +1217,96 @@
       }
     },
     "proximo_marco": "Disponibilidade dos bytes personalizados e ambiente Firebase privado autorizado, seguidos de validação documental e normativa independente; não promover automaticamente."
+  },
+  "etapa19_20261209": {
+    "etapa": 19,
+    "baseline": "9bbb897f948d1339e7b41c8728a0c875ad3078c7",
+    "extractor": "104d331fc72d845cd47ca705075fe727fc59c630",
+    "estado": "iniciada_bloqueada_por_insumos_privados_e_ambiente_autorizado",
+    "validacoes_baseline": [
+      {
+        "run": 48331078108,
+        "conclusao": "success",
+        "head": "9bbb897f948d1339e7b41c8728a0c875ad3078c7"
+      },
+      {
+        "run": 48331078048,
+        "conclusao": "success",
+        "head": "9bbb897f948d1339e7b41c8728a0c875ad3078c7"
+      }
+    ],
+    "recuperacao": {
+      "codigos_esperados": [
+        "XPHB",
+        "XDMG",
+        "XMM",
+        "XGE",
+        "TCE",
+        "MTF"
+      ],
+      "arquivos_personalizados_recuperados": 0,
+      "fontes_admitidas": 0,
+      "buscas": [
+        "Arquivos visiveis do projeto/conversa: nenhum nesta sessao",
+        "Busca direcionada na Biblioteca por codigos e titulos: nenhum dos seis ZIPs identificado",
+        "Busca direcionada no Drive por codigos e nome do projeto: nenhum resultado",
+        "Metadados de artefatos Actions: 42 no Hub, zero no Extractor; nenhum dos seis ZIPs identificado"
+      ],
+      "inventario_historico": "admissao-documental-checkpoint.json do Extractor, 04/12/2026: 6 ZIPs, 1211 membros, 10720 registros, 4403 entidades candidatas, 7 pendencias de localizacao; divergencias RC4 releaseIntegrity nos seis. Contagens historicas nao reexecutadas; hashes individuais privados nao recuperados.",
+      "restricao": "Nao substituir por PDF/JSON de identidade nao confirmada; nao usar fontes externas; nao publicar bytes, hashes individuais ou caminhos privados."
+    },
+    "contrato": {
+      "metodo": "Comparacao de SHA de blob entre as duas revisoes fixadas",
+      "arquivos_identicos": 10,
+      "blobs_git_identicos": {
+        "contrato-livros/README.md": "fd2dd8b3fec7b6dba1439d48daae53d21f5aa83b",
+        "contrato-livros/contrato.schema.json": "1ab4f0b74658cc5441c29e53983daa5f9cb30ab9",
+        "contrato-livros/contrato.test.mjs": "f77f395b617b100d0888ad99833ec281de4fdc4f",
+        "contrato-livros/gerar_fixture.py": "ae9f1cb39b802919a99e20e4a4350e879d4388cf",
+        "contrato-livros/taxonomia.json": "aed7c98e624b76fe4f77bca8a22a01088cb3d796",
+        "contrato-livros/validar.mjs": "858373a5b9d649c52fa0cd33bb7b7ca0cad6c1c8",
+        "contrato-livros/verificar_schema.py": "20207639f33b63998ffad8b8c4b6148969f6497d",
+        "contrato-operacao/contexto.mjs": "e99928c19d28a9595d4b01e2eaa1d0df28720f0c",
+        "SOURCE-POLICY.json": "bd196e9098a2b8173b6a5c97c0fda2b2a7b38e15",
+        "decisao-regras-casa-03-08-checkpoint.json": "b1e842f2b07aed73f024395a0360f03fc2314a20"
+      },
+      "limite": "Identidade de arquivos nao comprova aceite bilateral oficial, fidelidade ou integracao real.",
+      "pin_ci": {
+        "extractor": "87305eebcf325d60e14ba74a96c197ca29af6fb0",
+        "head_ahead": 13,
+        "head_behind": 0,
+        "achado": "CI permanece fixado no commit anterior; diferencas incluem politica, documentacao, checkpoints e guard. Nenhum dos sete arquivos do contrato de livros aparece no diff; nao alterar pin sem nova validacao."
+      }
+    },
+    "firebase": {
+      "estado": "nao_validado_em_ambiente_real_autorizado",
+      "evidencia": "Workflow library-operational.yml usa exclusivamente emuladores demo-hub-library. Nenhum endpoint/identidade de homologacao autorizada disponibilizado nesta sessao; conector Firebase encontrado e destinado ao Codex, nao utilizado.",
+      "pendente": [
+        "identificador do ambiente de homologacao separado da producao",
+        "acesso autorizado de leitura a regras efetivas e IAM/Storage quando aplicavel",
+        "contas de teste de Mestre, Jogador, sem vinculo, revogado e outra campanha",
+        "escritor confiavel e autorizacao para ensaios isolados"
+      ],
+      "alteracoes": false
+    },
+    "oraculos": {
+      "rc03": "Decisao RC-03-08-20261204 identica nos dois repositorios: +2/+1 livres, atributos distintos, sem acumulacao RC08; previa e testes sinteticos anteriores preservados.",
+      "normativos_novos_executados": 0,
+      "motivo": "Sem os bytes personalizados, nao derivar valores esperados do codigo, SRD ou memoria; aguardar fonte efetivamente fornecida."
+    },
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "execucao_normativa": false,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumular conjunto 08",
+      "bloqueadores": {
+        "parcial": 6,
+        "aberto": 5,
+        "encerrado": 0
+      }
+    },
+    "mudancas": "Somente checkpoint e documentacao; nenhum codigo, contrato, politica ou configuracao alterado. Nenhum teste novo executado; validacoes historicas nao equivalem a homologacao.",
+    "proximo_marco": "Recuperar os ZIPs privados efetivamente fornecidos (ou caminho privado autorizado) e digest esperado por codigo; rodar preflight privado existente e auditar proveniencia tecnica, versao, idioma, localizadores, relacoes e divergencias. Obter acesso autorizado a ambiente Firebase separado. Retomar etapa 19, sem promover automaticamente."
   }
 }
