@@ -1,0 +1,181 @@
+{
+  "formato": "hub-etapa19-5-refinamento-modular/1.0",
+  "data": "2026-12-09",
+  "estado": "refinamento_consultivo_privado_e_ponte_modular_isolada_validados",
+  "baselines": {
+    "hub": "d5d11245c42882da6e231c4f5826565c38a38787",
+    "extractor": "1ae223dddd5759bd3444b84eb1ac2cbdd183ccc8",
+    "politica": "SOURCE-POLICY.json:ownerDocumentaryAcceptance"
+  },
+  "amostra_real": {
+    "livros": [
+      "XPHB",
+      "XDMG",
+      "XMM",
+      "XGE",
+      "TCE",
+      "MTF"
+    ],
+    "total_entidades_candidatas": 4403,
+    "projecoes_anteriores": 3989,
+    "refinamentos_explicitos": 158,
+    "previas_complementares_compostas": 4147,
+    "restantes_sem_mapeamento_inequivoco": 256,
+    "modulos_com_candidatos": 19,
+    "modulos_totais": 25,
+    "por_livro": {
+      "XPHB": 1636,
+      "XDMG": 569,
+      "XMM": 541,
+      "XGE": 494,
+      "TCE": 622,
+      "MTF": 285
+    },
+    "por_modulo": {
+      "m01": 260,
+      "m02": 492,
+      "m03": 999,
+      "m04": 28,
+      "m05": 16,
+      "m06": 108,
+      "m07": 8,
+      "m08": 718,
+      "m09": 13,
+      "m10": 48,
+      "m11": 109,
+      "m12": 40,
+      "m13": 29,
+      "m14": 26,
+      "m16": 542,
+      "m17": 507,
+      "m20": 35,
+      "m23": 134,
+      "m25": 35
+    },
+    "evidencias_adicionais": {
+      "pre_requisito_classe_explicito": 41,
+      "progressao_classe_subclasse_no_pacote": 61,
+      "tipo_comercial_documentado": 26,
+      "tipo_foco_documentado": 12,
+      "tipo_arreio_documentado": 5,
+      "tipo_escudo_documentado": 1,
+      "boon_culto_com_caminho_explicito": 12
+    },
+    "proximas_ambiguidades_por_categoria": {
+      "item": 161,
+      "baseitem": 11,
+      "itemGroup": 3,
+      "itemType": 33,
+      "itemProperty": 12,
+      "itemTypeAdditionalEntries": 2,
+      "object": 13,
+      "reward": 20,
+      "table": 1
+    },
+    "definicoes_de_tipo_e_propriedade_sem_modulo_fiado": 47
+  },
+  "execucao_privada": {
+    "metodo": "cruzamento de tipos de itens e optionalfeatureProgression de class/subclass presentes nos mesmos ZIPs; nenhuma fonte externa, edicao inferida ou regra executada",
+    "refinamento_cli": {
+      "codigo_saida": 0,
+      "resultado": "etapa19-5b-refinamento-privado.jsonl e etapa19-5b-refinamento-resumo.json, fora do GitHub"
+    },
+    "composicao_9_blocos": {
+      "codigo_saida": 0,
+      "resultado": "previa-consultiva19-5-privada.jsonl e previa-consultiva19-5-resumo.json, fora do GitHub",
+      "reconciliacao": "3989 previas historicas + 158 complementares, preservando bloqueios e campos nulos",
+      "contrato_bilateral_canonico_validado": false
+    }
+  },
+  "consultas_modulares": {
+    "modulo": "library-operational/consulta-modulos-isolada.mjs",
+    "taxonomia": "contrato-livros/taxonomia.json",
+    "tipo": "projecao_pura_somente_leitura_sem_http_ou_firebase",
+    "testes_node_sinteticos": {
+      "aprovados": 5,
+      "total": 5
+    },
+    "testes_python_local_refinamento": {
+      "aprovados": 6,
+      "total": 6
+    },
+    "consultas_reais": [
+      {
+        "livro": "XDMG",
+        "modulo": "m14",
+        "correspondencias": 26,
+        "retornados": 25,
+        "gate_rc4": true,
+        "persistencia": false
+      },
+      {
+        "livro": "XPHB",
+        "modulo": "m03",
+        "correspondencias": 377,
+        "retornados": 25,
+        "gate_rc4": true,
+        "persistencia": false
+      }
+    ],
+    "saida_privada": [
+      "consulta-modular19-5-m14-privada.json",
+      "consulta-modular19-5-m03-privada.json"
+    ],
+    "estado_interface": "ponte para os 25 modulos testada em laboratorio; NAO conectada ao backend autenticado nem ao bundle publicado"
+  },
+  "codigo_versionado": {
+    "refinador": "library-operational/livros/refinar_categorias_privadas.py",
+    "blob_refinador": "63ffbb9d82c0a01f9264cd8448562aefd09159cf",
+    "conversor": "library-operational/livros/previa_consultiva_privada.py",
+    "blob_conversor": "5fcfcec65d61f09e0e52d0c0dd201d78d3ad83f1",
+    "ponte_modular": "library-operational/consulta-modulos-isolada.mjs",
+    "blob_ponte": "3760197ede1cab6411cc07724d30303215d4e63a",
+    "testes_ponte": "tests/consulta-modulos-isolada.test.mjs",
+    "workflow": ".github/workflows/private-consultation-projection.yml"
+  },
+  "github_actions": {
+    "hub_projecao": {
+      "id": 48385955408,
+      "conclusao": "success"
+    },
+    "extractor_projecao": {
+      "id": 48385967603,
+      "conclusao": "success"
+    },
+    "hub_scope_guard": {
+      "id": 48385955535,
+      "conclusao": "success"
+    },
+    "extractor_scope_guard": {
+      "id": 48385967648,
+      "conclusao": "success"
+    },
+    "hub_biblioteca_livros_experimental": {
+      "id": 48385955301,
+      "conclusao": "success"
+    },
+    "hub_operacional_amplo": {
+      "id": 48385955429,
+      "situacao_na_consulta": "in_progress"
+    }
+  },
+  "controles": {
+    "homologacao_documental_por_aceite": true,
+    "homologacao_normativa_automatica": false,
+    "seis_rc4_historicos_bloqueados": true,
+    "seis_snapshot_input_ausentes": true,
+    "releaseIntegrity_divergente_seis": true,
+    "importacao": false,
+    "escritor_persistente": false,
+    "execucao_mecanica": false,
+    "firebase_real": false,
+    "deploy": false,
+    "payload_privado_no_git": false
+  },
+  "bloqueadores_reais": [
+    "256 entidades sem correspondencia univoca; 47 sao definicoes historicas de tipo/propriedade que nao devem ser forçadas a itens dos modulos",
+    "RC4 sem snapshot e integridade historica divergente, insuscetiveis de aprovacao sem nova cadeia verificavel",
+    "sem autorizacao de backend real ou identidade confiavel para exposicao de catalogo privado"
+  ],
+  "proxima_frente": "avaliar por evidencia os registros restantes e criar, quando autorizado, adaptador autenticado somente-leitura separado do catalogo historico; nao permitir importacao nem publicar material privado"
+}
