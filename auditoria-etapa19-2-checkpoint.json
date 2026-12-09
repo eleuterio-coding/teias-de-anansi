@@ -1,0 +1,113 @@
+{
+  "formato": "hub-etapa19-2-evidencias/1.0",
+  "data": "2026-12-09",
+  "escopo": "evidencias-agregadas-sem-material-privado",
+  "origem": "preflight oficial Python executado localmente com seis pacotes personalizados e hashes previamente registrados em relatório privado",
+  "aceite_responsavel": {
+    "livros": [
+      "XPHB",
+      "XDMG",
+      "XMM",
+      "XGE",
+      "TCE",
+      "MTF"
+    ],
+    "aceite_documental": true,
+    "evidencia_politica": "SOURCE-POLICY.json:ownerDocumentaryAcceptance",
+    "nova_certificacao_documental_exigida": false
+  },
+  "preflight_oficial": {
+    "script": "library-operational/livros/preflight_privado.py",
+    "argumento": "--lote (manifesto privado externo ao repositorio)",
+    "exit_code": 0,
+    "formato_resultado": "hub-resultado-triagem/1.0",
+    "zips_apresentados": 6,
+    "codigos_ausentes": [],
+    "sha256_esperados_conferidos": 6,
+    "arquivos_zip": 1211,
+    "por_livro": [
+      {
+        "codigo": "XPHB",
+        "arquivos": 226
+      },
+      {
+        "codigo": "XDMG",
+        "arquivos": 206
+      },
+      {
+        "codigo": "XMM",
+        "arquivos": 180
+      },
+      {
+        "codigo": "XGE",
+        "arquivos": 199
+      },
+      {
+        "codigo": "TCE",
+        "arquivos": 206
+      },
+      {
+        "codigo": "MTF",
+        "arquivos": 194
+      }
+    ],
+    "admitidos": 0,
+    "bloquear_importacao": true,
+    "homologacao_tecnica": false,
+    "aviso": "integridade de arquivos; nao certifica regras, nao autoriza importacao, nem substitui aceite documental do responsavel"
+  },
+  "rc4": {
+    "checagem": "leitura privada de rc4/diagnostico.json, rc4/selo.json e manifesto.json, mais recomputacao SHA-256 dos arquivos declarados nos selos",
+    "selos_arquivos_conferidos": 6,
+    "selos_com_divergencia": 0,
+    "pacotes_bloqueados": 6,
+    "release_integrity_divergente_declarada": 6,
+    "snapshot_entrada_ausente": 6,
+    "revisao_1_9_bloqueada": 6,
+    "escopo_contrato_incompativel": 5,
+    "contrato_local_exato_ausente": 5,
+    "edicao_nao_confirmada": [
+      "XGE",
+      "TCE",
+      "MTF"
+    ],
+    "projecao_e_reversao": false,
+    "nota": "selo interno valido nao repara releaseIntegrity divergente nem snapshot ausente. Nao alterar historico dos ZIPs e nao converter flags para aprovado"
+  },
+  "integracao_privada_isolada": {
+    "estado": "preparacao_read_only",
+    "permitido": [
+      "catalogacao de metadados agregados",
+      "analise de contrato e taxonomia sem importar registros",
+      "testes diagnosticos em ambiente local isolado"
+    ],
+    "bloqueado": [
+      "admissao automatica",
+      "importacao persistente",
+      "execucao mecanica normativa",
+      "escritor confiavel de producao",
+      "publicacao de livros"
+    ]
+  },
+  "pendencias_tecnicas": [
+    "obter ou gerar novo snapshot compativel e verificavel, sem falsificar selo historico",
+    "reconciliar escopo e contrato bilateral para cinco pacotes",
+    "reavaliar releaseIntegrity por procedimento independente e revisao coerente",
+    "validar contrato de integracao e writer autorizado em ambiente isolado",
+    "resolver inconsistencias mecanicas e de localizacao conforme necessidade funcional"
+  ],
+  "preservacao": {
+    "policy_importAllowed": false,
+    "policy_productionAdapter": false,
+    "policy_allowPublicBookPayload": false,
+    "approvedSources": [],
+    "sem_publicar_sha256_zip": true,
+    "sem_publicar_payload": true
+  },
+  "evidencias_anteriores": {
+    "auditoria_independente": "auditoria-etapa19-1-checkpoint.json",
+    "aceite": "SOURCE-POLICY.json",
+    "relatorio_privado_local": "preflight19-2-resultado.json (fora do GitHub)"
+  },
+  "estado": "preflight_concluido_rc4_bloqueado_integracao_persistente_nao_autorizada"
+}
