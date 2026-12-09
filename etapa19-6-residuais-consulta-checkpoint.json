@@ -87,7 +87,20 @@
       }
     },
     "permissoes_artefatos_privados": "0600",
-    "sem_publicar_livros": true
+    "sem_publicar_livros": true,
+    "auditoria_modular_interna": {
+      "status": "executada",
+      "modulos_consultados": 19,
+      "modulos_definidos_na_taxonomia": 25,
+      "paginas_validadas": 19,
+      "registros_retornados": 437,
+      "candidatos_representados": 4191,
+      "sha_previa_conferido_por_consulta": true,
+      "importacao": false,
+      "persistencia": false,
+      "execucao_mecanica": false,
+      "resultado_privado": "etapa19-6-auditoria-modular-resumo.json; fora dos repositorios"
+    }
   },
   "codigo": {
     "segmentador": "library-operational/livros/segmentar_residuais_privados.py",
