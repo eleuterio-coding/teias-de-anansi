@@ -1,0 +1,85 @@
+{
+  "formato": "hub-integracao-privada-preparacao/1.0",
+  "data": "2026-12-09",
+  "estado": "catalogo_candidato_inventariado_modo_somente_leitura",
+  "escopo": "seis ZIPs privados aceitos pelo responsavel, sem payload em repositorio publico",
+  "evidencias": {
+    "preflight_oficial": {
+      "status": "aprovado",
+      "exit_code": 0,
+      "pacotes": 6,
+      "entradas": 1211,
+      "sha256_correspondentes": 6,
+      "fonte": "auditoria-etapa19-2-checkpoint.json"
+    },
+    "diagnostico_rc4": {
+      "codigo_reutilizavel_no_hub": "library-operational/livros/diagnosticar_rc4_privado.py",
+      "execucao_local_real": true,
+      "pacotes_lidos": 6,
+      "selos_validos": 6,
+      "pacotes_rc4_bloqueados": 6,
+      "rejeicao_manifesto_hash_divergente_exit_code": 1,
+      "rejeicao_manifesto_incompleto_exit_code": 1,
+      "nenhum_payload_extraido": true,
+      "resultado_privado": "rc4-etapa19-2-privada.json, externo ao GitHub"
+    },
+    "inventario_candidatos": {
+      "arquivos": "entidades-candidatas.jsonl dos 6 ZIPs; leitura em memoria",
+      "entidades": 4403,
+      "categorias_distintas": 37,
+      "campos_estruturais_obrigatorios": [
+        "id",
+        "path",
+        "pointer",
+        "category",
+        "selection",
+        "data",
+        "partition"
+      ],
+      "entidades_sem_campos_estruturais": 0,
+      "livros": [
+        {
+          "codigo": "XPHB",
+          "entidades": 1679
+        },
+        {
+          "codigo": "XDMG",
+          "entidades": 764
+        },
+        {
+          "codigo": "XMM",
+          "entidades": 542
+        },
+        {
+          "codigo": "XGE",
+          "entidades": 505
+        },
+        {
+          "codigo": "TCE",
+          "entidades": 625
+        },
+        {
+          "codigo": "MTF",
+          "entidades": 288
+        }
+      ]
+    }
+  },
+  "permissao": {
+    "aceite_documental_pelo_responsavel": true,
+    "consultas_tecnicas_locais_somente_leitura": true,
+    "mapeamento_de_taxonomia_sem_persistencia": true,
+    "admissao_normativa": false,
+    "importacao_ou_gravacao_persistente": false,
+    "regras_de_livro_executaveis": false,
+    "publicacao_de_payload": false,
+    "alteracao_producao": false
+  },
+  "proximos_passos_tecnicos": [
+    "mapear as 37 categorias candidatas à taxonomia M01-M25 e registrar apenas lacunas/contagens",
+    "analisar um contrato bilateral isolado de transporte sem autorização de importação",
+    "reconciliar os metadados RC4 por nova revisão técnica verificável sem reescrever ZIPs originais",
+    "liberar gravacao persistente apenas por procedimento autorizado e testado fora da producao"
+  ],
+  "nota": "Completude dos 7 campos estruturais nao valida semantica, dependencias, elegibilidade mecanica nem contrato bilateral de importacao."
+}
