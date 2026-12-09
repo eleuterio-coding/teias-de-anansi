@@ -12,6 +12,7 @@ import stat
 import unicodedata
 import zipfile
 from collections import Counter
+from refinar_categorias_privadas import resolver_extra
 from pathlib import Path
 
 CODES = ("XPHB", "XDMG", "XMM", "XGE", "TCE", "MTF")
@@ -137,6 +138,9 @@ def modulo_observado(code, record, tipos=None):
         isinstance(data.get("lairActions"), list)
     ):
         return "m08", "grupo_bestiario_explicito"
+    candidato, evidencia_extra = resolver_extra(code, record, tipos)
+    if candidato is not None:
+        return candidato, evidencia_extra
     return None, "categoria_sem_modulo_inequivoco"
 
 
