@@ -246,7 +246,7 @@ def executar(manifesto, preflight, politica, taxonomia, saida, resumo):
                 if "entidades-candidatas.jsonl" not in archive.namelist():
                     raise ValueError("Pacote sem entidades-candidatas.jsonl")
                 with archive.open("entidades-candidatas.jsonl") as raw:
-                        for line in raw:
+                    for line in raw:
                         row = json.loads(line)
                         candidate, issue = projetar_registro(code, row, tipos)
                         counts["total"] += 1
