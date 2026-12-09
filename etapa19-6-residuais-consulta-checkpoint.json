@@ -1,0 +1,130 @@
+{
+  "formato": "hub-etapa19-6-segmentacao-residuais/1.0",
+  "data": "2026-12-09",
+  "estado": "segmentacao_completa_e_consulta_modular_readonly_validada_sem_ativacao",
+  "origem": {
+    "etapa_anterior": "etapa19-5-refinamento-modular-checkpoint.json",
+    "livros": [
+      "XPHB",
+      "XDMG",
+      "XMM",
+      "XGE",
+      "TCE",
+      "MTF"
+    ],
+    "lote": "mesmos ZIPs privados e SHA-256 conferidos no preflight 19.2",
+    "fontes_externas": false
+  },
+  "saldo_19_5": {
+    "previas": 4147,
+    "residuais": 256
+  },
+  "resultado_19_6": {
+    "residuais_examinados": 256,
+    "novas_previas": 44,
+    "novas_previas_modulo": "M16",
+    "criterio": "tipo histórico Potion/Scroll/Ring + raridade explícita + fonte XDMG",
+    "definicoes_auxiliares": 47,
+    "auxiliares": {
+      "itemType": 33,
+      "itemProperty": 12,
+      "itemTypeAdditionalEntries": 2
+    },
+    "ambiguos": 165,
+    "ambiguos_por_categoria": {
+      "baseitem": 11,
+      "item": 120,
+      "object": 13,
+      "reward": 20,
+      "table": 1
+    },
+    "candidatos_consultivos_total": 4191,
+    "total_entidades_observadas": 4403,
+    "modulos_representados": 19,
+    "modulos_taxonomia": 25,
+    "formula_verificada": "4147+44+47+165=4403",
+    "reprocessamento_dos_158_refinamentos_anteriores": false
+  },
+  "evidencia_local": {
+    "segmentacao": {
+      "codigo_saida": 0,
+      "resultado": "etapa19-6-segmentacao-resumo.json",
+      "novas": "etapa19-6-novas-previas-privadas.jsonl",
+      "definicoes": "etapa19-6-definicoes-auxiliares-privadas.jsonl"
+    },
+    "composicao": {
+      "codigo_saida": 0,
+      "registros": 4191,
+      "resultado": "previa-consultiva19-6-privada.jsonl",
+      "resumo": "previa-consultiva19-6-resumo.json"
+    },
+    "consulta_m16_xdmg": {
+      "codigo_saida": 0,
+      "total_linhas_validadas": 4191,
+      "correspondencias": 463,
+      "retornados": 25,
+      "sha256_conferido": true,
+      "importacao": false,
+      "persistencia": false,
+      "arquivo": "consulta-modular19-6-privada.json"
+    },
+    "teste_ponte_modular": {
+      "modulos": 25,
+      "retornados": 25,
+      "total_correspondencias": 463,
+      "importacao": false,
+      "persistencia": false,
+      "execucao_mecanica": false
+    },
+    "testes_locais": {
+      "python_novos": {
+        "aprovados": 6,
+        "total": 6
+      },
+      "node_modulos": {
+        "aprovados": 7,
+        "total": 7
+      }
+    },
+    "permissoes_artefatos_privados": "0600",
+    "sem_publicar_livros": true
+  },
+  "codigo": {
+    "segmentador": "library-operational/livros/segmentar_residuais_privados.py",
+    "compositor": "library-operational/livros/compor_previas_privadas.py",
+    "mapeador": "library-operational/livros/refinar_categorias_privadas.py",
+    "consulta_node": "library-operational/consulta-modulos-isolada.mjs",
+    "testes_python": "library-operational/livros/test_segmentacao_privada.py",
+    "testes_node": "tests/consulta-modulos-isolada.test.mjs",
+    "ci": ".github/workflows/private-consultation-projection.yml",
+    "sha_blob_segmentador": "d79b02065299a9c1736263248b7955a59e6944a4",
+    "sha_blob_compositor": "a0c16e60692b0a0996fe8e88956e8723da8adf28",
+    "sha_blob_mapeador": "6722d0097d4ef30e80c42d09f6df7247f0f8d744",
+    "sha_blob_consulta_node": "aff14018b31cb9dbbd4aa06cf94f3c2042cdc0da",
+    "sha_blob_teste_python": "d14edb44a77cb1d6fc47dcb99ae8bde61632ea72",
+    "sha_blob_teste_node": "ebc20747859a4e1c8e10b6566dd00605c538d9e2"
+  },
+  "protecoes": {
+    "aceite_documental_do_responsavel": true,
+    "homologacao_tecnica_nao_presumida": true,
+    "aprovados_contrato_bilateral": 0,
+    "rc4_snapshots_ausentes": 6,
+    "rc4_integridade_divergente": 6,
+    "rc4_pacotes_bloqueados": 6,
+    "importacao": false,
+    "escrita_persistente": false,
+    "backend_real": false,
+    "execucao_de_regras": false,
+    "deploy": false,
+    "payload_privado_no_repo": false,
+    "livros_historicos_inalterados": true
+  },
+  "limitacoes": [
+    "165 conteudos originais ainda sem correspondencia inequívoca; categorias comerciais, objetos, recompensas e tabelas requerem evidencias adicionais",
+    "47 definicoes auxiliares nao equivalem a itens de modulos, mantidas apenas como referências",
+    "a ponte para 25 modulos é função pura no laboratório, sem integrar o bundle publicado ou endpoint autenticado",
+    "ausentes snapshots RC4 e escopo/contrato confiável para importação",
+    "sem escritor e regras de backend reais homologados"
+  ],
+  "proxima_frente": "Aprimorar referencias auxiliares e classificacoes baseadas em vinculos verificaveis sem inferir categorias; testar serviço autenticado somente-leitura apenas no ambiente isolado autorizado, sem importar ou divulgar livros."
+}
