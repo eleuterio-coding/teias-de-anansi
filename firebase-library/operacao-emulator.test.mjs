@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {mkdtempSync,readFileSync,rmSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -73,6 +73,35 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    assert.equal((await exchange(renew,http.origin,{},'firebase-renovar',fresh.cookie)).status,401);
    users[PC].token=renew;pc=(await exchange(renew)).cookie;assert.ok(pc);
   });
+  await t.test('troca concorrente de login não duplica sucessor de cookie ativo',async()=>{
+   const old=pc,token=users[PC].token;
+   // Ambas as requisições iniciam sobre o mesmo cookie ativo. O servidor pode receber
+   // a segunda após a primeira concluir; nesse caso o cookie antigo não deve emitir outro sucessor.
+   const race=await Promise.all([exchange(token,http.origin,{},'firebase-sessao',old),exchange(token,http.origin,{},'firebase-sessao',old)]);
+   assert.deepEqual(race.map(v=>v.status).sort(),[200,401],JSON.stringify(race));pc=race.find(v=>v.status===200).cookie;
+   assert.equal((await request(x,old,'sessao')).status,401);assert.equal((await request(x,pc,'sessao')).status,200);
+  });
+  await t.test('migração de envelope legado em instância descartável e preservação do original',async()=>{
+   const b=await storage.backup(),d={...b.dados,formato:'hub-operacao-firebase-fixture/1.0'},payload=JSON.stringify(d);
+   assert.ok(Buffer.byteLength(payload)<=600000);
+   const admin=adminApp({projectId:project},'fixture-legacy-'+randomUUID());
+   try{
+    const ref=adminFirestore(admin).doc('fixtureOperationalV1/fixture-legacy');
+    await ref.create({payload,digest:createHash('sha256').update(payload).digest('hex')});
+    const legacy=await abrirOperacaoFirebase({S,E,instancia:'fixture-legacy'});
+    try{
+     assert.equal((await legacy.diagnosticoFixture()).partes,0);
+     const old=await legacy.op.consultarDados(users[DM].token,A),escopo=escopos(old.catalogo).find(v=>v.edicao==='2024');
+     assert.deepEqual(await legacy.backup(),b);
+     await assert.rejects(legacy.op.executar(users[PA].token,A,old.estado.geracao,{tipo:'contexto',id:'legacy',escopo}),/Vínculo/);
+     assert.equal((await legacy.diagnosticoFixture()).partes,0);
+     await legacy.op.executar(users[DM].token,A,old.estado.geracao,{tipo:'contexto',id:'legacy',escopo});
+     assert.ok((await legacy.diagnosticoFixture()).partes>0);
+     assert.equal((await legacy.op.consultarEstado(users[DM].token,A)).contextos[0].id,'legacy');
+     assert.deepEqual(await storage.backup(),b);
+    }finally{await legacy.fechar()}
+   }finally{await adminDelete(admin)}
+  });
   await t.test('Matriz de 25 módulos: catálogo integral, paginação autenticada, escopo e revisão de ficha',async mt=>{
    const d=await dados(x,dm);catalogo=d.catalogo;escopo=escopos(catalogo).find(v=>v.sistema==='dnd5e'&&v.edicao==='2024');
    assert.ok(d.projection.total>100);assert.equal(d.projection.itens.length,d.projection.total);
@@ -116,7 +145,10 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    assert.deepEqual(race.map(v=>v.status).sort(),[200,409],JSON.stringify(race));assert.equal((await dados(x,dm)).estado.geracao,g+1);
   });
   await t.test('combate e prévia confirmados pelo Mestre, saldo/PV/efeito persistidos pela interface integrada',async()=>{
-   await cmd(x,dm,{tipo:'sessao',id:'sessao-firebase',contexto:'ctx'});await cmd(x,dm,{tipo:'incluir',sessao:'sessao-firebase',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}});
+   await cmd(x,dm,{tipo:'sessao',id:'sessao-firebase',contexto:'ctx'});const incluir={tipo:'incluir',sessao:'sessao-firebase',combatente:{...manual(),origem:'ficha',papel:'Jogador'},ficha_ref:{id:c.id,revisao:1}};await cmd(x,dm,incluir);
+   const before=(await dados(x,dm)).estado;assert.equal((await request(x,dm,'comando',{campanha:A,geracao:before.geracao,comando:incluir})).status,409);assert.deepEqual((await dados(x,dm)).estado,before);
+   for(const cookie of [pa,pc,pb]){assert.equal((await request(x,cookie,'comando',{campanha:A,geracao:before.geracao,comando:incluir})).status,403)}
+
    const act=acao=>cmd(x,dm,{tipo:'acao',sessao:'sessao-firebase',acao});
    await act({type:'start'});await act({type:'pv_informado',id:1,valor:8});await act({type:'retirar_marcador',id:1,marcador_id:'m1'});await act({type:'marcador_informado',id:1,marcador:{id:'m2',nome:'Efeito fictício',tipo:'efeito',descricao:'Decisão'}});await act({type:'end'});
    const d=(await dados(x,dm)).estado,command={tipo:'reconciliar',sessao:'sessao-firebase',combatente:1,revisao_esperada:1,geracao_previa:d.geracao,confirmado:true};assert.equal(d.sessoes[0].previas_reconciliacao[0].alteracoes.length,4);

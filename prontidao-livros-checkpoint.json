@@ -887,5 +887,63 @@
         ]
       }
     ]
+  },
+  "etapa17_20261209": {
+    "etapa": 17,
+    "baseline": "85f28eb375e509456481400cd06d0efe9670ca4f",
+    "validacoes_baseline": [
+      {
+        "run": 48306591259,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success"
+      },
+      {
+        "run": 48306591268,
+        "nome": "Library operational isolated",
+        "conclusao": "success"
+      }
+    ],
+    "fontes": {
+      "arquivos_personalizados_efetivamente_acessiveis": 0,
+      "admitidas": 0,
+      "motivo": "Nenhum arquivo personalizado disponível entre os arquivos do projeto nesta sessão; não buscar substitutos.",
+      "triagem": "library-operational/livros/preflight_privado.py: ZIP privado externo explicitamente indicado, SHA-256, CRC, limites, entradas inseguras/duplicadas; somente metadados; não admite nem homologa.",
+      "validacao_documental": "pendente"
+    },
+    "achados": [
+      {
+        "frente": "Combate e fichas",
+        "correcao": "Bloquear nova inclusão de mesma ficha na mesma sessão antes de gravar evento; históricos legados continuam recuperáveis e bloqueados para reconciliação ambígua."
+      },
+      {
+        "frente": "Sessão Firebase",
+        "correcao": "Rejeitar sucessor concorrente de cookie ativo e cookie já invalidado no login; logout limpa cookie obsoleto."
+      },
+      {
+        "frente": "Persistência Firebase",
+        "teste": "Migração v1 para partes v2 após escrita autorizada, sem alterar original; negação de escrita não migra."
+      },
+      {
+        "frente": "Mecânica de mesa",
+        "teste": "Oráculo independente de contagem manual, limites, ajuste, recuperação, desfazer, CAS e reconciliação; não testa regras de livro."
+      }
+    ],
+    "modulos": {
+      "cobertura_baseline": 25,
+      "cobertura_retestada": "pendente",
+      "normativa_homologada": 0
+    },
+    "testes": "CI pendente",
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumular conjunto 08",
+      "bloqueadores": {
+        "parcial": 6,
+        "aberto": 5,
+        "encerrado": 0
+      }
+    }
   }
 }

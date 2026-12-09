@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {S} from '../../extractor-pinned/organizador-combate/src/schema.js';
 import {E} from '../../extractor-pinned/organizador-combate/src/engine.js';
@@ -61,7 +62,10 @@ test('reconciliação recusa ficha concorrente, vínculo duplicado, sessão reab
  const x=env();context(x);save(x);session(x);include(x,{id:'ficha',revisao:1});act(x,'start');act(x,'end');const p=state(x).sessoes[0].previas_reconciliacao[0];
  act(x,'undo');assert.throws(()=>send(x,reconc(x)),/Encerre/);act(x,'end');assert.throws(()=>send(x,reconc(x,{geracao_previa:p.geracao})),/Prévia/);
  save(x,{...ficha(x),nome:'Edição concorrente'},1);assert.throws(()=>send(x,reconc(x)),/Revisão/);assert.equal(state(x).fichas[0].revisoes.length,2);
- const y=env();context(y);save(y);session(y);include(y,{id:'ficha',revisao:1});include(y,{id:'ficha',revisao:1});act(y,'start');act(y,'end');assert.throws(()=>send(y,reconc(y)),/mais de um/);
+ const y=env();context(y);save(y);session(y);include(y,{id:'ficha',revisao:1});const old=state(y);assert.throws(()=>include(y,{id:'ficha',revisao:1}),/duplicada/);assert.deepEqual(state(y),old);
+ // Reproduzir um histórico legado que continha duplicidade: leitura permanece possível, reconciliação continua negada.
+ const path=join(y.path,'operacao.json'),legacy=JSON.parse(readFileSync(path,'utf8'));legacy.eventos.push(structuredClone(legacy.eventos.at(-1)));legacy.sha256=createHash('sha256').update(JSON.stringify(legacy.eventos)).digest('hex');writeFileSync(path,JSON.stringify(legacy));
+ assert.equal(state(y).sessoes[0].transferencias.length,2);act(y,'start');act(y,'end');assert.throws(()=>send(y,reconc(y)),/mais de um/);
  const z=env();context(z);save(z);session(z);include(z,{id:'ficha',revisao:1});act(z,'start');act(z,'end');revise(z);assert.throws(()=>send(z,reconc(z)),/Catálogo/);
 });
 
@@ -70,4 +74,22 @@ test('reconciliação sem alterações não grava, e revogação ou regras revis
  save(x,f);session(x);include(x,{id:'ficha',revisao:1});act(x,'start');act(x,'end');const d=state(x);assert.throws(()=>send(x,reconc(x)),/Nenhuma alteração/);assert.deepEqual(state(x),d);
  send(x,{tipo:'revogar',uid:'teste-jogador-a'});assert.throws(()=>send(x,reconc(x)),/Vínculo/);
  const y=env();context(y);save(y);session(y);include(y,{id:'ficha',revisao:1});act(y,'start');act(y,'end');rule(y);assert.throws(()=>send(y,reconc(y)),/Regras da Casa/);
+});
+
+test('oráculo independente de contagem manual: conservação, limites, recuperação, desfazer e reconciliação',()=>{
+ const x=env();context(x);const f=ficha(x);f.recursos=[{id:'r',nome:'Contador fictício',atual:3,maximo:5,origem:'informado'}];save(x,f);session(x);include(x,{id:'ficha',revisao:1});act(x,'start');
+ const a=acao=>send(x,{tipo:'acao',sessao:'combate',acao}),saldo=()=>{const u=state(x).sessoes[0].resumo.combatentes[0];return (u.recursos_combate??u.recursos_ficha)[0].atual};
+ const rejeitar=acao=>{const before=state(x);assert.throws(()=>a(acao));assert.deepEqual(state(x),before)};
+ assert.equal(saldo(),3);
+ for(const [esperado,valor] of [[3,0],[0,5],[5,2]]){
+  a({type:'recurso_informado',id:1,recurso:'r',esperado,valor});assert.equal(saldo(),valor);
+ }
+ for(const valor of [-1,6,2,1.5])rejeitar({type:'recurso_informado',id:1,recurso:'r',esperado:2,valor});
+ rejeitar({type:'recurso_informado',id:1,recurso:'r',esperado:3,valor:1});
+ a({type:'desfazer_recurso',id:1});assert.equal(saldo(),5);
+ a({type:'desfazer_recurso',id:1});assert.equal(saldo(),0);
+ a({type:'recuperar_recurso_informado',id:1,recurso:'r',esperado:0,quantidade:4,motivo:'Oráculo manual'});assert.equal(saldo(),4);
+ rejeitar({type:'recuperar_recurso_informado',id:1,recurso:'r',esperado:4,quantidade:2,motivo:'Excede capacidade'});
+ assert.equal(state(x).fichas[0].revisoes[0].ficha.recursos[0].atual,3);
+ act(x,'end');send(x,reconc(x));const revisoes=state(x).fichas[0].revisoes;assert.equal(revisoes[0].ficha.recursos[0].atual,3);assert.equal(revisoes[1].ficha.recursos[0].atual,4);
 });

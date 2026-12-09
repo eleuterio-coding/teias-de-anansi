@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - name: Execute regression suite
         run: node --experimental-default-type=module --test tests/hub-library-1.2.test.mjs tests/library-operational.test.mjs
+      - name: Verificar triagem privada de ZIPs sintéticos
+        run: python3 -m unittest discover -s tests -p test_preflight_privado.py -v
       - name: Prepare Python validator
         run: |
           python3 -m venv "$RUNNER_TEMP/hub-validator"

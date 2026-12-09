@@ -61,7 +61,12 @@ export async function servirLaboratorio(stage,op,{firebase=false}={}){
       check(v.uid===old.uid&&v.papel===old.papel&&v.exp>=old.exp&&sessions.get(key)===old,'Sessão inválida');
       return issue(res,v,x.idToken,key);
      }
-     const v=await op.identidade(x.idToken);return issue(res,v,x.idToken,key);
+     // Troca de login sobre cookie ativo: não ressuscitar sessão encerrada ou emitir dois sucessores concorrentes.
+     const previous=key?sessions.get(key):null;
+     if(key)check(previous,'Sessão inválida');
+     const v=await op.identidade(x.idToken);
+     if(key)check(sessions.get(key)===previous,'Sessão inválida');
+     return issue(res,v,x.idToken,key);
     }
     const s=await auth(req);
     if(req.method==='GET'&&u.pathname==='/api/sessao')return send(res,200,{uid:s.uid,papel:s.papel,...(firebase?{expiraEm:s.exp}:{})});

@@ -129,6 +129,11 @@ export function abrirOperacao(diretorio,{biblioteca,S,E,criar=false}){
   const uid=auth(token);check(camps.includes(campanha),'Campanha inválida');check(comando&&JSON.stringify(comando).length<=500000,'Comando excessivo');
   mkdirSync(lock,{mode:0o700});let temp;try{const {s,eventos}=read();membro(s,uid,campanha);check(geracao===eventos.length,'Conflito de geração');check(eventos.length<200,'Limite de eventos');
    const c=biblioteca.catalogoCriacao(),cmd=clone(comando);if(cmd.tipo==='contexto'){exact(cmd,['tipo','id','escopo']);cmd.catalogo=c}
+   // Novas transferências duplicadas são recusadas antes de gerar evento; a reprodução de históricos antigos permanece compatível.
+   if(cmd.tipo==='incluir'&&cmd.ficha_ref!==null&&cmd.ficha_ref?.id){
+    membro(s,uid,campanha,true);const b=readSessao(s,campanha,cmd.sessao);
+    check(!b.transferencias.some(t=>t.id===cmd.ficha_ref.id),'Ficha já vinculada nesta sessão: transferência duplicada');
+   }
    const ev={uid,campanha,cmd,geracao_catalogo:c.geracao};apply(s,ev,api,eventos.length);const next=[...eventos,ev],bytes=JSON.stringify(envelope(next));check(Buffer.byteLength(bytes)<=limite,'Limite de armazenamento');temp=join(dir,'.tmp-'+randomUUID());writeFileSync(temp,bytes,{mode:0o600,flag:'wx',flush:true});renameSync(temp,path);temp=null;return {geracao:next.length,homologado:false,bloquear_importacao:true}
   }finally{if(temp)rmSync(temp,{force:true});rmdirSync(lock)}
  }
