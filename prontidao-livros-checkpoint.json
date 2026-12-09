@@ -72,7 +72,7 @@
       "estado": "parcial",
       "evidencia": "Arquivo local reaberto; UI usa projeções estáticas, não consulta dinâmica; fichas e regras por aba, combate memória.",
       "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada.",
-      "evidencia_atual_20261209": "Consulta HTTP dinâmica, ficha e sessão persistentes com contexto/revisão, reconciliação confirmada, SQLite/Firestore isolados; projeção truncada acima de 100 identificada e corrigida no código da etapa 16, teste novo pendente."
+      "evidencia_atual_20261209": "Consulta HTTP dinâmica, ficha e sessão persistentes com contexto/revisão, reconciliação confirmada, SQLite/Firestore isolados; projeção truncada acima de 100 identificada e corrigida no código da etapa 16, teste integrado aprovado: projeção integral acima de 100, identidades e revisões conferidas."
     },
     {
       "prioridade": "P1",
@@ -80,7 +80,7 @@
       "estado": "parcial",
       "evidencia": "25 módulos no candidato e filtros sintéticos; outros sistemas namespace provisório.",
       "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade.",
-      "evidencia_atual_20261209": "Taxonomia 25 módulos, filtros e interface já testados no checkpoint; nova matriz por módulo e páginas múltiplas pendente de CI."
+      "evidencia_atual_20261209": "Taxonomia 25 módulos, filtros e interface já testados no checkpoint; nova matriz 25/25 aprovada em consulta autenticada e revisões, run 48306245480."
     },
     {
       "prioridade": "P1",
@@ -88,7 +88,7 @@
       "estado": "aberto",
       "evidencia": "Atributos/escolhas/PV/ataques manuais e regras consultivas; não existe ficha final ou execução validada em livro.",
       "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação.",
-      "evidencia_atual_20261209": "Progressão, inventário, conjuração, recursos e trilhas informados; reconciliação PV/recursos/marcadores; sem execução normativa homologada; RC03 +2/+1 preservado."
+      "evidencia_atual_20261209": "Progressão, inventário, conjuração, recursos e trilhas informados; reconciliação PV/recursos/marcadores; sem execução normativa homologada; RC03 +2/+1 preservado. A ficha integrada com 25 vínculos, sete categorias de inventário, quatro categorias de progressão, trilha, conjuração e RC03 permaneceu íntegra após reconciliação; run 48306245480."
     },
     {
       "prioridade": "P1",
@@ -545,235 +545,347 @@
         "id": "M01",
         "nome": "Regras",
         "integracao": "Consulta e vínculo consultivo RC; precedência normativa não aplicada",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M01 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M02",
         "nome": "Classes",
         "integracao": "Progressão e trilha adjudicada de classe; requisitos e multiclasse normativa pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M02 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M03",
         "nome": "Subclasses",
         "integracao": "Subclasse vinculada à trilha; elegibilidade não validada",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M03 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M04",
         "nome": "Espécies",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M04 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M05",
         "nome": "Antecedentes",
         "integracao": "Referência consultiva; RC03 separado, distribuição livre +2/+1 sem concessão automática",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M05 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M06",
         "nome": "Talentos",
         "integracao": "Talentos vinculados à trilha; concessão e pré-requisitos pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M06 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M07",
         "nome": "Maestrias de Arma",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M07 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M08",
         "nome": "Monstros",
         "integracao": "Vínculo consultivo de criatura ao combate; ficha estatística normativa pendente",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M08 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M09",
         "nome": "Armaduras",
         "integracao": "Inventário manual; CA normativa pendente",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M09 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M10",
         "nome": "Armas",
         "integracao": "Inventário e arma vinculada ao combate; ataque e dano informados",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M10 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M11",
         "nome": "Equipamentos de Aventura",
         "integracao": "Inventário e equipamento vinculado ao combate; efeitos pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M11 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M12",
         "nome": "Ferramentas",
         "integracao": "Inventário manual; proficiência e testes pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M12 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M13",
         "nome": "Montarias e Veículos",
         "integracao": "Inventário manual; mobilidade e capacidade pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M13 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M14",
         "nome": "Comércio e Despesas",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M14 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M15",
         "nome": "Bugigangas",
         "integracao": "Inventário manual; sem efeitos automáticos",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M15 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M16",
         "nome": "Itens Mágicos",
         "integracao": "Inventário manual; efeitos e sintonização pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M16 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M17",
         "nome": "Magias",
         "integracao": "Progressão, associação de conjuração a recurso informado; capacidade, slots e efeitos normativos pendentes",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M17 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M18",
         "nome": "Planos e Cosmologia",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M18 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M19",
         "nome": "Grupos e Facções",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M19 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M20",
         "nome": "Idiomas",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M20 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M21",
         "nome": "Lendas & Personalidades",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M21 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M22",
         "nome": "Locais & Assentamentos",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M22 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M23",
         "nome": "Divindades, Religiões & Cultos",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M23 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M24",
         "nome": "História & Cronologia",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M24 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       },
       {
         "id": "M25",
         "nome": "Bastiões",
         "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
-        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "evidencia": "Subteste M25 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
         "fidelidade_documental": "pendente",
         "execucao_normativa": "bloqueada",
-        "homologado": false
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
       }
     ],
-    "testes_novos": "pendentes de execução CI; não contabilizados",
+    "testes_novos": {
+      "modulos_aprovados": 25,
+      "modulos_testados": 25,
+      "integracao_firebase_total": 33,
+      "aprovados": 33,
+      "falhas": 0,
+      "run": 48306245480,
+      "job": 148311277824,
+      "escopo": "TAP inclui suíte pai, subteste matriz e 25 subtestes individuais; dados exclusivamente sintéticos."
+    },
     "preservacao": {
       "homologado": false,
       "bloquear_importacao": true,
       "fontes_admitidas": 0,
       "producao": false,
       "rc03": "+2/+1 livre em atributos distintos, sem acumulação com conjunto 08"
-    }
+    },
+    "commit_testado": "ccfef42353648b7eba656c2bc6a7f963d9cc47f7",
+    "validacoes": [
+      {
+        "run": 48306245492,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277387,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245543,
+        "nome": "Organizador integrado PT-BR experimental",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277820,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245511,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277515,
+            "nome": "scope",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245507,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277804,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245480,
+        "nome": "Library operational isolated",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277824,
+            "nome": "firebase-operacao",
+            "conclusao": "success"
+          },
+          {
+            "id": 148311278183,
+            "nome": "firestore-emulator",
+            "conclusao": "success"
+          },
+          {
+            "id": 148311278269,
+            "nome": "browser-isolated",
+            "conclusao": "success"
+          },
+          {
+            "id": 148311278352,
+            "nome": "regression",
+            "conclusao": "success"
+          }
+        ]
+      }
+    ]
   }
 }
