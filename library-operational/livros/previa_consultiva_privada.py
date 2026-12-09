@@ -12,7 +12,7 @@ import stat
 import unicodedata
 import zipfile
 from collections import Counter
-from refinar_categorias_privadas import resolver_extra
+from refinar_categorias_privadas import resolver_extra, catalogo_progressoes
 from pathlib import Path
 
 CODES = ("XPHB", "XDMG", "XMM", "XGE", "TCE", "MTF")
@@ -95,7 +95,7 @@ def catalogo_tipos(archives):
     return found
 
 
-def modulo_observado(code, record, tipos=None):
+def modulo_observado(code, record, tipos=None, progressoes=None):
     """Apenas marcadores explicitos. Atribuicoes aqui NAO homologam entidades."""
     cat, data = record["category"], record["data"]
     if cat in MAPPING:
@@ -138,13 +138,13 @@ def modulo_observado(code, record, tipos=None):
         isinstance(data.get("lairActions"), list)
     ):
         return "m08", "grupo_bestiario_explicito"
-    candidato, evidencia_extra = resolver_extra(code, record, tipos)
+    candidato, evidencia_extra = resolver_extra(code, record, tipos, progressoes)
     if candidato is not None:
         return candidato, evidencia_extra
     return None, "categoria_sem_modulo_inequivoco"
 
 
-def projetar_registro(code, record, tipos=None):
+def projetar_registro(code, record, tipos=None, progressoes=None):
     if not isinstance(record, dict) or record.get("partition") != "entidade_candidata":
         raise ValueError("Registro nao e entidade candidata")
     for key in ("id", "path", "pointer", "category", "data", "selection"):
@@ -153,7 +153,7 @@ def projetar_registro(code, record, tipos=None):
     cat, data = record["category"], record["data"]
     if not isinstance(cat, str) or not isinstance(data, dict):
         raise ValueError("Formato invalido de categoria ou dados")
-    modulo, evidencia = modulo_observado(code, record, tipos)
+    modulo, evidencia = modulo_observado(code, record, tipos, progressoes)
     if modulo is None:
         return None, evidencia
     name = data.get("name")
@@ -245,6 +245,7 @@ def executar(manifesto, preflight, politica, taxonomia, saida, resumo):
                     raise ValueError("ZIP alterado depois do preflight")
                 archives[code] = stack.enter_context(zipfile.ZipFile(file))
             tipos = catalogo_tipos(archives)
+            progressoes = catalogo_progressoes(archives)
             for code in CODES:
                 archive = archives[code]
                 if "entidades-candidatas.jsonl" not in archive.namelist():
@@ -252,7 +253,7 @@ def executar(manifesto, preflight, politica, taxonomia, saida, resumo):
                 with archive.open("entidades-candidatas.jsonl") as raw:
                     for line in raw:
                         row = json.loads(line)
-                        candidate, issue = projetar_registro(code, row, tipos)
+                        candidate, issue = projetar_registro(code, row, tipos, progressoes)
                         counts["total"] += 1
                         if issue:
                             issues[issue] += 1
