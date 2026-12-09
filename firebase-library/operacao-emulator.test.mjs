@@ -187,7 +187,8 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
     const restored=await copy.registrarFixture(pacoteCombate(raw,{todosModulos:true}),docs,g+1);assert.equal(restored.geracao,g+2);
     const after=await copy.op.consultarDados(token,A);
     assert.deepEqual(after.catalogo.itens,before.catalogo.itens);
-    assert.equal(new Set(after.catalogo.itens.map(i=>i.modulo)).size,25);
+    const modulos=new Set(after.catalogo.itens.filter(i=>i.sistema===escopo.sistema&&i.edicao===escopo.edicao).map(i=>i.modulo));
+    assert.equal(taxonomia.modulos.length,25);for(const m of taxonomia.modulos)assert.ok(modulos.has(m.id.toLowerCase()),m.id);
     assert.deepEqual(after.estado.fichas,before.estado.fichas);
     assert.ok(after.estado.contextos.every(v=>v.desatualizado));
     await copy.op.executar(token,A,after.estado.geracao,{tipo:'contexto',id:'ctx-rollback',escopo});
