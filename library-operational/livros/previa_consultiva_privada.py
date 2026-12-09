@@ -19,6 +19,9 @@ CODES = ("XPHB", "XDMG", "XMM", "XGE", "TCE", "MTF")
 MAPPING = {
     "background": "m05", "class": "m02", "classFeature": "m02",
     "facility": "m25",
+    "action": "m01", "condition": "m01", "disease": "m01",
+    "hazard": "m01", "sense": "m01", "skill": "m01",
+    "status": "m01", "trap": "m01", "variantrule": "m01",
     "cult": "m23", "deity": "m23", "feat": "m06",
     "itemMastery": "m07", "language": "m20", "monster": "m08",
     "race": "m04", "spell": "m17", "subclass": "m03",
@@ -69,7 +72,75 @@ def validar_escopo(manifesto, preflight, politica, taxonomia):
     return incoming
 
 
-def projetar_registro(code, record):
+def catalogo_tipos(archives):
+    """Consulta somente as definicoes historicas presentes nos mesmos ZIPs."""
+    found = {}
+    for code, archive in archives.items():
+        for line in archive.open("entidades-candidatas.jsonl"):
+            record = json.loads(line)
+            if record.get("category") != "itemType":
+                continue
+            data = record.get("data", {})
+            abbr, source, name = (data.get("abbreviation"), data.get("source"),
+                                  data.get("name"))
+            if not all(isinstance(v, str) and v for v in (abbr, source, name)):
+                continue
+            if source != code:
+                continue
+            key = abbr + "|" + source
+            if key in found and found[key] != name:
+                raise ValueError("Definicao historica de tipo conflitante")
+            found[key] = name
+    return found
+
+
+def modulo_observado(code, record, tipos=None):
+    """Apenas marcadores explicitos. Atribuicoes aqui NAO homologam entidades."""
+    cat, data = record["category"], record["data"]
+    if cat in MAPPING:
+        if cat == "facility" and not (code == "XDMG" and record.get("path") == "data/bastions.json"
+                                     and data.get("source") == "XDMG"):
+            return None, "bastiao_escopo_incompativel"
+        return MAPPING[cat], "categoria_historica"
+    if cat == "baseitem":
+        weapon = data.get("weapon") is True or isinstance(data.get("weaponCategory"), str)
+        armor = data.get("armor") is True
+        if weapon and not armor:
+            return "m10", "campo_arma_explicito"
+        if armor and not weapon:
+            return "m09", "campo_armadura_explicito"
+        if weapon and armor:
+            return None, "campos_equipamento_conflitantes"
+    if cat in ("item", "itemGroup"):
+        rarity = data.get("rarity")
+        if rarity != "none" and isinstance(rarity, str) and rarity and (
+            data.get("wondrous") is True or bool(data.get("reqAttune")) or
+            isinstance(data.get("lootTables"), list) and bool(data["lootTables"])
+        ):
+            return "m16", "marcador_item_magico_explicito"
+    if cat in ("item", "itemGroup", "baseitem") and isinstance(tipos, dict):
+        raw = data.get("type")
+        if isinstance(raw, str) and raw and raw in tipos:
+            label = tipos[raw]
+            if label == "Mount" or label.startswith("Vehicle ("):
+                return "m13", "tipo_veiculo_no_pacote"
+            if label in {"Instrument", "Artisan's Tools", "Gaming Set", "Tool"}:
+                return "m12", "tipo_ferramenta_no_pacote"
+            if label in {"Adventuring Gear", "Food and Drink"}:
+                return "m11", "tipo_equipamento_no_pacote"
+    if cat == "optionalfeature" and data.get("isClassFeatureVariant") is True and (
+        isinstance(data.get("featureType"), list) and bool(data["featureType"])
+    ):
+        return "m02", "variante_classe_explicita"
+    if cat == "legendaryGroup" and record.get("path") == "data/bestiary/legendarygroups.json" and (
+        isinstance(data.get("regionalEffects"), list) or
+        isinstance(data.get("lairActions"), list)
+    ):
+        return "m08", "grupo_bestiario_explicito"
+    return None, "categoria_sem_modulo_inequivoco"
+
+
+def projetar_registro(code, record, tipos=None):
     if not isinstance(record, dict) or record.get("partition") != "entidade_candidata":
         raise ValueError("Registro nao e entidade candidata")
     for key in ("id", "path", "pointer", "category", "data", "selection"):
@@ -78,11 +149,9 @@ def projetar_registro(code, record):
     cat, data = record["category"], record["data"]
     if not isinstance(cat, str) or not isinstance(data, dict):
         raise ValueError("Formato invalido de categoria ou dados")
-    if cat not in MAPPING:
-        return None, "categoria_sem_modulo_inequivoco"
-    if cat == "facility" and not (code == "XDMG" and record.get("path") == "data/bastions.json"
-                                     and data.get("source") == "XDMG"):
-        return None, "bastiao_escopo_incompativel"
+    modulo, evidencia = modulo_observado(code, record, tipos)
+    if modulo is None:
+        return None, evidencia
     name = data.get("name")
     if not isinstance(name, str) or not name.strip():
         return None, "nome_ausente"
@@ -102,7 +171,7 @@ def projetar_registro(code, record):
     item = {
         "identidade": {"id": None, "revisao_sha256": None, "ancora_id": anchor,
                        "nome": name, "nome_original": None, "aliases": [], "slug": None,
-                       "modulo": MAPPING[cat], "subtipo": cat},
+                       "modulo": modulo, "subtipo": cat},
         "classificacao": {"categorias": [cat], "tags": [], "status": None, "natureza": None},
         "conteudo": {"resumo": None, "descricao": None,
                      "texto_integral": None, "localizador_ids": []},
@@ -128,6 +197,7 @@ def projetar_registro(code, record):
             "rastreio_historico": {"arquivo": path, "ponteiro": pointer,
                                     "id_historico": record["id"], "fonte_tag_legada": old_source,
                                     "pagina_reportada": page, "selecao": record["selection"]},
+            "evidencia_modulo": evidencia,
             "item_candidato": item, "valido_contrato_oficial": False,
             "bloquear_importacao": True}, None
 
@@ -155,7 +225,9 @@ def executar(manifesto, preflight, politica, taxonomia, saida, resumo):
     # Escrita estritamente fora do repositório publico e em arquivos privados novos.
     fd = os.open(outputs[0], os.O_WRONLY | os.O_CREAT | os.O_EXCL, stat.S_IRUSR | stat.S_IWUSR)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as target:
+        from contextlib import ExitStack
+        with os.fdopen(fd, "w", encoding="utf-8") as target, ExitStack() as stack:
+            archives = {}
             for code in CODES:
                 entry = paths[code]
                 file = Path(entry["arquivo"]).resolve(strict=True)
@@ -167,24 +239,29 @@ def executar(manifesto, preflight, politica, taxonomia, saida, resumo):
                         digest.update(chunk)
                 if digest.hexdigest() != entry["sha256"]:
                     raise ValueError("ZIP alterado depois do preflight")
-                with zipfile.ZipFile(file) as archive:
-                    if "entidades-candidatas.jsonl" not in archive.namelist():
-                        raise ValueError("Pacote sem entidades-candidatas.jsonl")
-                    with archive.open("entidades-candidatas.jsonl") as raw:
+                archives[code] = stack.enter_context(zipfile.ZipFile(file))
+            tipos = catalogo_tipos(archives)
+            for code in CODES:
+                archive = archives[code]
+                if "entidades-candidatas.jsonl" not in archive.namelist():
+                    raise ValueError("Pacote sem entidades-candidatas.jsonl")
+                with archive.open("entidades-candidatas.jsonl") as raw:
                         for line in raw:
-                            row = json.loads(line)
-                            candidate, issue = projetar_registro(code, row)
-                            counts["total"] += 1
-                            if issue:
-                                issues[issue] += 1
-                                continue
-                            anchor = candidate["item_candidato"]["identidade"]["ancora_id"]
-                            if anchor in hashes:
-                                raise ValueError("Identidade candidata duplicada")
-                            hashes.add(anchor)
-                            target.write(json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n")
-                            counts["projetadas"] += 1
-                            counts["livro_" + code] += 1
+                        row = json.loads(line)
+                        candidate, issue = projetar_registro(code, row, tipos)
+                        counts["total"] += 1
+                        if issue:
+                            issues[issue] += 1
+                            continue
+                        anchor = candidate["item_candidato"]["identidade"]["ancora_id"]
+                        if anchor in hashes:
+                            raise ValueError("Identidade candidata duplicada")
+                        hashes.add(anchor)
+                        target.write(json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n")
+                        counts["projetadas"] += 1
+                        counts["livro_" + code] += 1
+                        counts["modulo_" + candidate["item_candidato"]["identidade"]["modulo"]] += 1
+                        counts["evidencia_" + candidate["evidencia_modulo"]] += 1
     except BaseException:
         outputs[0].unlink(missing_ok=True)
         raise
@@ -192,6 +269,8 @@ def executar(manifesto, preflight, politica, taxonomia, saida, resumo):
              "candidatas": counts["total"], "projetadas": counts["projetadas"],
              "nao_projetadas": counts["total"]-counts["projetadas"],
              "por_livro": {c: counts["livro_" + c] for c in CODES},
+             "por_modulo": {k[7:]: v for k, v in sorted(counts.items()) if k.startswith("modulo_")},
+             "por_evidencia": {k[10:]: v for k, v in sorted(counts.items()) if k.startswith("evidencia_")},
              "motivos_nao_projetadas": dict(sorted(issues.items())),
              "schema_bilateral_valido": False, "transformacao_consultiva": True,
              "bloquear_importacao": True, "persistencia": False,
