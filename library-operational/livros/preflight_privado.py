@@ -91,14 +91,64 @@ def preflight(codigo, arquivo, esperado=None):
             "bloquear_importacao": True, "fidelidade_documental": "pendente",
             "execucao_mecanica": "bloqueada"}
 
+def preflight_lote(manifesto):
+    """Manifesto privado explícito; não descobre, importa ou admite arquivos."""
+    path = Path(manifesto).resolve(strict=True)
+    if path.is_relative_to(ROOT) or not path.is_file():
+        raise ValueError("Manifesto privado externo ao repositório obrigatório")
+    with path.open("rb") as fp:
+        raw = fp.read(65537)
+    if len(raw) > 65536:
+        raise ValueError("Manifesto excede limite")
+    def unique(pairs):
+        result = {}
+        for k, v in pairs:
+            if k in result:
+                raise ValueError("Chave duplicada no manifesto")
+            result[k] = v
+        return result
+    manifest = json.loads(raw, object_pairs_hook=unique)
+    codes = json.loads((ROOT / "SOURCE-POLICY.json").read_text(encoding="utf-8"))["privateCandidateReuse"]["allowedCodes"]
+    if (not isinstance(manifest, dict) or set(manifest) != {"formato", "arquivos"}
+            or manifest["formato"] != "hub-triagem-privada/1.0"
+            or not isinstance(manifest["arquivos"], list)
+            or not 1 <= len(manifest["arquivos"]) <= len(codes)):
+        raise ValueError("Manifesto de triagem inválido")
+    seen, digests, paths, rows = set(), set(), set(), []
+    for entry in manifest["arquivos"]:
+        if (not isinstance(entry, dict) or set(entry) != {"codigo", "arquivo", "sha256"}
+                or not all(isinstance(v, str) for v in entry.values())):
+            raise ValueError("Entrada de manifesto inválida")
+        code, file, expected = entry["codigo"], Path(entry["arquivo"]), entry["sha256"]
+        if code not in codes or code in seen or expected in digests or not file.is_absolute():
+            raise ValueError("Código, digest ou caminho de lote inválido ou duplicado")
+        resolved = file.resolve(strict=True)
+        if resolved in paths:
+            raise ValueError("Arquivo repetido no lote")
+        rows.append(preflight(code, resolved, expected))
+        seen.add(code)
+        digests.add(expected)
+        paths.add(resolved)
+    return {"formato": "hub-resultado-triagem/1.0", "resultados": rows,
+            "codigos_nao_apresentados": [code for code in codes if code not in seen],
+            "admitidos": 0, "homologado": False, "bloquear_importacao": True}
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("codigo")
-    parser.add_argument("arquivo")
+    parser.add_argument("codigo", nargs="?")
+    parser.add_argument("arquivo", nargs="?")
+    parser.add_argument("--lote")
     parser.add_argument("--sha256")
     args = parser.parse_args()
     try:
-        result = preflight(args.codigo, args.arquivo, args.sha256)
+        if args.lote is not None:
+            if args.codigo is not None or args.arquivo is not None or args.sha256 is not None:
+                raise ValueError("Use somente --lote")
+            result = preflight_lote(args.lote)
+        else:
+            if args.codigo is None or args.arquivo is None:
+                raise ValueError("Código e arquivo obrigatórios")
+            result = preflight(args.codigo, args.arquivo, args.sha256)
     except (ValueError, OSError):
         parser.exit(1, "Triagem recusada; verifique o arquivo privado e os limites técnicos.\n")
     print(json.dumps(result, ensure_ascii=False))

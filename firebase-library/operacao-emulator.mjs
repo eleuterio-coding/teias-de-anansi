@@ -120,6 +120,11 @@ export async function abrirOperacaoFirebase({S,E,criar=false,instancia='state',b
   async provisionarFixture(uid,password){isolamento();check(Object.hasOwn(contas,uid)&&typeof password==='string'&&password.length>=12&&password.length<=128,'Conta fictícia inválida');return auth.createUser({uid,email:email(uid),emailVerified:true,password})},
   async desativarContaFixture(uid){isolamento();check(Object.hasOwn(contas,uid),'Conta fictícia inválida');return auth.updateUser(uid,{disabled:true})},
   async registrarFixture(bytes,docs,g){return change('biblioteca.registrar','harness',null,w=>w.biblioteca.registrar(bytes,docs,g))},
+  // Reversão de ensaio somente em cópia descartável, com CAS do catálogo e digest do alvo.
+  async reverterFixture(camada,g,digest){
+   check(instancia!=='state'&&camada==='biblioteca','Reversão exige cópia isolada da biblioteca');
+   return change('biblioteca.reverter','harness',null,w=>w.biblioteca.reverter(camada,g,digest));
+  },
   async backup(){const {d}=await read();workspace(S,E,d.snapshot,()=>true);const dados={...d,formato:'hub-backup-firebase-fixture/2.0'};return {dados,sha256:hash(dados)}},
   async diagnosticoFixture(){const {manifesto,partes}=await read();return {partes,bytes:manifesto?.bytes??null}},
   fechar:()=>deleteApp(app)

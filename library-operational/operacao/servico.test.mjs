@@ -93,3 +93,15 @@ test('oráculo independente de contagem manual: conservação, limites, recupera
  assert.equal(state(x).fichas[0].revisoes[0].ficha.recursos[0].atual,3);
  act(x,'end');send(x,reconc(x));const revisoes=state(x).fichas[0].revisoes;assert.equal(revisoes[0].ficha.recursos[0].atual,3);assert.equal(revisoes[1].ficha.recursos[0].atual,4);
 });
+
+test('oráculo independente de PV informado: limites, isolamento da revisão e reconciliação',()=>{
+ const x=env();context(x);const f=ficha(x);save(x,f);session(x);include(x,{id:'ficha',revisao:1});act(x,'start');
+ const a=valor=>send(x,{tipo:'acao',sessao:'combate',acao:{type:'pv_informado',id:1,valor}});
+ const pv=()=>state(x).sessoes[0].resumo.combatentes[0].pv_atual;
+ assert.equal(pv(),13);
+ for(const value of [0,20,7]){a(value);assert.equal(pv(),value)}
+ for(const value of [-1,21,1.5]){const before=state(x);assert.throws(()=>a(value));assert.deepEqual(state(x),before)}
+ assert.deepEqual(state(x).fichas[0].revisoes[0].ficha,f);
+ act(x,'end');send(x,reconc(x));const rs=state(x).fichas[0].revisoes;
+ assert.deepEqual(rs[0].ficha,f);assert.deepEqual(rs[1].ficha,{...f,atributos:[...f.atributos,{id:'mesa-pv-total',nome:'PV total de mesa',valor:'20',origem:'informado'},{id:'mesa-pv-atual',nome:'PV atual de mesa',valor:'7',origem:'informado'}]});
+});

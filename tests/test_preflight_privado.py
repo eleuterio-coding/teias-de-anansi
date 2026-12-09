@@ -1,4 +1,5 @@
 import hashlib
+import json
 import importlib.util
 import tempfile
 import unittest
@@ -77,6 +78,42 @@ class PreflightPrivado(unittest.TestCase):
                 m.preflight("MTF", self.path)
         finally:
             m.MAX_MEMBER = previous
+
+    def test_lote_privado_parcial_e_completo(self):
+        records = []
+        manifest = Path(self.tmp.name) / "manifest.json"
+        for code in ("XPHB", "XDMG", "XMM", "XGE", "TCE", "MTF"):
+            self.path = Path(self.tmp.name) / (code + ".zip")
+            self.fixture([("fixture.txt", code.encode())])
+            records.append({"codigo": code, "arquivo": str(self.path),
+                            "sha256": hashlib.sha256(self.path.read_bytes()).hexdigest()})
+        for entries in (records[:1], records):
+            manifest.write_text(json.dumps({"formato": "hub-triagem-privada/1.0", "arquivos": entries}))
+            result = m.preflight_lote(manifest)
+            self.assertEqual(len(result["resultados"]), len(entries))
+            self.assertEqual(len(result["codigos_nao_apresentados"]), 6 - len(entries))
+            self.assertEqual(result["admitidos"], 0)
+            self.assertFalse(result["homologado"])
+            self.assertTrue(result["bloquear_importacao"])
+            self.assertNotIn(str(self.tmp.name), str(result))
+            self.assertNotIn("fixture.txt", str(result))
+
+    def test_lote_recusa_duplicidade_divergencia_e_manifesto_invalido(self):
+        self.fixture([("fixture.txt", b"synthetic")])
+        manifest = Path(self.tmp.name) / "manifest.json"
+        a = {"codigo": "XPHB", "arquivo": str(self.path),
+             "sha256": hashlib.sha256(self.path.read_bytes()).hexdigest()}
+        for entries in ([], [a, a], [a, {**a, "codigo": "XMM"}],
+                        [{**a, "sha256": "0" * 64}],
+                        [{**a, "arquivo": "fixture.zip"}],
+                        [{**a, "codigo": "OTHER"}], [{**a, "extra": True}]):
+            with self.subTest(entries=entries):
+                manifest.write_text(json.dumps({"formato": "hub-triagem-privada/1.0", "arquivos": entries}))
+                with self.assertRaises(ValueError):
+                    m.preflight_lote(manifest)
+        manifest.write_text('{"formato":"a","formato":"b","arquivos":[]}')
+        with self.assertRaises(ValueError):
+            m.preflight_lote(manifest)
 
 if __name__ == "__main__":
     unittest.main()

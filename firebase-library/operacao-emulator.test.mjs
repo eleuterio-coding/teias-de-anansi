@@ -166,6 +166,38 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    await bc.close();
    const after=(await dados(x,pa)).estado,rs=after.fichas.find(f=>f.id===c.id).revisoes;assert.equal(rs.length,2);assert.deepEqual(rs[0].ficha,c.ficha);assert.equal(rs[1].ficha.recursos[0].atual,3);for(const k of ['entidades','inventario','progressao','conjuracao','trilhas','escolhas'])assert.deepEqual(rs[1].ficha[k],c.ficha[k]);assert.equal(rs[1].ficha.atributos.find(a=>a.id==='mesa-pv-atual').valor,'8');assert.deepEqual(rs[1].ficha.marcadores.map(m=>m.id),['m2']);assert.equal(after.sessoes.length,0);
   });
+  await t.test('reversão CAS do catálogo em cópia, histórico e 25 módulos preservados na readmissão sintética',async()=>{
+   const token=users[DM].token,b=await storage.backup(),before=await storage.op.consultarDados(token,A),g=before.catalogo.geracao,digest=before.projection.ultimo_digest;
+   await assert.rejects(storage.reverterFixture('biblioteca',g,digest),/cópia isolada/);
+   const copy=await abrirOperacaoFirebase({S,E,criar:true,instancia:'fixture-rollback',backupFixture:b});
+   try{
+    const initial=await copy.backup();
+    await assert.rejects(copy.reverterFixture('biblioteca',g-1,digest),/conflito de geração/);
+    await assert.rejects(copy.reverterFixture('biblioteca',g,'0'.repeat(64)),/alvo de reversão/);
+    await assert.rejects(copy.reverterFixture('regras_da_casa',g,digest),/cópia isolada/);
+    assert.deepEqual(await copy.backup(),initial);
+    const rev=await copy.reverterFixture('biblioteca',g,digest);assert.equal(rev.geracao,g+1);
+    const empty=await copy.op.consultarDados(token,A);assert.equal(empty.catalogo.itens.length,0);assert.equal(empty.projection.total,0);
+    assert.ok(empty.estado.contextos.every(v=>v.desatualizado));
+    assert.deepEqual(empty.estado.fichas,before.estado.fichas);
+    assert.deepEqual(empty.estado.sessoes.map(v=>v.estado),before.estado.sessoes.map(v=>v.estado));
+    await assert.rejects(copy.op.executar(token,A,empty.estado.geracao,{tipo:'sessao',id:'stale',contexto:'ctx'}),/Catálogo desatualizado/);
+    await assert.rejects(copy.op.consultarDados(users[PB].token,A),/negado/);
+    await assert.rejects(getDoc(doc(users[DM].db,'fixtureOperationalV1','fixture-rollback')),e=>e.code==='permission-denied');
+    const restored=await copy.registrarFixture(pacoteCombate(raw,{todosModulos:true}),docs,g+1);assert.equal(restored.geracao,g+2);
+    const after=await copy.op.consultarDados(token,A);
+    assert.deepEqual(after.catalogo.itens,before.catalogo.itens);
+    assert.equal(new Set(after.catalogo.itens.map(i=>i.modulo)).size,25);
+    assert.deepEqual(after.estado.fichas,before.estado.fichas);
+    assert.ok(after.estado.contextos.every(v=>v.desatualizado));
+    await copy.op.executar(token,A,after.estado.geracao,{tipo:'contexto',id:'ctx-rollback',escopo});
+    const final=await copy.op.consultarEstado(token,A);assert.equal(final.contextos.find(v=>v.id==='ctx-rollback').desatualizado,false);
+    const history=(await copy.backup()).dados.auditoria;
+    assert.deepEqual(history.slice(0,b.dados.auditoria.length),b.dados.auditoria);
+    assert.deepEqual(history.slice(b.dados.auditoria.length).map(v=>v.operacao),['conjunto.restaurar','biblioteca.reverter','biblioteca.registrar','operacao.contexto']);
+    assert.deepEqual(await storage.backup(),b);
+   }finally{await copy.fechar()}
+  });
   await t.test('armazenamento segmentado supera limite anterior, CAS entre adaptadores independentes e backup atômico',async()=>{
    const large=novaFicha(escopo,'Ficha ampla fictícia');large.progressao=Array.from({length:100},(_,i)=>({id:'p'+i,nome:'Registro '+i,patamar:'Manual',notas:'á'.repeat(1000),origem:'informado'}));
    for(let i=0;i<3;i++){const d=await storage.op.consultarEstado(users[DM].token,B);await storage.op.executar(users[DM].token,B,d.geracao,{tipo:'ficha',id:'ficha-ampla',contexto:'ctx-b',revisao_esperada:i,ficha:{...large,nome:'Ficha ampla '+i}})}
