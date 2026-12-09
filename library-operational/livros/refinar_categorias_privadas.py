@@ -1,9 +1,41 @@
-"""Somente mapeamento conservador de candidatos; não permite importação nem regras."""
+"""Mapeamento consultivo baseado exclusivamente em campos e vínculos internos dos ZIPs.
+
+Não admite livros, não atribui edições nem fontes normativas e não executa regras.
+"""
+import json
+
 TRADES = frozenset({'Trade Good', 'Trade Bar'})
 
 
-def resolver_extra(code, rec, tipos=None):
-    """Evidencias locais inequívocas, sem inferir por título ou ano do livro."""
+def catalogo_progressoes(archives):
+    """Liga featureType a M02/M03 apenas se um registro class/subclass o referenciar.
+
+    Divergência entre classe e subclasse permanece None e nunca é resolvida por palpite.
+    """
+    found = {}
+    for _code, archive in archives.items():
+        for line in archive.open('entidades-candidatas.jsonl'):
+            r = json.loads(line)
+            kind = r.get('category')
+            if kind not in ('class', 'subclass'):
+                continue
+            module = 'm02' if kind == 'class' else 'm03'
+            data = r.get('data', {})
+            for progression in data.get('optionalfeatureProgression', []) or []:
+                if not isinstance(progression, dict):
+                    continue
+                for token in progression.get('featureType', []) or []:
+                    if not isinstance(token, str) or not token:
+                        continue
+                    if token in found and found[token] != module:
+                        found[token] = None
+                    else:
+                        found.setdefault(token, module)
+    return found
+
+
+def resolver_extra(code, rec, tipos=None, progressoes=None):
+    """Retorna módulo e tipo de evidência; jamais classifica pelo nome traduzido."""
     cat = rec.get('category')
     data = rec.get('data', {})
     if not isinstance(data, dict):
@@ -17,6 +49,8 @@ def resolver_extra(code, rec, tipos=None):
             return 'm13', 'tipo_arreio_documentado'
         if label == 'Spellcasting Focus':
             return 'm11', 'tipo_foco_documentado'
+        if label == 'Shield':
+            return 'm09', 'tipo_escudo_documentado'
     if cat == 'optionalfeature':
         classes = set()
         for pre in data.get('prerequisite') or []:
@@ -29,6 +63,14 @@ def resolver_extra(code, rec, tipos=None):
                 classes.add(name.strip())
         if len(classes) == 1 and isinstance(data.get('featureType'), list) and data['featureType']:
             return 'm02', 'pre_requisito_classe_explicito'
-    if cat == 'boon' and rec.get('path') == 'data/cultsboons.json' and data.get('type') == 'Demonic' and code == 'MTF':
+        types = data.get('featureType')
+        if isinstance(types, list) and types and isinstance(progressoes, dict):
+            modules = {progressoes.get(token) for token in types if isinstance(token, str)}
+            if len(modules) == 1 and None not in modules:
+                value = modules.pop()
+                if value in ('m02', 'm03'):
+                    return value, 'progressao_classe_subclasse_no_pacote'
+    if (cat == 'boon' and rec.get('path') == 'data/cultsboons.json'
+            and data.get('type') == 'Demonic' and code == 'MTF'):
         return 'm23', 'boon_culto_com_caminho_explicito'
     return None, 'sem_correspondencia_univoca'
