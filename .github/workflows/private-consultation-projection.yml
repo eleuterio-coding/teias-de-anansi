@@ -1,0 +1,25 @@
+name: Private consultation projection (synthetic only)
+
+on:
+  push:
+    branches:
+      - dev/biblioteca-2.0
+      - dev/srd-5.2.1
+    paths:
+      - "contrato-livros/previa_consultiva_privada.py"
+      - "contrato-livros/test_previa_consultiva_privada.py"
+      - ".github/workflows/private-consultation-projection.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  projection-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate Python syntax and run synthetic isolated tests
+        run: |
+          python3 -m py_compile contrato-livros/previa_consultiva_privada.py contrato-livros/test_previa_consultiva_privada.py
+          python3 -m unittest discover -s contrato-livros -p 'test_previa_consultiva_privada.py' -v
