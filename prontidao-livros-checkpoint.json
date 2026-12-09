@@ -15,77 +15,88 @@
       "frente": "Autenticação e autorização por vínculos reais",
       "estado": "parcial",
       "evidencia": "O1 histórico, operational-fixture.rules, testes de perfis/revogação no demo e guard de rota; sessões NF/OF sintéticas.",
-      "criterio": "Definir visibilidade e política de campanha expressamente; testar perfil, vínculo, revogação e negações reais em ambiente autorizado."
+      "criterio": "Definir visibilidade e política de campanha expressamente; testar perfil, vínculo, revogação e negações reais em ambiente autorizado.",
+      "evidencia_atual_20261209": "Auth verificado no emulador; cookie rotativo, logout, revogação e negações; vínculos reais ainda pendentes."
     },
     {
       "prioridade": "P0",
       "frente": "Regras efetivas de backend",
       "estado": "parcial",
       "evidencia": "Modelo de emulador separado, não regras efetivamente publicadas; leitura da versão efetiva atual não realizada.",
-      "criterio": "Obter revisão efetiva, confrontar regras combinadas, IAM/Storage quando aplicáveis; testar autorização do escritor e leitura por vínculo."
+      "criterio": "Obter revisão efetiva, confrontar regras combinadas, IAM/Storage quando aplicáveis; testar autorização do escritor e leitura por vínculo.",
+      "evidencia_atual_20261209": "Firestore demo-only; regra de negação para cliente direto, estado e partes privados; regras efetivas e IAM reais não inspecionados."
     },
     {
       "prioridade": "P0",
       "frente": "Proveniência e integridade técnica dos arquivos personalizados",
       "estado": "aberto",
       "evidencia": "Declaração do responsável registrada em SOURCE-SCOPE.md (07/12/2026); approvedSources vazio; metadados históricos 5etools e divergências RC4 ainda requerem revisão técnica.",
-      "criterio": "Validar bytes efetivamente fornecidos, SHA-256, versão, idioma PT-BR, localizadores disponíveis, integridade, origem declarada e divergências; sem exigência de livro oficial ou gate de direitos; armazenamento privado e acesso autorizado."
+      "criterio": "Validar bytes efetivamente fornecidos, SHA-256, versão, idioma PT-BR, localizadores disponíveis, integridade, origem declarada e divergências; sem exigência de livro oficial ou gate de direitos; armazenamento privado e acesso autorizado.",
+      "evidencia_atual_20261209": "Bytes personalizados indisponíveis nesta sessão; nenhuma fonte admitida ou conteúdo real incorporado."
     },
     {
       "prioridade": "P0",
       "frente": "Contrato bilateral oficial",
       "estado": "parcial",
       "evidencia": "Sete arquivos contrato-livros idênticos; schema, validador, gerador Python sintético e testes. Idioma declarado não prova idioma do livro.",
-      "criterio": "Revisar especificação integral e exportação nativa do plugin; tipos específicos do recorte, relações entre pacotes/revisões, aceite explícito e controle de aprovação externo."
+      "criterio": "Revisar especificação integral e exportação nativa do plugin; tipos específicos do recorte, relações entre pacotes/revisões, aceite explícito e controle de aprovação externo.",
+      "evidencia_atual_20261209": "Contrato fixado bilateral e diffs no CI do checkpoint; exportação real não homologada."
     },
     {
       "prioridade": "P0",
       "frente": "Testes independentes das regras dos arquivos personalizados",
       "estado": "aberto",
       "evidencia": "Testes de transporte/estrutura e schema independente aprovados; fidelidade e execução dos arquivos personalizados ainda não validadas integralmente.",
-      "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real."
+      "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real.",
+      "evidencia_atual_20261209": "Testes experimentais anteriores verdes; oráculos independentes das fontes reais ainda ausentes."
     },
     {
       "prioridade": "P0",
       "frente": "Ponte confiável diagnóstico–persistência",
       "estado": "parcial",
       "evidencia": "store.mjs valida bytes e documento sintético, CAS, histórico, rollback; ponte legada diagnostic-bridge apenas metadados de diagnóstico.",
-      "criterio": "Admissão independente, escritor autorizado, persistência transacional privada e auditoria; nenhuma confiança em flag do cliente."
+      "criterio": "Admissão independente, escritor autorizado, persistência transacional privada e auditoria; nenhuma confiança em flag do cliente.",
+      "evidencia_atual_20261209": "Serviço HTTP, validação CAS, transação Firestore segmentada, backup/restauração e auditoria sintéticos; admissão real pendente."
     },
     {
       "prioridade": "P0",
       "frente": "Adaptador de produção/escritor confiável",
       "estado": "aberto",
       "evidencia": "createEmulatorStore demo-only; backend real inexistente para fluxo PT-BR; nenhuma mudança produção.",
-      "criterio": "Escolher backend confiável, políticas efetivas, revogação, auditoria, backup e rollback testados em homologação."
+      "criterio": "Escolher backend confiável, políticas efetivas, revogação, auditoria, backup e rollback testados em homologação.",
+      "evidencia_atual_20261209": "O adaptador falha fora dos emuladores; backend, IAM e políticas reais permanecem pendentes."
     },
     {
       "prioridade": "P1",
       "frente": "Consulta persistente de registros reais",
       "estado": "parcial",
       "evidencia": "Arquivo local reaberto; UI usa projeções estáticas, não consulta dinâmica; fichas e regras por aba, combate memória.",
-      "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada."
+      "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada.",
+      "evidencia_atual_20261209": "Consulta HTTP dinâmica, ficha e sessão persistentes com contexto/revisão, reconciliação confirmada, SQLite/Firestore isolados; projeção truncada acima de 100 identificada e corrigida no código da etapa 16, teste novo pendente."
     },
     {
       "prioridade": "P1",
       "frente": "Categorização, pesquisa, filtros, apresentação e inconsistências",
       "estado": "parcial",
       "evidencia": "25 módulos no candidato e filtros sintéticos; outros sistemas namespace provisório.",
-      "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade."
+      "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade.",
+      "evidencia_atual_20261209": "Taxonomia 25 módulos, filtros e interface já testados no checkpoint; nova matriz por módulo e páginas múltiplas pendente de CI."
     },
     {
       "prioridade": "P1",
       "frente": "Fidelidade documental e execução mecânica",
       "estado": "aberto",
       "evidencia": "Atributos/escolhas/PV/ataques manuais e regras consultivas; não existe ficha final ou execução validada em livro.",
-      "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação."
+      "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação.",
+      "evidencia_atual_20261209": "Progressão, inventário, conjuração, recursos e trilhas informados; reconciliação PV/recursos/marcadores; sem execução normativa homologada; RC03 +2/+1 preservado."
     },
     {
       "prioridade": "P1",
       "frente": "Mapeamento conservador XDMG (histórico)",
       "estado": "aberto",
       "evidencia": "Diagnóstico legado 3 candidatos de 2741; não constitui livro original, nem fonte admissível.",
-      "criterio": "Manter segregado; revisar o XDMG personalizado efetivamente fornecido se o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza."
+      "criterio": "Manter segregado; revisar o XDMG personalizado efetivamente fornecido se o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza.",
+      "evidencia_atual_20261209": "Diagnóstico legado segregado, sem nova fonte admissível."
     }
   ],
   "contagem": {
@@ -501,5 +512,268 @@
       }
     ],
     "historico": "Demais evidências e caminhos registrados em 01/12 são históricos; prevalece SOURCE-SCOPE.md de 07/12 para fonte personalizada."
+  },
+  "atualizacao_20261209": {
+    "etapa": 16,
+    "baseline": "854652eb854fb85e52fd858e81f4f9f7963310ee",
+    "validacoes_baseline": [
+      {
+        "run": 48113904636,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success"
+      },
+      {
+        "run": 48113904713,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success"
+      },
+      {
+        "run": 48113904581,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success"
+      },
+      {
+        "run": 48113904644,
+        "nome": "Library operational isolated",
+        "conclusao": "success"
+      }
+    ],
+    "escopo": "experimento isolado, não avaliação de fidelidade das fontes",
+    "achado": "A projeção /api/dados devolvia somente 100 itens mesmo com total maior; reunir páginas e verificar geração, total, digest, identidade e revisão; limite técnico 1000; filtros desconhecidos negados.",
+    "modulos": [
+      {
+        "id": "M01",
+        "nome": "Regras",
+        "integracao": "Consulta e vínculo consultivo RC; precedência normativa não aplicada",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M02",
+        "nome": "Classes",
+        "integracao": "Progressão e trilha adjudicada de classe; requisitos e multiclasse normativa pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M03",
+        "nome": "Subclasses",
+        "integracao": "Subclasse vinculada à trilha; elegibilidade não validada",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M04",
+        "nome": "Espécies",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M05",
+        "nome": "Antecedentes",
+        "integracao": "Referência consultiva; RC03 separado, distribuição livre +2/+1 sem concessão automática",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M06",
+        "nome": "Talentos",
+        "integracao": "Talentos vinculados à trilha; concessão e pré-requisitos pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M07",
+        "nome": "Maestrias de Arma",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M08",
+        "nome": "Monstros",
+        "integracao": "Vínculo consultivo de criatura ao combate; ficha estatística normativa pendente",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M09",
+        "nome": "Armaduras",
+        "integracao": "Inventário manual; CA normativa pendente",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M10",
+        "nome": "Armas",
+        "integracao": "Inventário e arma vinculada ao combate; ataque e dano informados",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M11",
+        "nome": "Equipamentos de Aventura",
+        "integracao": "Inventário e equipamento vinculado ao combate; efeitos pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M12",
+        "nome": "Ferramentas",
+        "integracao": "Inventário manual; proficiência e testes pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M13",
+        "nome": "Montarias e Veículos",
+        "integracao": "Inventário manual; mobilidade e capacidade pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M14",
+        "nome": "Comércio e Despesas",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M15",
+        "nome": "Bugigangas",
+        "integracao": "Inventário manual; sem efeitos automáticos",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M16",
+        "nome": "Itens Mágicos",
+        "integracao": "Inventário manual; efeitos e sintonização pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M17",
+        "nome": "Magias",
+        "integracao": "Progressão, associação de conjuração a recurso informado; capacidade, slots e efeitos normativos pendentes",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M18",
+        "nome": "Planos e Cosmologia",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M19",
+        "nome": "Grupos e Facções",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M20",
+        "nome": "Idiomas",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M21",
+        "nome": "Lendas & Personalidades",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M22",
+        "nome": "Locais & Assentamentos",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M23",
+        "nome": "Divindades, Religiões & Cultos",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M24",
+        "nome": "História & Cronologia",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      },
+      {
+        "id": "M25",
+        "nome": "Bastiões",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Inspeção estrutural; teste sintético individual de consulta paginada, escopo e revisão programado em firebase-library/operacao-emulator.test.mjs (CI pendente)",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false
+      }
+    ],
+    "testes_novos": "pendentes de execução CI; não contabilizados",
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "fontes_admitidas": 0,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumulação com conjunto 08"
+    }
   }
 }

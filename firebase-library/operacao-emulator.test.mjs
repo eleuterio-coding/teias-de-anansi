@@ -12,7 +12,8 @@ import {chromium} from 'playwright';
 import {S} from '../extractor-pinned/organizador-combate/src/schema.js';
 import {E} from '../extractor-pinned/organizador-combate/src/engine.js';
 import {pacoteCombate} from '../library-operational/combate/fixture.mjs';
-import {escopos,novaFicha} from '../library-operational/personagens/core.mjs';
+import {escopos,novaFicha,validarFicha,registrarItemInventario,registrarProgressaoVinculada,registrarTrilha,registrarConjuracao,registrarEscolhaRC03} from '../library-operational/personagens/core.mjs';
+import {taxonomia} from '../contrato-livros/validar.mjs';
 import {servirLaboratorio} from '../library-operational/remoto/servidor.mjs';
 import {A,B,DM,PA,PB,PC,manual,request,dados,cmd} from '../library-operational/remoto/harness.mjs';
 import {abrirOperacaoFirebase} from './operacao-emulator.mjs';
@@ -28,7 +29,7 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
   const gen=spawnSync('python3',['extractor-pinned/contrato-livros/gerar_fixture.py',f],{encoding:'utf8'});assert.equal(gen.status,0,gen.stderr);
   const raw=readFileSync(join(f,'pacote.json')),p=JSON.parse(raw),docs=new Map(p.fontes.map(x=>[x.id,readFileSync(join(f,x.id+'.bin'))]));
   const host=process.env.FIREBASE_AUTH_EMULATOR_HOST;try{delete process.env.FIREBASE_AUTH_EMULATOR_HOST;await assert.rejects(abrirOperacaoFirebase({S,E,criar:true}),/loopback/)}finally{process.env.FIREBASE_AUTH_EMULATOR_HOST=host}
-  storage=await abrirOperacaoFirebase({S,E,criar:true});await storage.registrarFixture(pacoteCombate(raw),docs,0);
+  storage=await abrirOperacaoFirebase({S,E,criar:true});await storage.registrarFixture(pacoteCombate(raw,{todosModulos:true}),docs,0);
   http=await servirLaboratorio(process.env.REMOTO_STAGE,storage.op,{firebase:true});const x={get http(){return http}};
   const senha='Fixture-'+randomUUID();
   async function client(uid=null,inscrever=false){
@@ -42,7 +43,7 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    const r=await fetch(http.origin+'/api/'+path,{method:'POST',headers:{'content-type':'application/json',origin,...(cookie?{cookie:cookie.name+'='+cookie.value}:{})},body:JSON.stringify({idToken:token,...extra})});
    const header=r.headers.get('set-cookie');return {status:r.status,body:await r.json(),header,cookie:header?{name:'hub_fixture',value:header.split(';')[0].slice(12),url:http.origin,httpOnly:true,sameSite:'Strict'}:null};
   }
-  let dm,pa,pb,pc;const users={};let c,escopo,catalogo;
+  let dm,pa,pb,pc;const users={};let c,escopo,catalogo,matriz;
   await t.test('identidade verificada, sem cookie, conta desconhecida, origem e papel forjado negados',async()=>{
    assert.throws(()=>http.emitir(DM),/desativado/);
    for(const uid of [DM,PA,PB,PC]){await storage.provisionarFixture(uid,senha);users[uid]=await client(uid)}
@@ -72,13 +73,40 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    assert.equal((await exchange(renew,http.origin,{},'firebase-renovar',fresh.cookie)).status,401);
    users[PC].token=renew;pc=(await exchange(renew)).cookie;assert.ok(pc);
   });
+  await t.test('Matriz de 25 módulos: catálogo integral, paginação autenticada, escopo e revisão de ficha',async mt=>{
+   const d=await dados(x,dm);catalogo=d.catalogo;escopo=escopos(catalogo).find(v=>v.sistema==='dnd5e'&&v.edicao==='2024');
+   assert.ok(d.projection.total>100);assert.equal(d.projection.itens.length,d.projection.total);
+   const pares=itens=>itens.map(v=>v.id+':'+v.revisao).sort();
+   assert.deepEqual(pares(d.projection.itens),pares(catalogo.itens));
+   matriz=new Map();
+   for(const m of taxonomia.modulos)await mt.test(m.id+' '+m.nome,async()=>{
+    const modulo=m.id.toLowerCase(),filtros={sistema:escopo.sistema,edicao:escopo.edicao,modulo,limite:2};
+    const [a,b]=await Promise.all([0,2].map(offset=>request(x,pa,'consulta',{campanha:A,filtros:{...filtros,offset}})));
+    assert.equal(a.status,200,JSON.stringify(a.body));assert.equal(b.status,200,JSON.stringify(b.body));
+    assert.equal(a.body.total,b.body.total);assert.ok(a.body.total>=4);
+    const rows=[...a.body.itens,...b.body.itens];assert.equal(rows.length,4);assert.equal(new Set(rows.map(v=>v.id)).size,4);
+    assert.ok(rows.every(v=>v.modulo===modulo&&v.sistema===escopo.sistema&&v.edicao===escopo.edicao&&v.bloquear_importacao===true));
+    const item=catalogo.itens.find(v=>v.modulo===modulo&&v.nome==='Módulo fictício '+m.id+' 4');
+    assert.ok(item);const r={id:item.id,revisao:item.revisao};matriz.set(modulo,r);
+    const f=novaFicha(escopo,'Matriz '+m.id);f.entidades=[r];assert.doesNotThrow(()=>validarFicha(f,catalogo));
+    assert.throws(()=>validarFicha({...f,entidades:[{...r,revisao:'0'.repeat(64)}]},catalogo),/Revisão/);
+   });
+   assert.equal(matriz.size,25);
+   assert.equal((await request(x,pa,'consulta',{campanha:A,filtros:{papel:'dm'}})).status,400);
+  });
   await t.test('fichas e campanhas isoladas; CAS concorrente sem sobrescrita',async()=>{
    const d=await dados(x,dm);catalogo=d.catalogo;escopo=escopos(catalogo).find(v=>v.edicao==='2024');
    await cmd(x,dm,{tipo:'contexto',id:'ctx',escopo});await cmd(x,dm,{tipo:'contexto',id:'ctx-b',escopo},B);
    const i=catalogo.itens.find(v=>v.modulo==='m06'&&v.edicao==='2024');
    const ficha=nome=>{const f=novaFicha(escopo,nome);f.entidades=[{id:i.id,revisao:i.revisao}];return f};
    c={tipo:'ficha',id:'ficha-recon',contexto:'ctx',revisao_esperada:0,ficha:ficha('Ficha Firebase')};
+   c.ficha.entidades=[...matriz.values()];
+   for(const m of ['m09','m10','m11','m12','m13','m15','m16'])c.ficha=registrarItemInventario(c.ficha,catalogo,{id:'inv-'+m,nome:'Ficha',quantidade:'1',referencia:matriz.get(m)});
+   for(const m of ['m02','m03','m06','m17'])c.ficha=registrarProgressaoVinculada(c.ficha,catalogo,{id:'prog-'+m,patamar:'Manual',notas:'Fixture',referencia:matriz.get(m)});
+   c.ficha=registrarEscolhaRC03(c.ficha,catalogo,{mais2:'Força',mais1:'Destreza'});
    c.ficha.recursos=[{id:'r',nome:'Contador fictício',atual:1,maximo:4,origem:'informado'}];
+   c.ficha=registrarConjuracao(c.ficha,catalogo,{progressao_id:'prog-m17',recurso_id:'r'});
+   c.ficha=registrarTrilha(c.ficha,catalogo,{classe_id:'prog-m02',nivel:'2',subclasse_id:'prog-m03',talentos_ids:['prog-m06'],recursos_ids:['r']});
    c.ficha.marcadores=[{id:'m1',nome:'Condição fictícia',tipo:'condicao',descricao:'Nota',origem:'informado'}];
    await cmd(x,pa,c);
    assert.equal((await dados(x,pc)).estado.fichas.length,0);assert.equal((await dados(x,pb,B)).estado.fichas.length,0);assert.equal((await request(x,pb,'dados',{campanha:A})).status,403);
@@ -104,7 +132,7 @@ test('Auth + Firestore reais no emulador: operações privadas e reconciliação
    const pr=area.getByRole('region',{name:'Reconciliação pós-combate'});await pr.getByRole('button',{name:'Conferir prévia da reconciliação',exact:true}).click();await visible(pr.getByText('1/4 → 3/4',{exact:true}));
    await pr.getByRole('button',{name:'Confirmar reconciliação e criar revisão',exact:true}).click();await visible(pr.getByText('Reconciliação concluída · Revisão 1 → 2',{exact:true}));
    await bc.close();
-   const after=(await dados(x,pa)).estado,rs=after.fichas.find(f=>f.id===c.id).revisoes;assert.equal(rs.length,2);assert.deepEqual(rs[0].ficha,c.ficha);assert.equal(rs[1].ficha.recursos[0].atual,3);assert.equal(rs[1].ficha.atributos.find(a=>a.id==='mesa-pv-atual').valor,'8');assert.deepEqual(rs[1].ficha.marcadores.map(m=>m.id),['m2']);assert.equal(after.sessoes.length,0);
+   const after=(await dados(x,pa)).estado,rs=after.fichas.find(f=>f.id===c.id).revisoes;assert.equal(rs.length,2);assert.deepEqual(rs[0].ficha,c.ficha);assert.equal(rs[1].ficha.recursos[0].atual,3);for(const k of ['entidades','inventario','progressao','conjuracao','trilhas','escolhas'])assert.deepEqual(rs[1].ficha[k],c.ficha[k]);assert.equal(rs[1].ficha.atributos.find(a=>a.id==='mesa-pv-atual').valor,'8');assert.deepEqual(rs[1].ficha.marcadores.map(m=>m.id),['m2']);assert.equal(after.sessoes.length,0);
   });
   await t.test('armazenamento segmentado supera limite anterior, CAS entre adaptadores independentes e backup atômico',async()=>{
    const large=novaFicha(escopo,'Ficha ampla fictícia');large.progressao=Array.from({length:100},(_,i)=>({id:'p'+i,nome:'Registro '+i,patamar:'Manual',notas:'á'.repeat(1000),origem:'informado'}));

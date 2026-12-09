@@ -132,7 +132,7 @@ export function abrirOperacao(diretorio,{biblioteca,S,E,criar=false}){
    const ev={uid,campanha,cmd,geracao_catalogo:c.geracao};apply(s,ev,api,eventos.length);const next=[...eventos,ev],bytes=JSON.stringify(envelope(next));check(Buffer.byteLength(bytes)<=limite,'Limite de armazenamento');temp=join(dir,'.tmp-'+randomUUID());writeFileSync(temp,bytes,{mode:0o600,flag:'wx',flush:true});renameSync(temp,path);temp=null;return {geracao:next.length,homologado:false,bloquear_importacao:true}
   }finally{if(temp)rmSync(temp,{force:true});rmdirSync(lock)}
  }
- function consultarCatalogo(token,campanha,filtros={}){const {s}=read();membro(s,auth(token),campanha);check(!Object.hasOwn(filtros,'camada')||filtros.camada==='biblioteca','Camada privada separada');return biblioteca.consulta({...filtros,camada:'biblioteca'})}
+ function consultarCatalogo(token,campanha,filtros={}){const {s}=read();membro(s,auth(token),campanha);check(filtros&&typeof filtros==='object'&&!Array.isArray(filtros)&&Object.keys(filtros).every(k=>['camada','sistema','edicao','publicacao','modulo','busca','offset','limite'].includes(k)),'Filtros não autorizados');check(!Object.hasOwn(filtros,'camada')||filtros.camada==='biblioteca','Camada privada separada');return biblioteca.consulta({...filtros,camada:'biblioteca'})}
  function consultarEstado(token,campanha){
   const {s,eventos}=read(),m=membro(s,auth(token),campanha),geracao_catalogo=biblioteca.catalogoCriacao().geracao;
   return clone({geracao:eventos.length,geracao_catalogo,contextos:s.contextos.filter(x=>x.campanha===campanha).map(x=>({id:x.id,meta:meta(x),desatualizado:x.catalogo.geracao!==geracao_catalogo,regras:consultar(x.regras,x.catalogo,{campanha,...x.escopo}).filter(r=>m.papel==='dm'||r.ativa).map(r=>m.papel==='dm'?r:{id:r.id,atual:r.atual,ativa:true,aplicada:false})})),fichas:s.fichas.filter(f=>f.campanha===campanha&&(m.papel==='dm'||f.dono===m.uid)),sessoes:m.papel==='dm'?s.sessoes.filter(b=>b.campanha===campanha).map(b=>{const x=ctx(s,campanha,b.contexto);return {...b,resumo:api.resumo(b.estado,x.catalogo),previas_reconciliacao:b.transferencias.map(t=>{
@@ -140,7 +140,19 @@ export function abrirOperacao(diretorio,{biblioteca,S,E,criar=false}){
    catch(e){return {combatente:t.combatente,bloqueio:e.message}}
   })}}):[],homologado:false,bloquear_importacao:true});
  }
- function consultarDados(token,campanha){const estado=consultarEstado(token,campanha),catalogo=biblioteca.catalogoCriacao(),projection=consultarCatalogo(token,campanha,{limite:100});check(estado.geracao_catalogo===catalogo.geracao&&projection.geracao===catalogo.geracao&&projection.total===catalogo.itens.length,'Catálogo mudou ou excede limite de laboratório');return {estado,catalogo,projection}}
+ function consultarDados(token,campanha){
+  const estado=consultarEstado(token,campanha),catalogo=biblioteca.catalogoCriacao(),projection=consultarCatalogo(token,campanha,{limite:100});
+  const consistente=p=>p.geracao===catalogo.geracao&&p.total===catalogo.itens.length&&p.ultimo_digest===projection.ultimo_digest;
+  check(estado.geracao_catalogo===catalogo.geracao&&consistente(projection)&&projection.total<=1000,'Catálogo mudou ou excede limite de laboratório');
+  const itens=[...projection.itens];
+  for(let offset=100;offset<projection.total;offset+=100){
+   const pagina=consultarCatalogo(token,campanha,{limite:100,offset});
+   check(consistente(pagina)&&pagina.itens.length===Math.min(100,projection.total-offset),'Catálogo mudou durante a paginação');itens.push(...pagina.itens);
+  }
+  const revisoes=new Map(catalogo.itens.map(i=>[i.id,i.revisao]));
+  check(itens.length===projection.total&&new Set(itens.map(i=>i.id)).size===itens.length&&itens.every(i=>revisoes.get(i.id)===i.revisao),'Projeção incompleta ou inconsistente');
+  return {estado,catalogo,projection:{...projection,itens}};
+ }
  function consultarHistorico(token,campanha,filtro){
   exact(filtro,['tipo','offset','limite']);const {tipo,offset,limite}=filtro;
   check(['catalogo','fichas','regras','combate','operacoes'].includes(tipo)&&Number.isSafeInteger(offset)&&offset>=0&&Number.isSafeInteger(limite)&&limite>=1&&limite<=10,'Filtro de histórico inválido');
