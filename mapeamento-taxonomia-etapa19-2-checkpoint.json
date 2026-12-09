@@ -1,0 +1,74 @@
+{
+  "formato": "hub-mapeamento-historico-etapa19-2/1.0",
+  "data": "2026-12-09",
+  "estado": "mapeamento_conservador_estrutural_sem_importacao",
+  "base": "contrato-livros/taxonomia.json M01-M25, pacote privado entidades-candidatas.jsonl",
+  "total": 4403,
+  "categorias": 37,
+  "campos_estruturais_ausentes": 0,
+  "candidatos_pelo_nome_da_categoria": 2874,
+  "pendentes_revisao_individual": 1529,
+  "livros": [
+    {
+      "codigo": "XPHB",
+      "total": 1679,
+      "candidatos": 1188,
+      "pendentes": 491
+    },
+    {
+      "codigo": "XDMG",
+      "total": 764,
+      "candidatos": 30,
+      "pendentes": 734
+    },
+    {
+      "codigo": "XMM",
+      "total": 542,
+      "candidatos": 518,
+      "pendentes": 24
+    },
+    {
+      "codigo": "XGE",
+      "total": 505,
+      "candidatos": 402,
+      "pendentes": 103
+    },
+    {
+      "codigo": "TCE",
+      "total": 625,
+      "candidatos": 479,
+      "pendentes": 146
+    },
+    {
+      "codigo": "MTF",
+      "total": 288,
+      "candidatos": 257,
+      "pendentes": 31
+    }
+  ],
+  "mapeamento_candidato_por_categoria": {
+    "class": "M02",
+    "classFeature": "M02",
+    "subclass": "M03",
+    "subclassFeature": "M03",
+    "race": "M04",
+    "subrace": "M04",
+    "background": "M05",
+    "feat": "M06",
+    "itemMastery": "M07",
+    "monster": "M08",
+    "vehicle": "M13",
+    "spell": "M17",
+    "language": "M20",
+    "deity": "M23",
+    "cult": "M23"
+  },
+  "resultado": "nenhuma entidade individual foi aprovada, importada ou publicada",
+  "proibicoes": {
+    "associacao_automatica_a_modulo_final": true,
+    "regra_automatica": true,
+    "gravacao_persistente": true,
+    "publicacao_de_payload": true
+  },
+  "proxima_acao": "Revisar categorias ambiguas e compatibilidade do esquema interno com contrato-livros/1.0 em ambiente isolado; validar regras em camada separada."
+}
