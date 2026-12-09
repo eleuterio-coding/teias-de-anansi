@@ -16,7 +16,8 @@
       "estado": "parcial",
       "evidencia": "O1 histórico, operational-fixture.rules, testes de perfis/revogação no demo e guard de rota; sessões NF/OF sintéticas.",
       "criterio": "Definir visibilidade e política de campanha expressamente; testar perfil, vínculo, revogação e negações reais em ambiente autorizado.",
-      "evidencia_atual_20261209": "Auth verificado no emulador; cookie rotativo, logout, revogação e negações; vínculos reais ainda pendentes."
+      "evidencia_atual_20261209": "Auth verificado no emulador; cookie rotativo, logout, revogação e negações; vínculos reais ainda pendentes.",
+      "evidencia_etapa17_20261209": "Login sobre cookie ativo protegido contra sucessores concorrentes; cookie obsoleto recusado; revogação e isolamento emulados; vínculos reais pendentes. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P0",
@@ -24,7 +25,8 @@
       "estado": "parcial",
       "evidencia": "Modelo de emulador separado, não regras efetivamente publicadas; leitura da versão efetiva atual não realizada.",
       "criterio": "Obter revisão efetiva, confrontar regras combinadas, IAM/Storage quando aplicáveis; testar autorização do escritor e leitura por vínculo.",
-      "evidencia_atual_20261209": "Firestore demo-only; regra de negação para cliente direto, estado e partes privados; regras efetivas e IAM reais não inspecionados."
+      "evidencia_atual_20261209": "Firestore demo-only; regra de negação para cliente direto, estado e partes privados; regras efetivas e IAM reais não inspecionados.",
+      "evidencia_etapa17_20261209": "Negação cliente Firestore, perfis e permissão de migração legada v1→v2 comprovados no emulador; regras efetivas/IAM reais não inspecionados. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P0",
@@ -32,7 +34,8 @@
       "estado": "aberto",
       "evidencia": "Declaração do responsável registrada em SOURCE-SCOPE.md (07/12/2026); approvedSources vazio; metadados históricos 5etools e divergências RC4 ainda requerem revisão técnica.",
       "criterio": "Validar bytes efetivamente fornecidos, SHA-256, versão, idioma PT-BR, localizadores disponíveis, integridade, origem declarada e divergências; sem exigência de livro oficial ou gate de direitos; armazenamento privado e acesso autorizado.",
-      "evidencia_atual_20261209": "Bytes personalizados indisponíveis nesta sessão; nenhuma fonte admitida ou conteúdo real incorporado."
+      "evidencia_atual_20261209": "Bytes personalizados indisponíveis nesta sessão; nenhuma fonte admitida ou conteúdo real incorporado.",
+      "evidencia_etapa17_20261209": "Triagem ZIP externa privada verifica SHA-256/CRC/limites e entradas perigosas; 5 testes sintéticos, nenhum arquivo personalizado disponível/admitido; versão/idioma/localizadores e origem técnica ainda pendentes. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P0",
@@ -48,7 +51,8 @@
       "estado": "aberto",
       "evidencia": "Testes de transporte/estrutura e schema independente aprovados; fidelidade e execução dos arquivos personalizados ainda não validadas integralmente.",
       "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real.",
-      "evidencia_atual_20261209": "Testes experimentais anteriores verdes; oráculos independentes das fontes reais ainda ausentes."
+      "evidencia_atual_20261209": "Testes experimentais anteriores verdes; oráculos independentes das fontes reais ainda ausentes.",
+      "evidencia_etapa17_20261209": "Oráculo independente de saldo manual, limites, desfazer, recuperação e reconciliação aprovado. Não substitui oráculos normativos derivados dos arquivos personalizados. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P0",
@@ -56,7 +60,8 @@
       "estado": "parcial",
       "evidencia": "store.mjs valida bytes e documento sintético, CAS, histórico, rollback; ponte legada diagnostic-bridge apenas metadados de diagnóstico.",
       "criterio": "Admissão independente, escritor autorizado, persistência transacional privada e auditoria; nenhuma confiança em flag do cliente.",
-      "evidencia_atual_20261209": "Serviço HTTP, validação CAS, transação Firestore segmentada, backup/restauração e auditoria sintéticos; admissão real pendente."
+      "evidencia_atual_20261209": "Serviço HTTP, validação CAS, transação Firestore segmentada, backup/restauração e auditoria sintéticos; admissão real pendente.",
+      "evidencia_etapa17_20261209": "Migração v1→v2 confirmada apenas após escrita autorizada em instância descartável; original intacto, teste 35/35; admissão independente real pendente. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P0",
@@ -72,7 +77,8 @@
       "estado": "parcial",
       "evidencia": "Arquivo local reaberto; UI usa projeções estáticas, não consulta dinâmica; fichas e regras por aba, combate memória.",
       "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada.",
-      "evidencia_atual_20261209": "Consulta HTTP dinâmica, ficha e sessão persistentes com contexto/revisão, reconciliação confirmada, SQLite/Firestore isolados; projeção truncada acima de 100 identificada e corrigida no código da etapa 16, teste integrado aprovado: projeção integral acima de 100, identidades e revisões conferidas."
+      "evidencia_atual_20261209": "Consulta HTTP dinâmica, ficha e sessão persistentes com contexto/revisão, reconciliação confirmada, SQLite/Firestore isolados; projeção truncada acima de 100 identificada e corrigida no código da etapa 16, teste integrado aprovado: projeção integral acima de 100, identidades e revisões conferidas.",
+      "evidencia_etapa17_20261209": "25/25 módulos novamente testados; transferência duplicada rejeitada sem mutação, leitura de históricos legados preservada; registros reais não admitidos. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P1",
@@ -80,7 +86,8 @@
       "estado": "parcial",
       "evidencia": "25 módulos no candidato e filtros sintéticos; outros sistemas namespace provisório.",
       "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade.",
-      "evidencia_atual_20261209": "Taxonomia 25 módulos, filtros e interface já testados no checkpoint; nova matriz 25/25 aprovada em consulta autenticada e revisões, run 48306245480."
+      "evidencia_atual_20261209": "Taxonomia 25 módulos, filtros e interface já testados no checkpoint; nova matriz 25/25 aprovada em consulta autenticada e revisões, run 48306245480.",
+      "evidencia_etapa17_20261209": "25/25 consulta/revisão por módulo e regressão de interface aprovadas em laboratório; dados reais e acessibilidade completa pendentes. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P1",
@@ -88,7 +95,8 @@
       "estado": "aberto",
       "evidencia": "Atributos/escolhas/PV/ataques manuais e regras consultivas; não existe ficha final ou execução validada em livro.",
       "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação.",
-      "evidencia_atual_20261209": "Progressão, inventário, conjuração, recursos e trilhas informados; reconciliação PV/recursos/marcadores; sem execução normativa homologada; RC03 +2/+1 preservado. A ficha integrada com 25 vínculos, sete categorias de inventário, quatro categorias de progressão, trilha, conjuração e RC03 permaneceu íntegra após reconciliação; run 48306245480."
+      "evidencia_atual_20261209": "Progressão, inventário, conjuração, recursos e trilhas informados; reconciliação PV/recursos/marcadores; sem execução normativa homologada; RC03 +2/+1 preservado. A ficha integrada com 25 vínculos, sete categorias de inventário, quatro categorias de progressão, trilha, conjuração e RC03 permaneceu íntegra após reconciliação; run 48306245480.",
+      "evidencia_etapa17_20261209": "Oráculo de contador manual aprovado e 25 vínculos preservados; nenhuma execução normativa ativada; RC03 preservado. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8."
     },
     {
       "prioridade": "P1",
@@ -908,7 +916,8 @@
       "admitidas": 0,
       "motivo": "Nenhum arquivo personalizado disponível entre os arquivos do projeto nesta sessão; não buscar substitutos.",
       "triagem": "library-operational/livros/preflight_privado.py: ZIP privado externo explicitamente indicado, SHA-256, CRC, limites, entradas inseguras/duplicadas; somente metadados; não admite nem homologa.",
-      "validacao_documental": "pendente"
+      "validacao_documental": "pendente",
+      "triagem_validada_sinteticamente": true
     },
     "achados": [
       {
@@ -930,10 +939,38 @@
     ],
     "modulos": {
       "cobertura_baseline": 25,
-      "cobertura_retestada": "pendente",
+      "cobertura_retestada": 25,
       "normativa_homologada": 0
     },
-    "testes": "CI pendente",
+    "testes": {
+      "estruturais": {
+        "total": 107,
+        "pass": 107,
+        "fail": 0,
+        "run": 48308889008,
+        "job": 148320449938
+      },
+      "firebase": {
+        "total": 35,
+        "pass": 35,
+        "fail": 0,
+        "run": 48308888967,
+        "job": 148320449747,
+        "nota": "Inclui suíte pai e subtestes de 25 módulos"
+      },
+      "triagem_zip": {
+        "total": 5,
+        "pass": 5,
+        "run": 48308888967,
+        "job": 148320449440,
+        "escopo": "ZIPs exclusivamente sintéticos, seis códigos"
+      },
+      "biblioteca": {
+        "run": 48308674424,
+        "conclusao": "success",
+        "commit": "75aabaf2a925c818c8b1fba6c22283806a5180b0"
+      }
+    },
     "preservacao": {
       "homologado": false,
       "bloquear_importacao": true,
@@ -944,6 +981,83 @@
         "aberto": 5,
         "encerrado": 0
       }
-    }
+    },
+    "commit_implementacao": "75aabaf2a925c818c8b1fba6c22283806a5180b0",
+    "commit_testado": "5d5568b201f2f47a6397db7ac2eda354fb132ea8",
+    "incidente_ci": {
+      "commit": "75aabaf2a925c818c8b1fba6c22283806a5180b0",
+      "runs_falhos": [
+        48308675201,
+        48308674283
+      ],
+      "causa": "A proteção duplicidade precedia validação de contexto/Regras da Casa; correção preserva ordem, verifica após apply e antes da gravação.",
+      "corrigido_no": "5d5568b201f2f47a6397db7ac2eda354fb132ea8",
+      "regressao_aprovada": true
+    },
+    "validacoes": [
+      {
+        "run": 48308889075,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449252,
+            "nome": "scope",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48308889008,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449938,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48308888984,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449491,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48308888967,
+        "nome": "Library operational isolated",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449440,
+            "nome": "regression",
+            "conclusao": "success"
+          },
+          {
+            "id": 148320449479,
+            "nome": "firestore-emulator",
+            "conclusao": "success"
+          },
+          {
+            "id": 148320449531,
+            "nome": "browser-isolated",
+            "conclusao": "success"
+          },
+          {
+            "id": 148320449747,
+            "nome": "firebase-operacao",
+            "conclusao": "success"
+          }
+        ]
+      }
+    ]
   }
 }
