@@ -1,6 +1,6 @@
 """Testes sintéticos de classificação. Não inclui texto nem dados de livros."""
 import unittest
-from refinar_categorias_privadas import resolver_extra
+from refinar_categorias_privadas import resolver_extra, catalogo_progressoes
 from previa_consultiva_privada import projetar_registro
 
 
@@ -32,6 +32,29 @@ class RefinamentoTest(unittest.TestCase):
         self.assertEqual(resolver_extra('MTF',record)[0],'m23')
         self.assertIsNone(resolver_extra('XDMG',record)[0])
         self.assertIsNone(resolver_extra('MTF',{**record,'path':'data/other.json'})[0])
+
+    def test_progressao_documental_distinge_classe_subclasse(self):
+        a=self.record('optionalfeature',{'featureType':['AI']})
+        self.assertEqual(resolver_extra('TCE',a,{}, {'AI':'m02'})[0],'m02')
+        b=self.record('optionalfeature',{'featureType':['AS']})
+        self.assertEqual(resolver_extra('XGE',b,{}, {'AS':'m03'})[0],'m03')
+        self.assertIsNone(resolver_extra('XGE',b,{}, {'AS':None})[0])
+        b['data']['featureType']=['AS','UNKNOWN']
+        self.assertIsNone(resolver_extra('XGE',b,{}, {'AS':'m03'})[0])
+
+    def test_integracao_consultiva_de_progressao_sem_importacao(self):
+        record={'id':'data/fiction.json#/optionalfeature/0','path':'data/fiction.json',
+                'pointer':'/optionalfeature/0','category':'optionalfeature',
+                'data':{'name':'Fictional progression feature','featureType':['MV:B']},
+                'partition':'entidade_candidata','selection':'teste_sintetico'}
+        p,issue=projetar_registro('XPHB',record,{}, {'MV:B':'m03'})
+        self.assertIsNone(issue)
+        self.assertEqual(p['item_candidato']['identidade']['modulo'],'m03')
+        self.assertEqual(p['evidencia_modulo'],'progressao_classe_subclasse_no_pacote')
+        self.assertIsNone(p['item_candidato']['compatibilidade']['edicao'])
+        self.assertFalse(p['valido_contrato_oficial'])
+        self.assertTrue(p['bloquear_importacao'])
+        self.assertIn('rc4_bloqueado',p['item_candidato']['controle']['pendencias'])
 
     def test_unknown_stays_unknown(self):
         for category in ('reward','object','itemProperty','itemType','table'):
