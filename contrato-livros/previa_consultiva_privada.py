@@ -131,7 +131,7 @@ def projetar_registro(code, record):
 def validar_destinos_privados(saida, resumo):
     # Resolve symlinks e '..', e impede que um caminho lexical /mnt/data/..
     # grave fora do diretorio privado. Nao segue symlink de arquivo preexistente.
-    private_root = Path("/mnt/data").resolve(strict=True)
+    private_root = Path("/mnt/data").resolve(strict=False)
     outputs = [Path(s).resolve(strict=False) for s in (saida, resumo)]
     if outputs[0] == outputs[1] or any(x.exists() for x in outputs):
         raise ValueError("Destino preexistente ou duplicado")
