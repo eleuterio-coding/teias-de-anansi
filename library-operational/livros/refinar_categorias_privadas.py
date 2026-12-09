@@ -51,6 +51,15 @@ def resolver_extra(code, rec, tipos=None, progressoes=None):
             return 'm11', 'tipo_foco_documentado'
         if label == 'Shield':
             return 'm09', 'tipo_escudo_documentado'
+    # Tipos explicitamente associados a itens mágicos e raridade declarada. Não
+    # converter tipos auxiliares, artefatos sem fonte ou itens sem raridade.
+    if cat in ("item", "itemGroup") and code == "XDMG" and isinstance(tipos, dict):
+        raw = data.get("type")
+        label = tipos.get(raw) if isinstance(raw, str) else None
+        if (label in {"Potion", "Scroll", "Ring"}
+                and data.get("source") == "XDMG"
+                and data.get("rarity") in {"uncommon", "rare", "very rare", "legendary", "varies"}):
+            return "m16", "tipo_item_magico_e_raridade_explicitos"
     if cat == 'optionalfeature':
         classes = set()
         for pre in data.get('prerequisite') or []:
