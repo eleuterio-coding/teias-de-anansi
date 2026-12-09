@@ -36,7 +36,19 @@ class ProjecaoConsultivaTest(unittest.TestCase):
         self.assertEqual(projetar_registro("XPHB", self.registro("item")),
                          (None, "categoria_sem_modulo_inequivoco"))
         self.assertEqual(projetar_registro("XPHB", self.registro("facility")),
-                         (None, "categoria_sem_modulo_inequivoco"))
+                         (None, "bastiao_escopo_incompativel"))
+
+    def test_bastiao_xdmg_com_escopo_confirmado(self):
+        r = self.registro("facility")
+        r.update(path="data/bastions.json", pointer="/facility/0",
+                 id="data/bastions.json#/facility/0")
+        r["data"]["source"] = "XDMG"
+        projected, issue = projetar_registro("XDMG", r)
+        self.assertIsNone(issue)
+        self.assertEqual(projected["item_candidato"]["identidade"]["modulo"], "m25")
+        self.assertTrue(projected["bloquear_importacao"])
+        r["data"]["source"] = "ANOTHER"
+        self.assertEqual(projetar_registro("XDMG", r)[1], "bastiao_escopo_incompativel")
 
     def test_nome_ausente_ou_estrutura_adulterada(self):
         self.assertEqual(projetar_registro("XPHB", self.registro(name=""))[1], "nome_ausente")
