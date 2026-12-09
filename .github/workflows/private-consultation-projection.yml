@@ -8,6 +8,8 @@ on:
     paths:
       - "library-operational/livros/previa_consultiva_privada.py"
       - "library-operational/livros/test_previa_consultiva_privada.py"
+      - "library-operational/livros/consultar_previa_privada.py"
+      - "library-operational/livros/test_consulta_privada.py"
       - ".github/workflows/private-consultation-projection.yml"
   workflow_dispatch:
 
@@ -21,5 +23,5 @@ jobs:
       - uses: actions/checkout@v5
       - name: Validate Python syntax and run synthetic isolated tests
         run: |
-          python3 -m py_compile library-operational/livros/previa_consultiva_privada.py library-operational/livros/test_previa_consultiva_privada.py
-          python3 -m unittest discover -s library-operational/livros -p 'test_previa_consultiva_privada.py' -v
+          python3 -m py_compile library-operational/livros/previa_consultiva_privada.py library-operational/livros/test_previa_consultiva_privada.py library-operational/livros/consultar_previa_privada.py library-operational/livros/test_consulta_privada.py
+          python3 -m unittest discover -s library-operational/livros -p 'test_*privada.py' -v
