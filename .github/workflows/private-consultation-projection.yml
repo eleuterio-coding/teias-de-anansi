@@ -16,6 +16,8 @@ on:
       - "library-operational/livros/test_segmentacao_privada.py"
       - "library-operational/livros/auditar_vinculos_privados.py"
       - "library-operational/livros/test_vinculos_privados.py"
+      - "library-operational/livros/reconciliar_reimpressoes_privadas.py"
+      - "library-operational/livros/test_reimpressoes_privadas.py"
       - "library-operational/consulta-modulos-isolada.mjs"
       - "library-operational/indice-consultivo-isolado.mjs"
       - "tests/consulta-modulos-isolada.test.mjs"
