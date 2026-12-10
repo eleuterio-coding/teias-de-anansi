@@ -1,0 +1,17 @@
+name: User-supplied books scope guard
+on:
+  push:
+    branches: [dev/biblioteca-2.0]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node tests/source-policy-check.mjs
+      - run: node --test tests/publicacao-gate.test.mjs

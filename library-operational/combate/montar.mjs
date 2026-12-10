@@ -1,0 +1,17 @@
+import {readFile,writeFile,cp,mkdir} from 'node:fs/promises';
+import {resolve,join,sep} from 'node:path';
+import assert from 'node:assert/strict';
+import {abrirBiblioteca} from '../livros/store.mjs';
+import {pacoteCombate} from './fixture.mjs';
+const [out,dir,fixture,extractor]=process.argv.slice(2).map(x=>resolve(x)),root=process.cwd();
+assert.ok(process.argv.length===6&&out!==root&&!out.startsWith(root+sep)&&dir!==root&&!dir.startsWith(root+sep));
+const raw=await readFile(join(fixture,'pacote.json')),p=JSON.parse(raw),docs=new Map(await Promise.all(p.fontes.map(async f=>[f.id,await readFile(join(fixture,f.id+'.bin'))])));
+const store=abrirBiblioteca(dir);store.registrar(pacoteCombate(raw),docs,store.consulta().geracao);const c=store.catalogoCriacao();
+await mkdir(join(out,'assets/organizador'));
+await cp(join(extractor,'organizador-combate/src'),join(out,'assets/organizador'),{recursive:true});
+await cp('library-operational/combate/core.mjs',join(out,'assets/combate-core.mjs'));await cp('library-operational/combate/pagina.mjs',join(out,'assets/combate-experimental.mjs'));
+await writeFile(join(out,'assets/combate-catalogo.mjs'),'export const catalogo='+JSON.stringify(c).replace(/</g,'\\u003c')+';\n');
+const path=join(out,'assets/index-reset20261125.js'),s=await readFile(path,'utf8'),anchor='function HubAreaContent({area,role}){';
+assert.equal(s.split(anchor).length,2);
+await writeFile(path,'import {paginaCombate} from "./combate-experimental.mjs";\n'+s.replace(anchor,'const CombateExperimental=paginaCombate(ne);'+anchor+'if(area.path==="/ferramentas/combate")return Q.jsx(CombateExperimental,{});'));
+console.log('Combate experimental: '+c.itens.length+' registros fictícios no catálogo ampliado; motor original fixado.');

@@ -1,0 +1,62 @@
+{
+  "formato": "hub-etapa19-7-19-9-auditoria-159-agregada/1.0",
+  "data": "2026-12-10",
+  "estado": "natureza_documental_de_159_conferida_sem_homologacao_taxonomica",
+  "origem": "somente os seis ZIPs privados fornecidos pelo responsável; dados e hashes mantidos fora do Git",
+  "base": {
+    "entidades_origem": 4403,
+    "candidatos_consultivos_19_6": 4191,
+    "definicoes_auxiliares_preservadas": 47,
+    "refinamentos_preexistentes_19_6": 44,
+    "residuais_19_6": 165,
+    "propostas_M16_de_reimpressao_anteriores": 6,
+    "residuais_apos_reimpressao": 159
+  },
+  "auditoria_reconciliada": {
+    "tesouros_valorados": 102,
+    "gemas": 52,
+    "objetos_arte": 50,
+    "municoes": 11,
+    "explosivos": 6,
+    "outros_40": {
+      "recompensas_sobrenaturais": 19,
+      "recompensa_outra": 1,
+      "objetos_tipo_SW": 10,
+      "objetos_com_referencia_unica_a_subclasse": 3,
+      "itens_magicos_indicados": 4,
+      "tabela_bugiganga": 1,
+      "arma_de_origem_ambigua": 1,
+      "tabela_narrativa_d20": 1
+    },
+    "candidatos_novos_de_modulo_sem_promocao": {
+      "m16": 4,
+      "m15": 1
+    },
+    "categorias_ainda_sem_criterio_modular_inequivoco": 159,
+    "promocao_modular_nesta_etapa": 0
+  },
+  "evidencias": {
+    "reprocessamento_4403_4191_47_165": "executado_localmente",
+    "integridade_seis_zip_sha256": "confere_com_checkpoint_privado_de_10_12_2026",
+    "conferencia_com_preflight_historico_19_2": "pendente_manifesto_privado_original",
+    "testes_sinteticos_executados_localmente": 22,
+    "detalhes_individuais": "arquivo_privado_externo_ao_repositorio"
+  },
+  "limites": [
+    "Natureza documental nao equivale a categoria dos 25 modulos.",
+    "Referencia explicita a subclasse nao transfere automaticamente objetos a M03.",
+    "Valor, raridade ou tipo de municao/explosivo nao autoriza promocao.",
+    "Sem revalidacao de hashes contra manifesto historico de preflight 19.2 nao certificar identidade daquele lote."
+  ],
+  "controles": {
+    "rc4_bloqueado": true,
+    "importacao": false,
+    "persistencia": false,
+    "execucao_mecanica": false,
+    "homologacao": false,
+    "publicacao": false,
+    "alteracao_producao": false,
+    "o9_autorizacao_expressa_necessaria": true
+  },
+  "proxima_frente": "Deliberar mapeamento de tesouros, recompensas, objetos, munição e explosivos com critério taxonômico bilateral; verificar manifestos privados preflight; preparar O8 sem implantar."
+}

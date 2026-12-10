@@ -1,0 +1,47 @@
+{
+  "formato": "laboratorio-privado/1.0-candidata",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "baseline": "2.0-r1",
+  "predecessores": {
+    "hub": "10813c1b7c4fbddf134487de21b771e8ba9b16ee",
+    "extractor": "c41b574bd18ff21401335252e82b1f7e47441ff4"
+  },
+  "escopo": "previas aritmeticas manuais e isoladas, sem alterar estado da mesa ou executar regras operacionais",
+  "catalogo_preservado": true,
+  "comparacoes_catalogo": {
+    "classes_basicas": 12,
+    "armaduras_escudo": 13,
+    "total": 25
+  },
+  "testes": {
+    "unitarios": 98,
+    "chromium_laboratorio": 27,
+    "regressao_chromium": 33,
+    "aprovados": 158,
+    "regressoes_github_predecessores": 4
+  },
+  "funcionalidades": [
+    "previas de atributos, proficiencia, CA, PV de classe unica, ataques e conjuracao",
+    "conferencia de orcamento base, marcos universais, riqueza, capacidade corporal e acrescimo de CD",
+    "isolamento de sessao e catalogo, sem aplicacao automatica"
+  ],
+  "pendencias": [
+    "Conflito normativo dos conjuntos 03 e 08; nenhuma eleicao.",
+    "Categorias individuais de concentracao, excecoes de itens, Comum, viagem experimental.",
+    "Validacao documental integral, elegibilidade das fontes e integracao autenticada."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true,
+  "execucao_mecanica_operacional": false,
+  "fontes_normativas_admitidas": 0,
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "limites": [
+    "Artefatos privados permanecem fora dos repositorios. Nenhum payload de livro publicado.",
+    "Motor nativo nao executado; nenhuma alteracao de politica, contratos, Firebase, merge ou deploy."
+  ]
+}

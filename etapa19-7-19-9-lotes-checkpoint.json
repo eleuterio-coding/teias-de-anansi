@@ -1,0 +1,42 @@
+{
+  "formato": "hub-etapa19-7-19-9-lotes/1.0",
+  "data": "2026-12-10",
+  "origem": {
+    "teias": "7b992c33e2ded487f253e9c696b398bcdb8f4f8e",
+    "extractor": "3665b8b8fa5f47a4a4270eeafa1cd963dbbfcbc9"
+  },
+  "alteracao": "manifesto_estritamente_privado_de_lotes_deterministas_25_registros_com_hash_de_ancoras_e_contagem_sem_classificacoes",
+  "limite_documental": "seis_zips_com_hash_preflight_19_2_nao_localizados_em_fontes_privadas_acessiveis",
+  "inventario_verificado": {
+    "fontes_originais_sha256_conferidas": 0,
+    "criterio": "Somente seis ZIPs privados correspondentes ao preflight 19.2",
+    "outros_arquivos_privados": "Inventario restrito ao relatorio privado, nao publicado no Git"
+  },
+  "particao_original": {
+    "residuais": 165,
+    "categorias": {
+      "baseitem": 11,
+      "item": 120,
+      "object": 13,
+      "reward": 20,
+      "table": 1
+    },
+    "auxiliares": 47,
+    "refinamentos_preservados": 44
+  },
+  "resultados_documentais_reais": {
+    "lotes_processados": 0,
+    "residuais_reexaminados": 0,
+    "novas_classificacoes": 0
+  },
+  "testes": "validar_com_workflow_private_consultation_projection_sem_fontes_originais",
+  "controles": {
+    "importacao": false,
+    "persistencia": false,
+    "execucao_mecanica": false,
+    "rc4_bloqueado": true,
+    "publicacao_livros": false,
+    "alteracao_producao": false,
+    "deploy": false
+  }
+}

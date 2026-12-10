@@ -1,0 +1,52 @@
+{
+  "formato": "hub-extractor-contrato-checkpoint/1.0",
+  "data": "2026-12-01",
+  "contrato": "hub-extractor-livros/1.0-candidato",
+  "idioma": "pt-BR",
+  "revisoes_testadas": {
+    "hub": "d4ce03e8f7742e6767913424f76dd860b0bc94a9",
+    "extractor": "3a5ce8a2245804ba07c310f75666a9549fadc463"
+  },
+  "base_taxonomia": "Especificação e Taxonomia de Dados, baseline 17/08/2026; trechos indexados pp.2,4–7,31; leitura integral bloqueada",
+  "resultados": {
+    "hub": {
+      "run": 46698428220,
+      "job": 142824842287,
+      "testes": 25,
+      "aprovados": 25
+    },
+    "extractor": {
+      "run": 46698397844,
+      "job": 142824732639,
+      "testes": 25,
+      "aprovados": 25
+    },
+    "regressao_hub": {
+      "run": 46698447312,
+      "testes": 105,
+      "aprovados": 105,
+      "js": 67,
+      "python": 10,
+      "emulador": 24,
+      "chromium": 4
+    },
+    "fixture": {
+      "fontes": 3,
+      "itens": 4,
+      "relacoes_locais": 1,
+      "relacoes_pendentes": 1,
+      "sha256": "1c2209ab1e8504edfd5ae8b40d544b0521ba792c2423db186ea94e71e9127ab4"
+    },
+    "schema_draft_2020_12": true,
+    "politica_fontes": true,
+    "comparacao_diretorio_contrato": true
+  },
+  "limites": [
+    "Acesso aos livros e à especificação integral bloqueado. Nenhuma fonte real admitida; modo diagnostico_livros rejeitado.",
+    "Contrato candidato paralelo, não integrado ao upload/persistência do Hub nem ao motor nativo do plugin. Gerador Python é fixture, não extrator de livros.",
+    "Subtipos e campos condicionais dos 25 módulos, AST, representação de decimais, mídias, execução, direitos e autorização pendentes. IDs de módulos minúsculos no registro, chaves técnicas ASCII, textos NFC: decisões provisórias.",
+    "Não somar suítes repetidas; regressão integral do Extractor não reexecutada. Todos os P0/P1 mantidos; sem produção."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true
+}

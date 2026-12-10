@@ -1,0 +1,68 @@
+{
+  "formato": "hub-etapa19-7-19-9-auditoria-documental-conservadora/1.0",
+  "data": "2026-12-10",
+  "origem": [
+    "seis ZIPs personalizados do projeto",
+    "politica de fontes 2026-12-07",
+    "taxonomia candidata com 25 modulos"
+  ],
+  "metodo": "reconstrucao das 4403 candidatas a partir dos ZIPs privados e dos criterios de mapeamento historicos; conferencia de tipos auxiliares, valores e localizadores; nenhum dado editorial publicado",
+  "particao_historica": {
+    "entidades_candidatas": 4403,
+    "previsoes_consultivas_19_6": 4191,
+    "auxiliares": 47,
+    "residuais_19_6": 165
+  },
+  "residuais_investigados": {
+    "treasure_gemstone": 52,
+    "treasure_art_object": 50,
+    "ammunition": 11,
+    "explosive": 6,
+    "reprints_M16_propostas_anteriores_com_prova": 6,
+    "outros_ambiguos": 40,
+    "soma_verificada": 165,
+    "residuais_apos_seis_propostas_m16": 159,
+    "saldo_apos_naturezas_comprovadas_e_reprints_para_investigacao_outros": 40,
+    "nota": "Os 119 registros de tesouros/municoes/explosivos possuem natureza documental verificada, mas continuam sem modulo inequivoco; 40 outros restantes exigem analise."
+  },
+  "outros_40_por_categoria": {
+    "reward": 20,
+    "object": 13,
+    "item": 6,
+    "table": 1
+  },
+  "outros_40_por_livro": {
+    "XDMG": 29,
+    "XGE": 3,
+    "TCE": 3,
+    "MTF": 3,
+    "XPHB": 1,
+    "XMM": 1
+  },
+  "propostas_estruturais_adicionais": "5 propostas distintas das seis reimpressoes, sem aceite de modulo nem homologacao",
+  "auditoria_de_integridade": {
+    "zip_total": 6,
+    "arquivos_internos": 1211,
+    "hashes_compativeis_com_checkpoint_privado_anterior": true,
+    "comparacao_com_preflight_historico_19_2": "pendente: manifesto privado nao acessivel",
+    "conteudo_pessoal_no_git": false
+  },
+  "testes_executados_localmente": {
+    "tesouros_7_testes_sinteticos_aprovados": true,
+    "municoes_explosivos_5_testes_sinteticos_aprovados": true,
+    "confronto_real_com_ZIPs": true,
+    "reconciliacao_4403_4191_47_165": true
+  },
+  "restricoes": {
+    "rc4_preservada": true,
+    "importacao": false,
+    "persistencia": false,
+    "producao": false,
+    "deploy": false,
+    "execucao_mecanica": false,
+    "homologacao": false,
+    "publicacao_livros": false,
+    "o9_autorizacao_expressa_exigida": true
+  },
+  "proxima_frente": "40 registros restantes; revisão taxonomica para 119 registros com natureza comprovada, sem promover ate criterio inequivoco; recuperar manifesto SHA original 19.2"
+}

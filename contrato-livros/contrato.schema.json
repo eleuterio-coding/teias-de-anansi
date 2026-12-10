@@ -1,0 +1,612 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eleuterio-coding.github.io/rpg-extractor/contrato-livros/1.0-candidato.schema.json",
+  "type": "object",
+  "properties": {
+    "versao": {
+      "const": "hub-extractor-livros/1.0-candidato"
+    },
+    "modo": {
+      "enum": [
+        "teste_sintetico",
+        "diagnostico_livros"
+      ]
+    },
+    "camada": {
+      "enum": [
+        "biblioteca",
+        "regras_da_casa"
+      ]
+    },
+    "idioma": {
+      "const": "pt-BR"
+    },
+    "homologado": {
+      "const": false
+    },
+    "bloquear_importacao": {
+      "const": true
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fonte"
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "itens": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "versao",
+    "modo",
+    "camada",
+    "idioma",
+    "homologado",
+    "bloquear_importacao",
+    "fontes",
+    "itens"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "valor": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "string",
+          "maxLength": 32768
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/valor"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,79}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/valor"
+          },
+          "maxProperties": 200
+        }
+      ]
+    },
+    "localizador": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "pagina_pdf": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "pagina_original": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ancora": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "id",
+        "pagina_pdf",
+        "pagina_original",
+        "ancora"
+      ],
+      "additionalProperties": false
+    },
+    "fonte": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "publicacao_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "sistema": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "edicoes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "idioma": {
+          "const": "pt-BR"
+        },
+        "ano_publicacao": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "origem": {
+          "enum": [
+            "livro_fornecido",
+            "regra_da_casa_fornecida",
+            "fixture_sintetica"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "paginas_pdf": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "inicio_publicacao": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "fim_publicacao": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "direitos": {
+          "const": "pendente_revisao"
+        }
+      },
+      "required": [
+        "id",
+        "publicacao_id",
+        "titulo",
+        "sistema",
+        "edicoes",
+        "idioma",
+        "ano_publicacao",
+        "origem",
+        "sha256",
+        "paginas_pdf",
+        "inicio_publicacao",
+        "fim_publicacao",
+        "direitos"
+      ],
+      "additionalProperties": false
+    },
+    "campo": {
+      "type": "object",
+      "properties": {
+        "campo": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "valor": {
+          "$ref": "#/$defs/valor"
+        },
+        "localizador_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        }
+      },
+      "required": [
+        "campo",
+        "valor",
+        "localizador_id"
+      ],
+      "additionalProperties": false
+    },
+    "relacao": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "enum": [
+            "depende_de",
+            "referencia",
+            "versao_de",
+            "substitui",
+            "variante_de",
+            "adaptacao_de"
+          ]
+        },
+        "alvo_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estado": {
+          "enum": [
+            "candidato_local",
+            "pendente"
+          ]
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "localizador_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        }
+      },
+      "required": [
+        "tipo",
+        "alvo_id",
+        "estado",
+        "motivo",
+        "localizador_id"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "identidade": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "revisao_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "ancora_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "nome": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "nome_original": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "minItems": 0,
+              "maxItems": 50
+            },
+            "slug": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "modulo": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "subtipo": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            }
+          },
+          "required": [
+            "id",
+            "revisao_sha256",
+            "ancora_id",
+            "nome",
+            "nome_original",
+            "aliases",
+            "slug",
+            "modulo",
+            "subtipo"
+          ],
+          "additionalProperties": false
+        },
+        "classificacao": {
+          "type": "object",
+          "properties": {
+            "categorias": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "status": {
+              "enum": [
+                "atual",
+                "legado",
+                "revisado",
+                "substituido",
+                "opcional",
+                "variante",
+                "playtest"
+              ]
+            },
+            "natureza": {
+              "enum": [
+                "oficial",
+                "terceiros",
+                "playtest",
+                "homebrew",
+                "sintetica"
+              ]
+            }
+          },
+          "required": [
+            "categorias",
+            "tags",
+            "status",
+            "natureza"
+          ],
+          "additionalProperties": false
+        },
+        "conteudo": {
+          "type": "object",
+          "properties": {
+            "resumo": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "descricao": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000
+            },
+            "texto_integral": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32768
+            },
+            "localizador_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "resumo",
+            "descricao",
+            "texto_integral",
+            "localizador_ids"
+          ],
+          "additionalProperties": false
+        },
+        "mecanica": {
+          "type": "object",
+          "properties": {
+            "automacao": {
+              "type": "object",
+              "properties": {
+                "nivel": {
+                  "enum": [
+                    "consultiva",
+                    "manual",
+                    "pendente_implementacao",
+                    "bloqueada"
+                  ]
+                },
+                "escopo": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "operacoes_externas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "minItems": 0,
+                  "maxItems": 50
+                },
+                "justificativa": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "nivel",
+                "escopo",
+                "operacoes_externas",
+                "justificativa"
+              ],
+              "additionalProperties": false
+            },
+            "dados_especificos": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/campo"
+              },
+              "minItems": 0,
+              "maxItems": 500
+            }
+          },
+          "required": [
+            "automacao",
+            "dados_especificos"
+          ],
+          "additionalProperties": false
+        },
+        "fonte": {
+          "type": "object",
+          "properties": {
+            "fonte_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "publicacao_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "localizadores": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/localizador"
+              },
+              "minItems": 1,
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "fonte_id",
+            "publicacao_id",
+            "localizadores"
+          ],
+          "additionalProperties": false
+        },
+        "compatibilidade": {
+          "type": "object",
+          "properties": {
+            "sistema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "ruleset": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "edicao": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+            },
+            "setting": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "sistema",
+            "ruleset",
+            "edicao",
+            "setting"
+          ],
+          "additionalProperties": false
+        },
+        "relacoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relacao"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        },
+        "assets": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "controle": {
+          "type": "object",
+          "properties": {
+            "completo": {
+              "const": false
+            },
+            "revisao_manual": {
+              "const": true
+            },
+            "pendencias": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "minItems": 1,
+              "maxItems": 100
+            },
+            "bloquear_importacao": {
+              "const": true
+            }
+          },
+          "required": [
+            "completo",
+            "revisao_manual",
+            "pendencias",
+            "bloquear_importacao"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "identidade",
+        "classificacao",
+        "conteudo",
+        "mecanica",
+        "fonte",
+        "compatibilidade",
+        "relacoes",
+        "assets",
+        "controle"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

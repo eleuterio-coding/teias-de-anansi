@@ -1,0 +1,33 @@
+// ISOLATED EMULATOR RULES ONLY. Never deploy as production rules.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedMaster() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'dm'
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/libraryDiagnosticGrants/$(request.auth.uid)).data.role == 'dm';
+    }
+    function supported(pub) { return pub in ['XPHB','XDMG','XMM']; }
+    match /libraryDiagnosticV1/{pub} {
+      allow get: if supported(pub) && verifiedMaster() && resource.data.importAllowed == false;
+      allow list, create, update, delete: if false;
+      match /snapshots/{snapshot} {
+        allow get: if supported(pub) && verifiedMaster() && resource.data.importAllowed == false;
+        allow list, create, update, delete: if false;
+      }
+    }
+    // Snapshot misto privado: servidor confiável do laboratório é o único acesso.
+    // fixtureOperationalV1/{instancia}: manifesto e partes chunks privadas; <= 3 MB de envelope;
+    // formato anterior payload <= 600 KB só é lido para compatibilidade isolada.
+    // validação de domínio e CAS são do serviço Node, nunca do cliente.
+    match /fixtureOperationalV1/{document=**} { allow read, write: if false; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

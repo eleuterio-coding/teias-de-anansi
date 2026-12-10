@@ -1,0 +1,15 @@
+import {readFile,writeFile,cp} from 'node:fs/promises';
+import {resolve,join,sep} from 'node:path';
+import assert from 'node:assert/strict';
+import {abrirBiblioteca} from '../livros/store.mjs';
+const root=process.cwd(),out=resolve(process.argv[2]??''),dir=resolve(process.argv[3]??'');
+assert.ok(process.argv.length===4&&out!==root&&!out.startsWith(root+sep)&&dir!==root&&!dir.startsWith(root+sep),'Montagem isolada obrigatória');
+const c=abrirBiblioteca(dir).catalogoCriacao();
+assert.ok(c.itens.length&&c.homologado===false);
+await cp('library-operational/personagens/core.mjs',join(out,'assets/ficha-core.mjs'));
+await cp('library-operational/personagens/pagina.mjs',join(out,'assets/ficha-experimental.mjs'));
+await writeFile(join(out,'assets/ficha-catalogo.mjs'),'export const catalogo='+JSON.stringify(c).replace(/</g,'\\u003c')+';\n');
+const file=join(out,'assets/index-reset20261125.js'),s=await readFile(file,'utf8'),anchor='function HubAreaContent({area,role}){';
+assert.equal(s.split(anchor).length,2);
+await writeFile(file,'import {paginaFicha} from "./ficha-experimental.mjs";\n'+s.replace(anchor,'const FichaExperimental=paginaFicha(ne);'+anchor+'if(["/personagens/criacao","/personagens/fichas","/personagens/evolucao"].includes(area.path))return Q.jsx(FichaExperimental,{rota:area.path,key:area.path});'));
+console.log('Ficha experimental: '+c.itens.length+' entidades recuperadas da Biblioteca isolada.');

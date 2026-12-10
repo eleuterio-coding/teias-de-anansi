@@ -1,0 +1,63 @@
+{
+  "versao": "admissao-documental/1.0-candidata",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "escopo": "inventario e integridade estrutural; sem admissao de fonte",
+  "baseline": {
+    "versao": "2.0-r1",
+    "aceite": "referencia documental candidata de trabalho",
+    "hashes_conferidos_com_relatorio": true,
+    "modulos": 25,
+    "homologada": false
+  },
+  "referencias_anteriores": {
+    "hub": "793c78f72ac8929aefb8cc9f9e2a2b8283ddacbf",
+    "extractor": "b8e8d0484dab4b577e73d9289c251926949b3c2d"
+  },
+  "inventario": {
+    "arquivos_acessiveis": 8,
+    "hashes_sha256_calculados": 8,
+    "pdfs": 2,
+    "pdfs_leitura_de_texto_sem_excecao": 2,
+    "paginas_fisicas": [
+      399,
+      16
+    ],
+    "zips": 6,
+    "membros_zip": 1211,
+    "erros_crc_leitura_parse": 0,
+    "json": 995,
+    "jsonl": 204,
+    "particoes_ids_conferidas": 6,
+    "visoes_ids_conferidas": 6,
+    "registros": 10720,
+    "entidades_candidatas": 4403,
+    "auxiliares": 6317,
+    "dependencias_materializadas": 1380,
+    "pendencias_localizacao": 7,
+    "pdfs_dentro_zips": 0
+  },
+  "parecer": {
+    "zips": "diagnostico historico; origem 5etools declarada; RC4 releaseIntegrity divergente em todos; nao admitidos",
+    "livro": "traducao comunitaria; elegibilidade, procedencia e direitos pendentes",
+    "regras_da_casa": "recebidas e identificadas; camada independente; conflitos normativos pendentes"
+  },
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "fontes_admitidas": 0,
+  "extracao_real_iniciada": false,
+  "homologado": false,
+  "bloquear_importacao": true,
+  "importacao_producao": false,
+  "alteracao_politica": false,
+  "alteracao_contratos": false,
+  "limites": [
+    "Verificacoes locais de integridade e contagens nao comprovam autenticidade, direitos, fidelidade documental ou mecanica.",
+    "Inventario privado e hashes individuais nao publicados.",
+    "Sem execucao do motor RPG Extractor; sem nova validacao de infraestrutura nesta etapa."
+  ],
+  "proximo": "decisao de elegibilidade e direitos da fonte PT-BR, depois delimitacao e admissao expressa do recorte consultivo; preservar politica."
+}

@@ -1,0 +1,55 @@
+{
+  "formato": "hub-biblioteca-livros-checkpoint/1.0",
+  "data": "2026-12-01",
+  "contrato": "hub-extractor-livros/1.0-candidato",
+  "idioma": "pt-BR",
+  "revisao_hub_testada": "4e739b30b013f3d957e62086fa922428b580e341",
+  "revisao_extractor_fixada": "bd9ed6f2020e55d1821e0955bf3d93aeb973e073",
+  "resultados": {
+    "execucao": 46701344049,
+    "job": 142835409131,
+    "persistencia": {
+      "aprovados": 10,
+      "total": 10
+    },
+    "chromium": {
+      "aprovados": 3,
+      "total": 3
+    },
+    "regressao": {
+      "execucao": 46701344048,
+      "aprovados": 105,
+      "total": 105,
+      "js": 67,
+      "python": 10,
+      "emulador": 24,
+      "chromium": 4
+    },
+    "politica_fontes": {
+      "execucao": 46701344051,
+      "aprovada": true
+    },
+    "execucao_inicial": {
+      "id": 46701200040,
+      "aprovados": 9,
+      "total": 10,
+      "causa": "Oráculo de busca esperava um resultado, mas alias preservado produz dois; teste corrigido sem restringir busca."
+    },
+    "fixture": {
+      "fontes": 3,
+      "publicacoes": 3,
+      "itens": 4,
+      "modulos_dnd": 25,
+      "modulo_nativo_ficticio": 1
+    }
+  },
+  "limites": [
+    "Armazenamento local em arquivo JSON, fora do checkout; não é banco de produção, servidor multiusuário ou autorização de acesso. Hash não é assinatura. Limite 32 MiB/200 eventos; trava pode exigir recuperação manual após falha abrupta.",
+    "Projeção consultiva montada de armazenamento reaberto, com filtros e paginação no navegador; não consulta dinâmica, cadastro pela API Node isolada, não pela interface. Sessões sintéticas; autenticação real e visibilidade de campanha pendentes.",
+    "Nenhuma fonte real admitida. Validação de livros reais bloqueada pelo contrato; sem conteúdo dos livros ou Regras da Casa pessoais. Campos específicos por módulo, revisão documental e motor nativo do plugin pendentes.",
+    "Revisões preservadas por identidade/camada, reversão do último lote; não equivale a migração ou exclusão em produção. Registro bibliográfico experimental derivado de metadados, não verificação de direitos.",
+    "Todos P0/P1 não resolvidos preservados. Nenhum Codex, merge, deploy, importação ou alteração no Firebase de produção."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true
+}

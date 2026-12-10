@@ -1,0 +1,82 @@
+{
+  "formato": "hub-publicacao-planejamento/1.0",
+  "data": "2026-12-10",
+  "etapa_final": "O9",
+  "estado": "bloqueada",
+  "base_verificada_em_2026_12_10": {
+    "hub": "bac99eaf4df2b50489f111bbec92f54c139b2ae6",
+    "extractor": "4db8b478ad4554f6cc08029d1c40f964a3cbcd6a"
+  },
+  "escopo": "Publicação do Hub somente após conclusão técnica, homologação, segurança, testes e autorização expressa posterior; nunca publicação de livros em repositório estático.",
+  "requisitos": [
+    {
+      "id": "etapas_19_7_a_19_9",
+      "descricao": "Encerramento comprovado das etapas 19.7–19.9 e saldo residual justificado",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "escopo_e_fontes",
+      "descricao": "Integridade, rastreabilidade e escopo das seis fontes personalizadas conferidos",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "homologacao_tecnica",
+      "descricao": "Homologação documental, semântica e mecânica no recorte declarado",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "integracao_autorizada",
+      "descricao": "Contrato bilateral e integração isolada verificados sem herdar certificação",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "seguranca_permissoes",
+      "descricao": "Autenticação, permissões, Firestore e isolamento entre Mestre/Jogador validados",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "testes_reais",
+      "descricao": "Testes automatizados, regressões, navegador e CI com evidências independentes",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "privacidade_e_conteudo",
+      "descricao": "Ausência de payload privado no GitHub e autorização das rotas privadas verificada",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "reversao",
+      "descricao": "Plano de rollback, integridade e restauração demonstrados",
+      "estado": "pendente",
+      "evidencias": []
+    },
+    {
+      "id": "revisao_O8",
+      "descricao": "Decisão O8 documentada favorável com responsáveis e evidências",
+      "estado": "pendente",
+      "evidencias": []
+    }
+  ],
+  "aprovacao_expressa_do_responsavel": false,
+  "operacoes_realizadas": {
+    "merge_main": false,
+    "deploy": false,
+    "publicacao": false,
+    "importacao": false,
+    "alteracao_producao": false
+  },
+  "proxima_decisao": "Concluir O1–O8, submeter evidências ao responsável e somente então solicitar autorização explícita para O9.",
+  "protecoes": {
+    "rc4_preservada": true,
+    "importacao_bloqueada": true,
+    "producao_inalterada": true,
+    "payload_privado_no_git": false
+  }
+}

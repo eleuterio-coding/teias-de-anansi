@@ -1,0 +1,181 @@
+{
+  "formato": "hub-consulta-privada-etapa19-4/1.0",
+  "data": "2026-12-09",
+  "baseline": {
+    "hub": "958d0b5de1600b5cb6a294b87187031ba7e48fe3",
+    "extractor": "2ecf57e4251e66c06498c84d286228ab0c6a00c0"
+  },
+  "estado": "projecao_consultiva_ampliada_e_consulta_isolada_testada_sem_importacao",
+  "origem": "seis pacotes personalizados privados, ja conferidos em preflight 19.2; sem fontes externas",
+  "resultado_privado": {
+    "candidatas": 4403,
+    "projetadas": 3989,
+    "anteriores": 2909,
+    "adicionadas": 1080,
+    "pendentes": 414,
+    "livros": 6,
+    "modulos_candidatos_representados": 18,
+    "modulos_taxonomia": 25,
+    "tipos_historicos_observados": 33,
+    "por_livro": {
+      "XPHB": 1560,
+      "XDMG": 543,
+      "XMM": 541,
+      "XGE": 472,
+      "TCE": 600,
+      "MTF": 273
+    },
+    "por_modulo": {
+      "m01": 260,
+      "m02": 422,
+      "m03": 967,
+      "m04": 28,
+      "m05": 16,
+      "m06": 108,
+      "m07": 8,
+      "m08": 718,
+      "m09": 12,
+      "m10": 48,
+      "m11": 97,
+      "m12": 40,
+      "m13": 24,
+      "m16": 542,
+      "m17": 507,
+      "m20": 35,
+      "m23": 122,
+      "m25": 35
+    },
+    "criterios": {
+      "categoria_historica": 3169,
+      "campo_arma_explicito": 48,
+      "campo_armadura_explicito": 12,
+      "grupo_bestiario_explicito": 36,
+      "marcador_item_magico_explicito": 542,
+      "tipo_equipamento_no_pacote": 97,
+      "tipo_ferramenta_no_pacote": 40,
+      "tipo_veiculo_no_pacote": 20,
+      "variante_classe_explicita": 25
+    },
+    "pendencias_por_categoria": {
+      "item": 197,
+      "optionalfeature": 102,
+      "itemType": 33,
+      "reward": 20,
+      "baseitem": 16,
+      "object": 13,
+      "itemProperty": 12,
+      "boon": 12,
+      "itemGroup": 6,
+      "itemTypeAdditionalEntries": 2,
+      "table": 1
+    },
+    "arquivo_privado": "previa-consultiva19-4-privada.jsonl; nao publicado em GitHub",
+    "resumo_privado": "previa-consultiva19-4-resumo.json; nao publicado em GitHub"
+  },
+  "consulta_somente_leitura": {
+    "implementada": true,
+    "filtros": [
+      "livro",
+      "modulo",
+      "categoria",
+      "nome_acento_insensivel"
+    ],
+    "ordenacao_deterministica": true,
+    "paginacao": {
+      "offset": true,
+      "limite_maximo": 100
+    },
+    "verificacoes": [
+      "nove_blocos",
+      "ancora_historica",
+      "sem_promocao_de_edicao",
+      "RC4_bloqueado",
+      "hash_opcional_SHA256",
+      "destino_privado",
+      "sem_sobrescrever"
+    ],
+    "consultas_reais": [
+      {
+        "livro": "XPHB",
+        "modulo": "m01",
+        "linhas_validadas": 3989,
+        "correspondencias": 178,
+        "retornados": 10,
+        "hash_esperado_fornecido": false
+      },
+      {
+        "livro": "XDMG",
+        "modulo": "m16",
+        "linhas_validadas": 3989,
+        "correspondencias": 419,
+        "retornados": 25,
+        "hash_esperado_conferido": true
+      }
+    ],
+    "testes_negativos": {
+      "saida_fora_area_privada": "rejeitada_exit_1",
+      "sha256_divergente": "rejeitada_exit_1"
+    },
+    "arquivos_resultados_privados": [
+      "consulta-consultiva19-4-privada.json",
+      "consulta-consultiva19-4-m16-privada.json"
+    ],
+    "permissao_arquivos": "0600"
+  },
+  "codigo": {
+    "conversor": "library-operational/livros/previa_consultiva_privada.py",
+    "consulta": "library-operational/livros/consultar_previa_privada.py",
+    "testes_base": "library-operational/livros/test_previa_consultiva_privada.py",
+    "testes_novos": "library-operational/livros/test_consulta_privada.py",
+    "workflow": ".github/workflows/private-consultation-projection.yml",
+    "blob_conversor": "a82bf41e30b95cea551c93ed9e00635b52d8813c",
+    "blob_consulta": "4b30a47992a441786fed30e4285fb360c4efeb34",
+    "blob_novos_testes": "93e085110283899e861c27ca176ea243f1010e7a"
+  },
+  "testes": {
+    "unittest_local": {
+      "aprovados": 15,
+      "total": 15
+    },
+    "github_actions": {
+      "hub": {
+        "workflow": "Private consultation projection (synthetic only)",
+        "run": 48384132657,
+        "conclusao": "success"
+      },
+      "extractor": {
+        "workflow": "Private consultation projection (synthetic only)",
+        "run": 48384142084,
+        "conclusao": "success"
+      },
+      "scope_guard_hub": {
+        "run": 48384132667,
+        "conclusao": "success"
+      },
+      "scope_guard_extractor": {
+        "run": 48384142123,
+        "conclusao": "success"
+      }
+    }
+  },
+  "limites": {
+    "contrato_bilateral_canonico_validado": false,
+    "aceite_documental_do_responsavel": true,
+    "nenhuma_fonte_normativa_importada": true,
+    "sem_escritor_persistente": true,
+    "sem_regra_executada": true,
+    "sem_firebase_real": true,
+    "sem_payload_publicado": true,
+    "sem_mudanca_de_producao": true
+  },
+  "rc4": {
+    "selos_internos_conferidos": 6,
+    "snapshot_entrada_ausente": 6,
+    "release_integrity_divergente": 6,
+    "escopo_contrato_divergente": 5,
+    "incompatibilidades_historicas_corrigidas": 0,
+    "pacotes_originais_inalterados": true,
+    "tratamento": "a consulta isolada preserva marcadores bloqueados; a revisao RC4 historica nao pode ser reconstruida com a evidencia existente. Nao falsificar selos nem promover importacao."
+  },
+  "proximo": "Revisar 414 ambiguidades com oraculos documentais locais e campos suficientes; integrar consulta privada autenticada apenas apos autorizacao e validacao de writer isolado, preservando gates tecnicos."
+}

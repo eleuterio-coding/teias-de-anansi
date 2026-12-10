@@ -1,0 +1,1312 @@
+{
+  "formato": "hub-prontidao-livros-checkpoint/1.0",
+  "data": "2026-12-01",
+  "idioma": "pt-BR",
+  "revisoes": {
+    "hub_auditado": "65dad2adca3e7b49c033e4e206bf94664a7a9dfe",
+    "hub_testado": "06e03dc1f343cc95e327483e06f0cd868f005126",
+    "extractor": "d764a0782c1ed22fec12393d835024d6b470bdce",
+    "auditoria_historica": "18771cca667a24ea8ae8da2e1c91d3e9ac03e65c"
+  },
+  "parecer": "infraestrutura_experimental_validada_sem_prontidao_operacional",
+  "gates": [
+    {
+      "prioridade": "P0",
+      "frente": "Autenticação e autorização por vínculos reais",
+      "estado": "parcial",
+      "evidencia": "O1 histórico, operational-fixture.rules, testes de perfis/revogação no demo e guard de rota; sessões NF/OF sintéticas.",
+      "criterio": "Definir visibilidade e política de campanha expressamente; testar perfil, vínculo, revogação e negações reais em ambiente autorizado.",
+      "evidencia_atual_20261209": "Auth verificado no emulador; cookie rotativo, logout, revogação e negações; vínculos reais ainda pendentes.",
+      "evidencia_etapa17_20261209": "Login sobre cookie ativo protegido contra sucessores concorrentes; cookie obsoleto recusado; revogação e isolamento emulados; vínculos reais pendentes. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Negação entre campanhas e acesso direto confirmada também após restauração; contas/vínculos reais pendentes. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Regras efetivas de backend",
+      "estado": "parcial",
+      "evidencia": "Modelo de emulador separado, não regras efetivamente publicadas; leitura da versão efetiva atual não realizada.",
+      "criterio": "Obter revisão efetiva, confrontar regras combinadas, IAM/Storage quando aplicáveis; testar autorização do escritor e leitura por vínculo.",
+      "evidencia_atual_20261209": "Firestore demo-only; regra de negação para cliente direto, estado e partes privados; regras efetivas e IAM reais não inspecionados.",
+      "evidencia_etapa17_20261209": "Negação cliente Firestore, perfis e permissão de migração legada v1→v2 comprovados no emulador; regras efetivas/IAM reais não inspecionados. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Emulador: negação de leitura direta da cópia; IAM/regras efetivas do ambiente real não inspecionadas. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Proveniência e integridade técnica dos arquivos personalizados",
+      "estado": "aberto",
+      "evidencia": "Declaração do responsável registrada em SOURCE-SCOPE.md (07/12/2026); approvedSources vazio; metadados históricos 5etools e divergências RC4 ainda requerem revisão técnica.",
+      "criterio": "Validar bytes efetivamente fornecidos, SHA-256, versão, idioma PT-BR, localizadores disponíveis, integridade, origem declarada e divergências; sem exigência de livro oficial ou gate de direitos; armazenamento privado e acesso autorizado.",
+      "evidencia_atual_20261209": "Bytes personalizados indisponíveis nesta sessão; nenhuma fonte admitida ou conteúdo real incorporado.",
+      "evidencia_etapa17_20261209": "Triagem ZIP externa privada verifica SHA-256/CRC/limites e entradas perigosas; 5 testes sintéticos, nenhum arquivo personalizado disponível/admitido; versão/idioma/localizadores e origem técnica ainda pendentes. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Triagem por manifesto privado, SHA-256 obrigatório por arquivo, duplicidade recusada, 7/7 testes sintéticos; nenhum byte personalizado apresentado. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Contrato bilateral oficial",
+      "estado": "parcial",
+      "evidencia": "Sete arquivos contrato-livros idênticos; schema, validador, gerador Python sintético e testes. Idioma declarado não prova idioma do livro.",
+      "criterio": "Revisar especificação integral e exportação nativa do plugin; tipos específicos do recorte, relações entre pacotes/revisões, aceite explícito e controle de aprovação externo.",
+      "evidencia_atual_20261209": "Contrato fixado bilateral e diffs no CI do checkpoint; exportação real não homologada."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Testes independentes das regras dos arquivos personalizados",
+      "estado": "aberto",
+      "evidencia": "Testes de transporte/estrutura e schema independente aprovados; fidelidade e execução dos arquivos personalizados ainda não validadas integralmente.",
+      "criterio": "Oráculos independentes por campo e operação a liberar, lacunas e dependências verificadas; revisão documental e mecânica real.",
+      "evidencia_atual_20261209": "Testes experimentais anteriores verdes; oráculos independentes das fontes reais ainda ausentes.",
+      "evidencia_etapa17_20261209": "Oráculo independente de saldo manual, limites, desfazer, recuperação e reconciliação aprovado. Não substitui oráculos normativos derivados dos arquivos personalizados. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Oráculo independente dos limites de PV, rejeição atômica e reconciliação aprovado; oráculos normativos dos arquivos reais pendentes. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Ponte confiável diagnóstico–persistência",
+      "estado": "parcial",
+      "evidencia": "store.mjs valida bytes e documento sintético, CAS, histórico, rollback; ponte legada diagnostic-bridge apenas metadados de diagnóstico.",
+      "criterio": "Admissão independente, escritor autorizado, persistência transacional privada e auditoria; nenhuma confiança em flag do cliente.",
+      "evidencia_atual_20261209": "Serviço HTTP, validação CAS, transação Firestore segmentada, backup/restauração e auditoria sintéticos; admissão real pendente.",
+      "evidencia_etapa17_20261209": "Migração v1→v2 confirmada apenas após escrita autorizada em instância descartável; original intacto, teste 35/35; admissão independente real pendente. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Reversão CAS Firestore somente em instância descartável, digest/g geração exigidos, auditoria preservada e original intacto; admissão real pendente. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P0",
+      "frente": "Adaptador de produção/escritor confiável",
+      "estado": "aberto",
+      "evidencia": "createEmulatorStore demo-only; backend real inexistente para fluxo PT-BR; nenhuma mudança produção.",
+      "criterio": "Escolher backend confiável, políticas efetivas, revogação, auditoria, backup e rollback testados em homologação.",
+      "evidencia_atual_20261209": "O adaptador falha fora dos emuladores; backend, IAM e políticas reais permanecem pendentes."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Consulta persistente de registros reais",
+      "estado": "parcial",
+      "evidencia": "Arquivo local reaberto; UI usa projeções estáticas, não consulta dinâmica; fichas e regras por aba, combate memória.",
+      "criterio": "Catálogo único autorizado, consulta paginada no backend, persistência por usuário/campanha e revisão fixada.",
+      "evidencia_atual_20261209": "Consulta HTTP dinâmica, ficha e sessão persistentes com contexto/revisão, reconciliação confirmada, SQLite/Firestore isolados; projeção truncada acima de 100 identificada e corrigida no código da etapa 16, teste integrado aprovado: projeção integral acima de 100, identidades e revisões conferidas.",
+      "evidencia_etapa17_20261209": "25/25 módulos novamente testados; transferência duplicada rejeitada sem mutação, leitura de históricos legados preservada; registros reais não admitidos. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Catálogo, fichas e histórico preservados em retirada e novo registro sintético; contextos antigos desatualizados, novo contexto explícito; consulta real pendente. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Categorização, pesquisa, filtros, apresentação e inconsistências",
+      "estado": "parcial",
+      "evidencia": "25 módulos no candidato e filtros sintéticos; outros sistemas namespace provisório.",
+      "criterio": "Confrontar taxonomia integral, campos do recorte, dados reais, estados erro/vazio/duplicidade, revisão visual, acessibilidade.",
+      "evidencia_atual_20261209": "Taxonomia 25 módulos, filtros e interface já testados no checkpoint; nova matriz 25/25 aprovada em consulta autenticada e revisões, run 48306245480.",
+      "evidencia_etapa17_20261209": "25/25 consulta/revisão por módulo e regressão de interface aprovadas em laboratório; dados reais e acessibilidade completa pendentes. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "25/25 módulos da taxonomia no escopo 2024 verificados, catálogo multissistema integral comparado após reversão; dados reais pendentes. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Fidelidade documental e execução mecânica",
+      "estado": "aberto",
+      "evidencia": "Atributos/escolhas/PV/ataques manuais e regras consultivas; não existe ficha final ou execução validada em livro.",
+      "criterio": "Extrair e auditar dependências, regras e exceções do recorte PT-BR; testar mecânicas e precedência de regras personalizadas antes de ativação.",
+      "evidencia_atual_20261209": "Progressão, inventário, conjuração, recursos e trilhas informados; reconciliação PV/recursos/marcadores; sem execução normativa homologada; RC03 +2/+1 preservado. A ficha integrada com 25 vínculos, sete categorias de inventário, quatro categorias de progressão, trilha, conjuração e RC03 permaneceu íntegra após reconciliação; run 48306245480.",
+      "evidencia_etapa17_20261209": "Oráculo de contador manual aprovado e 25 vínculos preservados; nenhuma execução normativa ativada; RC03 preservado. Evidência no commit 5d5568b201f2f47a6397db7ac2eda354fb132ea8.",
+      "evidencia_etapa18_20261209": "Oráculo de PV manual aprovado, preservação da ficha integrada; sem execução normativa, RC03 preservado. Evidências: 64dc2b36452d0d83624910879be1be27c14af671 e 321f6d15b0291fda7ee2eb22f364a3f9b65682b6."
+    },
+    {
+      "prioridade": "P1",
+      "frente": "Mapeamento conservador XDMG (histórico)",
+      "estado": "aberto",
+      "evidencia": "Diagnóstico legado 3 candidatos de 2741; não constitui livro original, nem fonte admissível.",
+      "criterio": "Manter segregado; revisar o XDMG personalizado efetivamente fornecido se o recorte exigir. Não é pré-requisito para piloto consultivo que não o utiliza.",
+      "evidencia_atual_20261209": "Diagnóstico legado segregado, sem nova fonte admissível."
+    }
+  ],
+  "contagem": {
+    "parcial": 6,
+    "aberto": 5,
+    "encerrado": 0
+  },
+  "fontes": {
+    "admitidas": 0,
+    "leituras_recusadas": [
+      "Livro do Jogador.pdf",
+      "Hub de RPG - Especificação e Taxonomia de Dados -DnD 5e e 5.5e.docx",
+      "Regras da Casa 5.5eE.docx"
+    ],
+    "motivo": "This Project file does not have an authorized raw-byte materialization path.",
+    "conteudo_real_incorporado": false
+  },
+  "checkpoints_anteriores_identicos": 5,
+  "arquivos_contrato_identicos": 7,
+  "resultados": {
+    "auditoria": {
+      "run": 46709415885,
+      "job": 142864482589,
+      "estado": "completed",
+      "conclusao": "failure",
+      "etapas": [
+        {
+          "nome": "Set up job",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/setup-node@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/setup-python@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Validar contrato e fluxo estrutural",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Montar ambiente isolado",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Instalar Playwright",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Instalar Chromium",
+          "estado": "completed",
+          "conclusao": "failure"
+        },
+        {
+          "nome": "Interações reais Chromium",
+          "estado": "completed",
+          "conclusao": "skipped"
+        },
+        {
+          "nome": "Post Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Post Run actions/setup-python@v5",
+          "estado": "completed",
+          "conclusao": "skipped"
+        },
+        {
+          "nome": "Post Run actions/setup-node@v5",
+          "estado": "completed",
+          "conclusao": "skipped"
+        },
+        {
+          "nome": "Post Run actions/checkout@v5",
+          "estado": "completed",
+          "conclusao": "success"
+        },
+        {
+          "nome": "Complete job",
+          "estado": "completed",
+          "conclusao": "success"
+        }
+      ],
+      "logs_confirmados": [
+        "ok 1 - Python → Node: Unicode PT-BR e hash cruzados",
+        "ok 2 - 25 módulos do perfil D&D",
+        "ok 3 - consulta distingue edições e aceita busca sem acento",
+        "ok 4 - mesmo nome não colide, mudança de nome não muda identidade",
+        "ok 5 - regras da casa segregadas por pacote",
+        "ok 6 - fonte real bloqueada",
+        "ok 7 - origem externa rejeitada",
+        "ok 8 - documento ausente ou adulterado",
+        "ok 9 - idioma diferente rejeitado",
+        "ok 10 - importação e homologação não podem ser liberadas",
+        "ok 11 - duplicidade de identidade",
+        "ok 12 - página fora do livro",
+        "ok 13 - campo sem evidência",
+        "ok 14 - identidade forjada",
+        "ok 15 - revisão forjada",
+        "ok 16 - dependência de outra edição",
+        "ok 17 - dependência de outro sistema",
+        "ok 18 - alvo ausente não pode ser declarado local",
+        "ok 19 - ciclo de dependência",
+        "ok 20 - Dragonmark pertence ao módulo 6",
+        "ok 21 - perfil de outro sistema não usa módulos D&D",
+        "ok 22 - não aceita automação total ou código extra",
+        "ok 23 - chaves duplicadas e JSON não canônico rejeitados",
+        "ok 24 - rejeita decimais e texto não NFC",
+        "ok 25 - campo de fonte extra e objeto perigoso rejeitados",
+        "ok 26 - GARANTIA: cadeia Python, contrato, persistência, ficha, combate e contexto consultivo sem efeitos",
+        "ok 27 - GARANTIA: admissão real e promoção continuam negadas em contrato e persistência",
+        "# Subtest: LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+        "ok 28 - LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+        "# Subtest: LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+        "ok 29 - LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+        "# Subtest: LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+        "ok 30 - LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+        "ok 31 - cadastro inativo e ativação consultiva",
+        "ok 32 - campanhas e edições isoladas",
+        "ok 33 - prioridade organiza, não resolve conflito de ativação",
+        "ok 34 - referência comum também sinaliza conflito",
+        "ok 35 - nova revisão desativa e preserva histórico",
+        "ok 36 - papel de Jogador não altera e geração obsoleta bloqueada",
+        "ok 37 - referências incompatíveis e desatualizadas rejeitadas",
+        "ok 38 - dados reais, efeitos, campos estranhos e promoção bloqueados",
+        "ok 39 - persistência local e contexto explicitamente escolhido",
+        "ok 40 - não aceita adulteração de ativação ou escopo",
+        "ok 41 - motor real recebe valores manuais e não calcula atributos",
+        "ok 42 - criatura e equipamento vinculados por revisão, sem preenchimento automático",
+        "ok 43 - ficha valida e transfere atributos manuais, sem calcular PV",
+        "ok 44 - ficha incompatível, anotação pendente e revisão obsoleta bloqueadas",
+        "ok 45 - referência de módulo errado, edição ou revisão errada rejeitada",
+        "ok 46 - motor organiza turnos, pausa, retoma, PV adjudicado e desfazer",
+        "ok 47 - desfazer inclusão mantém metadados sincronizados",
+        "ok 48 - operações mecânicas e dados calculados rejeitados",
+        "ok 49 - outro sistema usa o mesmo controle manual sem herdar perfil mecânico",
+        "ok 50 - registro, reabertura e cadastro de publicações/edições",
+        "ok 51 - consulta por sistema, edição, módulo, publicação e acento",
+        "ok 52 - repetição idempotente e geração obsoleta rejeitada",
+        "ok 53 - nova revisão preserva identidade, histórico e reversão",
+        "ok 54 - camadas isoladas inclusive IDs e reversão",
+        "ok 55 - rejeição de fonte conflitante é atômica",
+        "ok 56 - dados reais, flag de importação, documento alterado e JSON inválido rejeitados",
+        "ok 57 - corrupção de estado impede reabertura",
+        "ok 58 - pendência permanece visível, não equivale à resolução",
+        "ok 59 - omissão de registros não apaga catálogo",
+        "ok 60 - catálogo recuperado com três escopos e referências por revisão",
+        "ok 61 - outro sistema e edição preservados, nunca misturados",
+        "ok 62 - duplicata e revisão obsoleta rejeitadas",
+        "ok 63 - relações documentais preservadas sem inferir escolha obrigatória",
+        "ok 64 - atributos manuais sem regras ou cálculo",
+        "ok 65 - escolhas declaradas e respostas inválidas",
+        "ok 66 - progressão é anotação manual, sem concessões",
+        "ok 67 - Regras da Casa não aplicam efeitos nem alteram dados",
+        "ok 68 - salvar, recuperar, descartar e adulteração de rascunho",
+        "ok 69 - mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa",
+        "ok 70 - flags, campos de execução e catálogo não sintético bloqueados",
+        "# tests 70",
+        "# pass 70",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "LIMITE DOCUMENTADO: projeções da Biblioteca/ficha = 4, combate = 7; gerações 1 e 2. Não representa catálogo único em tempo real.",
+        "Schema Draft 2020-12 e integridade da fixture conferidos independentemente.",
+        "##[error]The action 'Instalar Chromium' has timed out after 3 minutes."
+      ],
+      "estruturais_confirmados": 70,
+      "chromium_confirmados": 12,
+      "aprovada_integralmente": true,
+      "falha_infraestrutura": "Instalação Chromium excedeu timeout de 3 min; testes integrados de navegador não executados nesta tentativa.",
+      "reexecucao": {
+        "run": 46710270027,
+        "revisao": "6a07ecdc3b9ce559d629c731d0d224de59403681",
+        "jobs": [
+          {
+            "id": 142867508732,
+            "estado": "completed",
+            "conclusao": "success",
+            "etapa": null
+          }
+        ],
+        "logs_confirmados": [
+          "ok 1 - Python → Node: Unicode PT-BR e hash cruzados",
+          "ok 2 - 25 módulos do perfil D&D",
+          "ok 3 - consulta distingue edições e aceita busca sem acento",
+          "ok 4 - mesmo nome não colide, mudança de nome não muda identidade",
+          "ok 5 - regras da casa segregadas por pacote",
+          "ok 6 - fonte real bloqueada",
+          "ok 7 - origem externa rejeitada",
+          "ok 8 - documento ausente ou adulterado",
+          "ok 9 - idioma diferente rejeitado",
+          "ok 10 - importação e homologação não podem ser liberadas",
+          "ok 11 - duplicidade de identidade",
+          "ok 12 - página fora do livro",
+          "ok 13 - campo sem evidência",
+          "ok 14 - identidade forjada",
+          "ok 15 - revisão forjada",
+          "ok 16 - dependência de outra edição",
+          "ok 17 - dependência de outro sistema",
+          "ok 18 - alvo ausente não pode ser declarado local",
+          "ok 19 - ciclo de dependência",
+          "ok 20 - Dragonmark pertence ao módulo 6",
+          "ok 21 - perfil de outro sistema não usa módulos D&D",
+          "ok 22 - não aceita automação total ou código extra",
+          "ok 23 - chaves duplicadas e JSON não canônico rejeitados",
+          "ok 24 - rejeita decimais e texto não NFC",
+          "ok 25 - campo de fonte extra e objeto perigoso rejeitados",
+          "ok 26 - GARANTIA: cadeia Python, contrato, persistência, ficha, combate e contexto consultivo sem efeitos",
+          "ok 27 - GARANTIA: admissão real e promoção continuam negadas em contrato e persistência",
+          "# Subtest: LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+          "ok 28 - LIMITE DOCUMENTADO: revisão oficial invalida ficha e histórico consultivo; reversão recupera versão anterior",
+          "# Subtest: LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+          "ok 29 - LIMITE DOCUMENTADO: combatente já preparado mantém referência antiga após revisão do catálogo",
+          "# Subtest: LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+          "ok 30 - LIMITE DOCUMENTADO: contexto por campanha não é vínculo fixado na ficha/sessão",
+          "ok 31 - cadastro inativo e ativação consultiva",
+          "ok 32 - campanhas e edições isoladas",
+          "ok 33 - prioridade organiza, não resolve conflito de ativação",
+          "ok 34 - referência comum também sinaliza conflito",
+          "ok 35 - nova revisão desativa e preserva histórico",
+          "ok 36 - papel de Jogador não altera e geração obsoleta bloqueada",
+          "ok 37 - referências incompatíveis e desatualizadas rejeitadas",
+          "ok 38 - dados reais, efeitos, campos estranhos e promoção bloqueados",
+          "ok 39 - persistência local e contexto explicitamente escolhido",
+          "ok 40 - não aceita adulteração de ativação ou escopo",
+          "ok 41 - motor real recebe valores manuais e não calcula atributos",
+          "ok 42 - criatura e equipamento vinculados por revisão, sem preenchimento automático",
+          "ok 43 - ficha valida e transfere atributos manuais, sem calcular PV",
+          "ok 44 - ficha incompatível, anotação pendente e revisão obsoleta bloqueadas",
+          "ok 45 - referência de módulo errado, edição ou revisão errada rejeitada",
+          "ok 46 - motor organiza turnos, pausa, retoma, PV adjudicado e desfazer",
+          "ok 47 - desfazer inclusão mantém metadados sincronizados",
+          "ok 48 - operações mecânicas e dados calculados rejeitados",
+          "ok 49 - outro sistema usa o mesmo controle manual sem herdar perfil mecânico",
+          "ok 50 - registro, reabertura e cadastro de publicações/edições",
+          "ok 51 - consulta por sistema, edição, módulo, publicação e acento",
+          "ok 52 - repetição idempotente e geração obsoleta rejeitada",
+          "ok 53 - nova revisão preserva identidade, histórico e reversão",
+          "ok 54 - camadas isoladas inclusive IDs e reversão",
+          "ok 55 - rejeição de fonte conflitante é atômica",
+          "ok 56 - dados reais, flag de importação, documento alterado e JSON inválido rejeitados",
+          "ok 57 - corrupção de estado impede reabertura",
+          "ok 58 - pendência permanece visível, não equivale à resolução",
+          "ok 59 - omissão de registros não apaga catálogo",
+          "ok 60 - catálogo recuperado com três escopos e referências por revisão",
+          "ok 61 - outro sistema e edição preservados, nunca misturados",
+          "ok 62 - duplicata e revisão obsoleta rejeitadas",
+          "ok 63 - relações documentais preservadas sem inferir escolha obrigatória",
+          "ok 64 - atributos manuais sem regras ou cálculo",
+          "ok 65 - escolhas declaradas e respostas inválidas",
+          "ok 66 - progressão é anotação manual, sem concessões",
+          "ok 67 - Regras da Casa não aplicam efeitos nem alteram dados",
+          "ok 68 - salvar, recuperar, descartar e adulteração de rascunho",
+          "ok 69 - mudança de revisão na Biblioteca invalida rascunho antigo, sem substituição silenciosa",
+          "ok 70 - flags, campos de execução e catálogo não sintético bloqueados",
+          "# tests 70",
+          "# pass 70",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "LIMITE DOCUMENTADO: projeções da Biblioteca/ficha = 4, combate = 7; gerações 1 e 2. Não representa catálogo único em tempo real.",
+          "Schema Draft 2020-12 e integridade da fixture conferidos independentemente.",
+          "ok 1 - rota protegida sem sessão não mostra catálogo",
+          "ok 2 - jogador consulta registros recuperados, filtros e paginação com layout original",
+          "ok 3 - mestre consulta publicações e nenhum comando de escrita experimental",
+          "ok 4 - sem sessão não vê camada",
+          "ok 5 - Jogador não tem cadastro nem comandos de ativação",
+          "ok 6 - Mestre cadastra, detecta conflito, revisa e consulta nas páginas integradas",
+          "ok 7 - rota protegida de combate sem sessão",
+          "ok 8 - Mestre vincula criatura, arma e equipamento e opera motor real",
+          "ok 9 - Jogador guarda ficha na criação e transfere ao combate sem inferir PV",
+          "ok 10 - rota de ficha protegida sem sessão",
+          "ok 11 - jogador cria rascunho por etapas e recupera na rota Fichas",
+          "ok 12 - mestre mantém acesso à Biblioteca existente e ficha não oferece finalização",
+          "# tests 12",
+          "# pass 12",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0"
+        ]
+      },
+      "reexecucao_concluida": true
+    },
+    "regressao": {
+      "run": 46709429308,
+      "aprovados": 105,
+      "jobs": [
+        {
+          "job": 142864531189,
+          "nome": "browser-isolated",
+          "conclusao": "success",
+          "logs": [
+            "# tests 4",
+            "# pass 4",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142864531539,
+          "nome": "firestore-emulator",
+          "conclusao": "success",
+          "logs": [
+            "# tests 24",
+            "# pass 24",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0"
+          ]
+        },
+        {
+          "job": 142864531837,
+          "nome": "regression",
+          "conclusao": "success",
+          "logs": [
+            "# tests 67",
+            "# pass 67",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "Ran 10 tests in 0.081s"
+          ]
+        }
+      ]
+    },
+    "politica": {
+      "run": 46709415525,
+      "conclusao": "success"
+    },
+    "extractor_contrato_historico": {
+      "run": 46698397844,
+      "job": 142824732639,
+      "aprovados": 25,
+      "observacao": "logs anteriores relidos; mesmos blobs, revalidação cruzada na CI do Hub; não é regressão integral do motor Extractor"
+    }
+  },
+  "achados": [
+    "Projeções montadas em gerações diferentes: Biblioteca/ficha 4 registros e geração 1; combate 7 e geração 2. Consulta não dinâmica.",
+    "Revisão de entidade invalida ficha e validação de histórico de regras; reversão pode restabelecer referência. Dependência do contrato exige alvo local no pacote e não fixa revisão do alvo. Combatente preparado mantém revisão anterior; ação start não reconcilia catálogo atualizado. Definir snapshot consistente e política de atualização/revogação.",
+    "Contexto consultivo por campanha não é vínculo permanente de ficha/sessão. Regras históricas dependem do catálogo corrente, sem migração silenciosa. Prioridade não resolve conflito semântico.",
+    "Validador exige fixture e flags; guarda de fontes verifica política e caminhos/workflows, não comprova origem documental nem idioma. Conteúdo real deve passar por admissão independente. Política de origem ainda não tem campo de idioma; contrato exige pt-BR.",
+    "Armazenamento local sem banco multiusuário, autenticação sintética sem verificação real; limite 32 MiB/200 eventos e trava manual após falha abrupta. Nenhuma implantação, integração efetiva Firebase ou segurança de produção certificada."
+  ],
+  "caminho_minimo": [
+    "Admissão privada: disponibilizar Livro do Jogador em PT-BR da edição escolhida e especificação integral; documento Regras da Casa se necessário ao recorte. Registrar hash, idioma, páginas e direitos, separar edições. Não exigir todos os livros nem todos os módulos para piloto.",
+    "Executar extrator nativo em lote pequeno do livro, validar contrato e fidelidade contra páginas; aprovar formalmente escopo e contrato, sem exportar texto privado ao GitHub público. Proposta de piloto consultivo apenas, sem cálculos/efeitos.",
+    "Em paralelo, aprovar visibilidade; obter regras efetivas e montar escritor/consulta em homologação autorizada, unificar catálogo, política de snapshots e vínculos campanha; persistência, autorização, auditoria/rollback.",
+    "Teste integrado com primeiro pacote real autorizado em ambiente isolado: Mestre/Jogador, negações/revogação, consulta e recuperação, revisões, dependências, visual e acessibilidade; somente automatizar efeitos com oráculos revisados. Não liberar produção antes da decisão explícita separada."
+  ],
+  "decisoes": [
+    "Proposta de primeiro piloto consultivo delimitado por livro e módulo, não autorização de publicação.",
+    "Desdobramento temático dos P0/P1 históricos preservado; nenhuma frente encerrada. P2 DEP0040/manutenção continua acompanhamento.",
+    "Auditoria adiciona testes e workflow, não corrige ou habilita funcionalidades. Caracterizações de limites não contam como gates aprovados."
+  ],
+  "homologado": false,
+  "bloquear_importacao": true,
+  "avanco_tecnico": {
+    "checkpoint": "operacao-livros-checkpoint.json",
+    "parecer": "limites de projeção mitigados no ambiente unificado e de persistência/revisões/autorizações tratados na API isolada; nenhum bloqueador integral encerrado"
+  },
+  "atualizacao_20261207": {
+    "decisao": "Em 07/12/2026, o responsável pelo projeto declarou que os seis conteúdos fornecidos (XPHB, XDMG, XMM, XGE, TCE, MTF) são personalizados e apenas usam nomes de livros conhecidos; determinou a retirada do bloqueador de direitos de disponibilização para esses materiais, exclusivamente para usuários autorizados. Trata-se de declaração e decisão do responsável, não de certificação jurídica independente. Não exigir livros oficiais. Validar os arquivos personalizados efetivamente fornecidos, seus hashes, versões, idioma, localizadores disponíveis, integridade, relações, fidelidade e mecânicas. Divergências de origem anteriormente registradas (inclusive metadados 5etools e RC4) permanecem evidência técnica, não são apagadas nem consideradas resolvidas. Nenhum payload privado em GitHub público ou bundle estático público. Importação, homologação, execução de regras de livros e produção permanecem bloqueadas pelos gates técnicos. SRD e fontes externas continuam excluídos. Regra da Casa 03: +2/+1 livre em atributos distintos, sem acumular 08.",
+    "gate_direitos_disponibilizacao": "retirado_por_decisao_do_responsavel",
+    "certificacao_juridica_independente": false,
+    "livros_oficiais_exigidos": false,
+    "contagem_tecnica": {
+      "parcial": 6,
+      "aberto": 5,
+      "encerrado": 0
+    },
+    "baseline_hub": "78adce8b32c3e6778a960e0d4c054b3632b1eff4",
+    "baseline_extractor": "a14a0b1c750ddefd124f93b512e137b03f8c96c4",
+    "ci_hub": [
+      {
+        "run": 47804569294,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      },
+      {
+        "run": 47804569087,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      },
+      {
+        "run": 47804569051,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      },
+      {
+        "run": 47804579656,
+        "conclusao": "success",
+        "head": "78adce8b32c3e6778a960e0d4c054b3632b1eff4"
+      }
+    ],
+    "historico": "Demais evidências e caminhos registrados em 01/12 são históricos; prevalece SOURCE-SCOPE.md de 07/12 para fonte personalizada."
+  },
+  "atualizacao_20261209": {
+    "etapa": 16,
+    "baseline": "854652eb854fb85e52fd858e81f4f9f7963310ee",
+    "validacoes_baseline": [
+      {
+        "run": 48113904636,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success"
+      },
+      {
+        "run": 48113904713,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success"
+      },
+      {
+        "run": 48113904581,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success"
+      },
+      {
+        "run": 48113904644,
+        "nome": "Library operational isolated",
+        "conclusao": "success"
+      }
+    ],
+    "escopo": "experimento isolado, não avaliação de fidelidade das fontes",
+    "achado": "A projeção /api/dados devolvia somente 100 itens mesmo com total maior; reunir páginas e verificar geração, total, digest, identidade e revisão; limite técnico 1000; filtros desconhecidos negados.",
+    "modulos": [
+      {
+        "id": "M01",
+        "nome": "Regras",
+        "integracao": "Consulta e vínculo consultivo RC; precedência normativa não aplicada",
+        "evidencia": "Subteste M01 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M02",
+        "nome": "Classes",
+        "integracao": "Progressão e trilha adjudicada de classe; requisitos e multiclasse normativa pendentes",
+        "evidencia": "Subteste M02 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M03",
+        "nome": "Subclasses",
+        "integracao": "Subclasse vinculada à trilha; elegibilidade não validada",
+        "evidencia": "Subteste M03 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M04",
+        "nome": "Espécies",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M04 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M05",
+        "nome": "Antecedentes",
+        "integracao": "Referência consultiva; RC03 separado, distribuição livre +2/+1 sem concessão automática",
+        "evidencia": "Subteste M05 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M06",
+        "nome": "Talentos",
+        "integracao": "Talentos vinculados à trilha; concessão e pré-requisitos pendentes",
+        "evidencia": "Subteste M06 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M07",
+        "nome": "Maestrias de Arma",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M07 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M08",
+        "nome": "Monstros",
+        "integracao": "Vínculo consultivo de criatura ao combate; ficha estatística normativa pendente",
+        "evidencia": "Subteste M08 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M09",
+        "nome": "Armaduras",
+        "integracao": "Inventário manual; CA normativa pendente",
+        "evidencia": "Subteste M09 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M10",
+        "nome": "Armas",
+        "integracao": "Inventário e arma vinculada ao combate; ataque e dano informados",
+        "evidencia": "Subteste M10 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M11",
+        "nome": "Equipamentos de Aventura",
+        "integracao": "Inventário e equipamento vinculado ao combate; efeitos pendentes",
+        "evidencia": "Subteste M11 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M12",
+        "nome": "Ferramentas",
+        "integracao": "Inventário manual; proficiência e testes pendentes",
+        "evidencia": "Subteste M12 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M13",
+        "nome": "Montarias e Veículos",
+        "integracao": "Inventário manual; mobilidade e capacidade pendentes",
+        "evidencia": "Subteste M13 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M14",
+        "nome": "Comércio e Despesas",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M14 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M15",
+        "nome": "Bugigangas",
+        "integracao": "Inventário manual; sem efeitos automáticos",
+        "evidencia": "Subteste M15 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M16",
+        "nome": "Itens Mágicos",
+        "integracao": "Inventário manual; efeitos e sintonização pendentes",
+        "evidencia": "Subteste M16 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M17",
+        "nome": "Magias",
+        "integracao": "Progressão, associação de conjuração a recurso informado; capacidade, slots e efeitos normativos pendentes",
+        "evidencia": "Subteste M17 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M18",
+        "nome": "Planos e Cosmologia",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M18 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M19",
+        "nome": "Grupos e Facções",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M19 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M20",
+        "nome": "Idiomas",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M20 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M21",
+        "nome": "Lendas & Personalidades",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M21 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M22",
+        "nome": "Locais & Assentamentos",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M22 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M23",
+        "nome": "Divindades, Religiões & Cultos",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M23 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M24",
+        "nome": "História & Cronologia",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M24 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      },
+      {
+        "id": "M25",
+        "nome": "Bastiões",
+        "integracao": "Consulta e referência de ficha por escopo/revisão, sem integração mecânica específica",
+        "evidencia": "Subteste M25 aprovado (consulta autenticada em duas páginas, módulo/sistema/edição, revisão válida e revisão divergente rejeitada); referência persistida e preservada na reconciliação da ficha integrada. Run 48306245480, job 148311277824.",
+        "fidelidade_documental": "pendente",
+        "execucao_normativa": "bloqueada",
+        "homologado": false,
+        "estado_operacional": "parcial_sintetico"
+      }
+    ],
+    "testes_novos": {
+      "modulos_aprovados": 25,
+      "modulos_testados": 25,
+      "integracao_firebase_total": 33,
+      "aprovados": 33,
+      "falhas": 0,
+      "run": 48306245480,
+      "job": 148311277824,
+      "escopo": "TAP inclui suíte pai, subteste matriz e 25 subtestes individuais; dados exclusivamente sintéticos."
+    },
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "fontes_admitidas": 0,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumulação com conjunto 08"
+    },
+    "commit_testado": "ccfef42353648b7eba656c2bc6a7f963d9cc47f7",
+    "validacoes": [
+      {
+        "run": 48306245492,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277387,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245543,
+        "nome": "Organizador integrado PT-BR experimental",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277820,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245511,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277515,
+            "nome": "scope",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245507,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277804,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48306245480,
+        "nome": "Library operational isolated",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148311277824,
+            "nome": "firebase-operacao",
+            "conclusao": "success"
+          },
+          {
+            "id": 148311278183,
+            "nome": "firestore-emulator",
+            "conclusao": "success"
+          },
+          {
+            "id": 148311278269,
+            "nome": "browser-isolated",
+            "conclusao": "success"
+          },
+          {
+            "id": 148311278352,
+            "nome": "regression",
+            "conclusao": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "etapa17_20261209": {
+    "etapa": 17,
+    "baseline": "85f28eb375e509456481400cd06d0efe9670ca4f",
+    "validacoes_baseline": [
+      {
+        "run": 48306591259,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success"
+      },
+      {
+        "run": 48306591268,
+        "nome": "Library operational isolated",
+        "conclusao": "success"
+      }
+    ],
+    "fontes": {
+      "arquivos_personalizados_efetivamente_acessiveis": 0,
+      "admitidas": 0,
+      "motivo": "Nenhum arquivo personalizado disponível entre os arquivos do projeto nesta sessão; não buscar substitutos.",
+      "triagem": "library-operational/livros/preflight_privado.py: ZIP privado externo explicitamente indicado, SHA-256, CRC, limites, entradas inseguras/duplicadas; somente metadados; não admite nem homologa.",
+      "validacao_documental": "pendente",
+      "triagem_validada_sinteticamente": true
+    },
+    "achados": [
+      {
+        "frente": "Combate e fichas",
+        "correcao": "Bloquear nova inclusão de mesma ficha na mesma sessão antes de gravar evento; históricos legados continuam recuperáveis e bloqueados para reconciliação ambígua."
+      },
+      {
+        "frente": "Sessão Firebase",
+        "correcao": "Rejeitar sucessor concorrente de cookie ativo e cookie já invalidado no login; logout limpa cookie obsoleto."
+      },
+      {
+        "frente": "Persistência Firebase",
+        "teste": "Migração v1 para partes v2 após escrita autorizada, sem alterar original; negação de escrita não migra."
+      },
+      {
+        "frente": "Mecânica de mesa",
+        "teste": "Oráculo independente de contagem manual, limites, ajuste, recuperação, desfazer, CAS e reconciliação; não testa regras de livro."
+      }
+    ],
+    "modulos": {
+      "cobertura_baseline": 25,
+      "cobertura_retestada": 25,
+      "normativa_homologada": 0
+    },
+    "testes": {
+      "estruturais": {
+        "total": 107,
+        "pass": 107,
+        "fail": 0,
+        "run": 48308889008,
+        "job": 148320449938
+      },
+      "firebase": {
+        "total": 35,
+        "pass": 35,
+        "fail": 0,
+        "run": 48308888967,
+        "job": 148320449747,
+        "nota": "Inclui suíte pai e subtestes de 25 módulos"
+      },
+      "triagem_zip": {
+        "total": 5,
+        "pass": 5,
+        "run": 48308888967,
+        "job": 148320449440,
+        "escopo": "ZIPs exclusivamente sintéticos, seis códigos"
+      },
+      "biblioteca": {
+        "run": 48308674424,
+        "conclusao": "success",
+        "commit": "75aabaf2a925c818c8b1fba6c22283806a5180b0"
+      }
+    },
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumular conjunto 08",
+      "bloqueadores": {
+        "parcial": 6,
+        "aberto": 5,
+        "encerrado": 0
+      }
+    },
+    "commit_implementacao": "75aabaf2a925c818c8b1fba6c22283806a5180b0",
+    "commit_testado": "5d5568b201f2f47a6397db7ac2eda354fb132ea8",
+    "incidente_ci": {
+      "commit": "75aabaf2a925c818c8b1fba6c22283806a5180b0",
+      "runs_falhos": [
+        48308675201,
+        48308674283
+      ],
+      "causa": "A proteção duplicidade precedia validação de contexto/Regras da Casa; correção preserva ordem, verifica após apply e antes da gravação.",
+      "corrigido_no": "5d5568b201f2f47a6397db7ac2eda354fb132ea8",
+      "regressao_aprovada": true
+    },
+    "validacoes": [
+      {
+        "run": 48308889075,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449252,
+            "nome": "scope",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48308889008,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449938,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48308888984,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449491,
+            "nome": "combate",
+            "conclusao": "success"
+          }
+        ]
+      },
+      {
+        "run": 48308888967,
+        "nome": "Library operational isolated",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148320449440,
+            "nome": "regression",
+            "conclusao": "success"
+          },
+          {
+            "id": 148320449479,
+            "nome": "firestore-emulator",
+            "conclusao": "success"
+          },
+          {
+            "id": 148320449531,
+            "nome": "browser-isolated",
+            "conclusao": "success"
+          },
+          {
+            "id": 148320449747,
+            "nome": "firebase-operacao",
+            "conclusao": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "etapa18_20261209": {
+    "etapa": 18,
+    "baseline": "253b8411c090b568de85a9b959e8a13b4a91cf80",
+    "validacoes_baseline": [
+      {
+        "run": 48309275452,
+        "conclusao": "success"
+      },
+      {
+        "run": 48309275488,
+        "conclusao": "success"
+      }
+    ],
+    "commit_implementacao": "64dc2b36452d0d83624910879be1be27c14af671",
+    "commit_corretivo": "321f6d15b0291fda7ee2eb22f364a3f9b65682b6",
+    "estado": "preparacao_lab_validada_piloto_real_bloqueado",
+    "fontes": {
+      "arquivos_personalizados_efetivamente_acessiveis": 0,
+      "admitidas": 0,
+      "triagem": "Manifesto explícito externo, SHA-256 obrigatório, lote parcial permitido, duplicidade recusada, apenas metadados.",
+      "validacao_documental": "pendente"
+    },
+    "testes": {
+      "estruturais": {
+        "total": 108,
+        "pass": 108,
+        "fail": 0,
+        "run": 48330293136,
+        "job": 148396606340
+      },
+      "transporte": {
+        "total": 12,
+        "pass": 12,
+        "fail": 0,
+        "run": 48330293136,
+        "job": 148396606340
+      },
+      "triagem_zip": {
+        "total": 7,
+        "pass": 7,
+        "run": 48330293173,
+        "job": 148396607218
+      },
+      "biblioteca_js": {
+        "total": 67,
+        "pass": 67,
+        "run": 48330293173,
+        "job": 148396607218
+      },
+      "validador_python": {
+        "total": 10,
+        "pass": 10,
+        "run": 48330293173,
+        "job": 148396607218
+      },
+      "firebase": {
+        "total": 36,
+        "pass": 36,
+        "fail": 0,
+        "run": 48330614778,
+        "job": 148397783117,
+        "nota": "Inclui suíte pai e 25 subtestes por módulo; reversão, restituição sintética, isolamento e auditoria aprovados."
+      }
+    },
+    "modulos": {
+      "cobertura_sintetica": 25,
+      "normativa_homologada": 0
+    },
+    "incidente_ci": {
+      "run": 48330293173,
+      "job": 148396606127,
+      "causa": "Contagem global de módulos incluiu identificador adicional de outro escopo; verificação corrigida para conferir cada módulo da taxonomia de 25 no escopo D&D 2024; preservada comparação integral do catálogo.",
+      "corrigido_no": "321f6d15b0291fda7ee2eb22f364a3f9b65682b6",
+      "regressao_aprovada": true
+    },
+    "validacoes_implementacao": [
+      {
+        "run": 48330293154,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success"
+      },
+      {
+        "run": 48330293298,
+        "nome": "Biblioteca livros experimental",
+        "conclusao": "success"
+      },
+      {
+        "run": 48330293136,
+        "nome": "Operação isolada PT-BR etapa 7",
+        "conclusao": "success"
+      },
+      {
+        "run": 48330293128,
+        "nome": "Interface persistente PT-BR etapa 7",
+        "conclusao": "success"
+      },
+      {
+        "run": 48330293173,
+        "nome": "Library operational isolated",
+        "conclusao": "failure"
+      }
+    ],
+    "validacoes_corretivo": [
+      {
+        "run": 48330614334,
+        "nome": "User-supplied books scope guard",
+        "conclusao": "success"
+      },
+      {
+        "run": 48330614778,
+        "nome": "Library operational isolated",
+        "conclusao": "success",
+        "jobs": [
+          {
+            "id": 148397782738,
+            "nome": "firestore-emulator",
+            "conclusao": "success"
+          },
+          {
+            "id": 148397783117,
+            "nome": "firebase-operacao",
+            "conclusao": "success"
+          },
+          {
+            "id": 148397783190,
+            "nome": "regression",
+            "conclusao": "success"
+          },
+          {
+            "id": 148397783362,
+            "nome": "browser-isolated",
+            "conclusao": "success"
+          }
+        ]
+      }
+    ],
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "execucao_normativa": false,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumular conjunto 08",
+      "bloqueadores": {
+        "parcial": 6,
+        "aberto": 5,
+        "encerrado": 0
+      }
+    },
+    "proximo_marco": "Disponibilidade dos bytes personalizados e ambiente Firebase privado autorizado, seguidos de validação documental e normativa independente; não promover automaticamente."
+  },
+  "etapa19_20261209": {
+    "etapa": 19,
+    "baseline": "9bbb897f948d1339e7b41c8728a0c875ad3078c7",
+    "extractor": "104d331fc72d845cd47ca705075fe727fc59c630",
+    "estado": "iniciada_bloqueada_por_insumos_privados_e_ambiente_autorizado",
+    "validacoes_baseline": [
+      {
+        "run": 48331078108,
+        "conclusao": "success",
+        "head": "9bbb897f948d1339e7b41c8728a0c875ad3078c7"
+      },
+      {
+        "run": 48331078048,
+        "conclusao": "success",
+        "head": "9bbb897f948d1339e7b41c8728a0c875ad3078c7"
+      }
+    ],
+    "recuperacao": {
+      "codigos_esperados": [
+        "XPHB",
+        "XDMG",
+        "XMM",
+        "XGE",
+        "TCE",
+        "MTF"
+      ],
+      "arquivos_personalizados_recuperados": 0,
+      "fontes_admitidas": 0,
+      "buscas": [
+        "Arquivos visiveis do projeto/conversa: nenhum nesta sessao",
+        "Busca direcionada na Biblioteca por codigos e titulos: nenhum dos seis ZIPs identificado",
+        "Busca direcionada no Drive por codigos e nome do projeto: nenhum resultado",
+        "Metadados de artefatos Actions: 42 no Hub, zero no Extractor; nenhum dos seis ZIPs identificado"
+      ],
+      "inventario_historico": "admissao-documental-checkpoint.json do Extractor, 04/12/2026: 6 ZIPs, 1211 membros, 10720 registros, 4403 entidades candidatas, 7 pendencias de localizacao; divergencias RC4 releaseIntegrity nos seis. Contagens historicas nao reexecutadas; hashes individuais privados nao recuperados.",
+      "restricao": "Nao substituir por PDF/JSON de identidade nao confirmada; nao usar fontes externas; nao publicar bytes, hashes individuais ou caminhos privados."
+    },
+    "contrato": {
+      "metodo": "Comparacao de SHA de blob entre as duas revisoes fixadas",
+      "arquivos_identicos": 10,
+      "blobs_git_identicos": {
+        "contrato-livros/README.md": "fd2dd8b3fec7b6dba1439d48daae53d21f5aa83b",
+        "contrato-livros/contrato.schema.json": "1ab4f0b74658cc5441c29e53983daa5f9cb30ab9",
+        "contrato-livros/contrato.test.mjs": "f77f395b617b100d0888ad99833ec281de4fdc4f",
+        "contrato-livros/gerar_fixture.py": "ae9f1cb39b802919a99e20e4a4350e879d4388cf",
+        "contrato-livros/taxonomia.json": "aed7c98e624b76fe4f77bca8a22a01088cb3d796",
+        "contrato-livros/validar.mjs": "858373a5b9d649c52fa0cd33bb7b7ca0cad6c1c8",
+        "contrato-livros/verificar_schema.py": "20207639f33b63998ffad8b8c4b6148969f6497d",
+        "contrato-operacao/contexto.mjs": "e99928c19d28a9595d4b01e2eaa1d0df28720f0c",
+        "SOURCE-POLICY.json": "bd196e9098a2b8173b6a5c97c0fda2b2a7b38e15",
+        "decisao-regras-casa-03-08-checkpoint.json": "b1e842f2b07aed73f024395a0360f03fc2314a20"
+      },
+      "limite": "Identidade de arquivos nao comprova aceite bilateral oficial, fidelidade ou integracao real.",
+      "pin_ci": {
+        "extractor": "87305eebcf325d60e14ba74a96c197ca29af6fb0",
+        "head_ahead": 13,
+        "head_behind": 0,
+        "achado": "CI permanece fixado no commit anterior; diferencas incluem politica, documentacao, checkpoints e guard. Nenhum dos sete arquivos do contrato de livros aparece no diff; nao alterar pin sem nova validacao."
+      }
+    },
+    "firebase": {
+      "estado": "nao_validado_em_ambiente_real_autorizado",
+      "evidencia": "Workflow library-operational.yml usa exclusivamente emuladores demo-hub-library. Nenhum endpoint/identidade de homologacao autorizada disponibilizado nesta sessao; conector Firebase encontrado e destinado ao Codex, nao utilizado.",
+      "pendente": [
+        "identificador do ambiente de homologacao separado da producao",
+        "acesso autorizado de leitura a regras efetivas e IAM/Storage quando aplicavel",
+        "contas de teste de Mestre, Jogador, sem vinculo, revogado e outra campanha",
+        "escritor confiavel e autorizacao para ensaios isolados"
+      ],
+      "alteracoes": false
+    },
+    "oraculos": {
+      "rc03": "Decisao RC-03-08-20261204 identica nos dois repositorios: +2/+1 livres, atributos distintos, sem acumulacao RC08; previa e testes sinteticos anteriores preservados.",
+      "normativos_novos_executados": 0,
+      "motivo": "Sem os bytes personalizados, nao derivar valores esperados do codigo, SRD ou memoria; aguardar fonte efetivamente fornecida."
+    },
+    "preservacao": {
+      "homologado": false,
+      "bloquear_importacao": true,
+      "execucao_normativa": false,
+      "producao": false,
+      "rc03": "+2/+1 livre em atributos distintos, sem acumular conjunto 08",
+      "bloqueadores": {
+        "parcial": 6,
+        "aberto": 5,
+        "encerrado": 0
+      }
+    },
+    "mudancas": "Somente checkpoint e documentacao; nenhum codigo, contrato, politica ou configuracao alterado. Nenhum teste novo executado; validacoes historicas nao equivalem a homologacao.",
+    "proximo_marco": "Recuperar os ZIPs privados efetivamente fornecidos (ou caminho privado autorizado) e digest esperado por codigo; rodar preflight privado existente e auditar proveniencia tecnica, versao, idioma, localizadores, relacoes e divergencias. Obter acesso autorizado a ambiente Firebase separado. Retomar etapa 19, sem promover automaticamente."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "formato": "hub-etapa19-7-19-9-tesouros-auditoria/1.0",
+  "data": "2026-12-10",
+  "estado": "natureza_documental_verificada_sem_promocao_taxonomica",
+  "origem": "seis ZIPs personalizados fornecidos pelo usuario; nenhum payload publicado",
+  "reconciliacao_estrutural": {
+    "entidades": 4403,
+    "candidatos_consultivos_anteriores": 4191,
+    "auxiliares_preservados": 47,
+    "residuais_originais": 165,
+    "propostas_reimpressao_m16_preexistentes": 6,
+    "residuais_apos_propostas": 159
+  },
+  "auditoria_tesouros_valorados": {
+    "total": 102,
+    "gemas": 52,
+    "objetos_de_arte": 50,
+    "livro": "XDMG",
+    "tipo_auxiliar_explicito": true,
+    "valor_inteiro_positivo": true,
+    "localizador_validado": true,
+    "taxonomia_modular_inequivoca": false,
+    "novas_classificacoes_modulares": 0,
+    "restantes_apos_seis_propostas": 57
+  },
+  "avaliacoes_estruturais_nao_promovidas": {
+    "propostas_novas_adicionais_distintas_das_6": 5,
+    "observacao": "3 itens XGE, 1 item XMM, 1 bugiganga MTF; propostas apenas, sem alterar saldo ou homologacao"
+  },
+  "integridade": {
+    "contagem_zip_arquivos": 1211,
+    "quantidade_zip": 6,
+    "checksums_iguais_ao_checkpoint_privado_2026_12_10": true,
+    "checksums_iguais_ao_preflight_19_2": "nao_verificavel_sem_manifesto_privado_historico"
+  },
+  "testes_locais": {
+    "sinteticos_aprovados": 7,
+    "totais_reconstruidos": true,
+    "residuais_auditados": 165
+  },
+  "controles": {
+    "importacao": false,
+    "persistencia": false,
+    "execucao_mecanica": false,
+    "producao": false,
+    "publicacao": false,
+    "homologacao": false,
+    "rc4_bloqueado": true,
+    "o9_publicacao_exige_autorizacao": true
+  }
+}

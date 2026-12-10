@@ -1,0 +1,32 @@
+{
+  "formato": "hub-19-7-19-9-vinculos-documentais/1.0",
+  "data": "2026-12-10",
+  "base": "1c3ad4030c68fcbb2dd40539df87c49467392c7d",
+  "estado": "ferramenta_sintetica_publica_e_operacao_real_bloqueada_sem_zips",
+  "codigo": "library-operational/livros/auditar_vinculos_privados.py",
+  "testes": "library-operational/livros/test_vinculos_privados.py",
+  "alvo": {
+    "residuais": 165,
+    "por_categoria": {
+      "baseitem": 11,
+      "item": 120,
+      "object": 13,
+      "reward": 20,
+      "table": 1
+    },
+    "candidatos_ja_refinados": 4191,
+    "auxiliares_preservados": 47,
+    "refinamentos_anteriores_nao_reprocessados": 44
+  },
+  "evidencia": "somente referencias estruturadas e resolucao unica com fonte explicita; nenhuma promocao automatica",
+  "ausencia": "seis ZIPs privados exatos com SHA do preflight 19.2 indisponiveis",
+  "gates": {
+    "rc4_bloqueado": true,
+    "importacao": false,
+    "persistencia": false,
+    "execucao_mecanica": false,
+    "dados_privados_no_git": false,
+    "producao_modificada": false
+  },
+  "teste_real": "CI do commit correspondente deve confirmar; nao implica auditoria documental"
+}

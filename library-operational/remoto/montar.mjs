@@ -1,0 +1,11 @@
+import {mkdir,cp,readFile,writeFile} from 'node:fs/promises';
+import {resolve,join,sep} from 'node:path';
+import assert from 'node:assert/strict';
+const root=process.cwd(),out=resolve(process.argv[2]??''),extractor=resolve(process.argv[3]??'');assert.ok(process.argv.length===4&&out!==root&&!out.startsWith(root+sep));
+await mkdir(out);await cp('assets',join(out,'assets'),{recursive:true});await cp('index.html',join(out,'index.html'));
+for(const f of ['operacao-remota','biblioteca-remota','ficha-remota','combate-remoto','casa-remota'])await cp('library-operational/remoto/'+f+'.mjs',join(out,'assets',f+'.mjs'));
+await cp('library-operational/personagens/core.mjs',join(out,'assets/ficha-core.mjs'));await cp(join(extractor,'organizador-combate/src'),join(out,'assets/organizador'),{recursive:true});
+const file=join(out,'assets/index-reset20261125.js'),s=await readFile(file,'utf8'),anchor='function HubAreaContent({area,role}){',lib='if(area.path==="/compendio")return Q.jsx(HubLibrary,{area,role});';
+assert.equal(s.split(anchor).length,2);assert.equal(s.split(lib).length,2);
+await writeFile(file,'import {paginaOperacao} from "./operacao-remota.mjs";\n'+s.replace(anchor,'const OperacaoRemota=paginaOperacao(ne);'+anchor+'if(["/personagens/criacao","/personagens/fichas","/personagens/evolucao","/ferramentas/combate"].includes(area.path))return Q.jsx(OperacaoRemota,{rota:area.path,papel:role,key:area.path});').replace(lib,'if(area.path==="/compendio")return Q.jsxs(Q.Fragment,{children:[Q.jsx(HubLibrary,{area,role}),Q.jsx(OperacaoRemota,{rota:area.path,papel:role,key:area.path})]});'));
+console.log('Montagem remota: nenhuma projeção de dados ou estado por aba.');

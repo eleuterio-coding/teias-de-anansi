@@ -1,0 +1,45 @@
+name: Regras da Casa PT-BR experimental
+on:
+  push:
+    branches: [dev/biblioteca-2.0]
+    paths: ['library-operational/casa/**','tests/casa-browser.test.mjs','.github/workflows/casa-livros.yml']
+permissions:
+  contents: read
+jobs:
+  combate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v5
+        with:
+          repository: eleuterio-coding/rpg-extractor
+          ref: 3393fd39567d97be08a9630a7d177c3a5e601b3d
+          path: extractor-pinned
+          persist-credentials: false
+      - name: Validar contrato e fluxo estrutural
+        run: |
+          diff -r contrato-livros extractor-pinned/contrato-livros
+          node --test library-operational/casa/core.test.mjs library-operational/combate/core.test.mjs library-operational/personagens/core.test.mjs library-operational/livros/store.test.mjs
+          node tests/source-policy-check.mjs
+      - name: Montar ambiente isolado
+        run: |
+          python extractor-pinned/contrato-livros/gerar_fixture.py "$RUNNER_TEMP/fixture-livros"
+          node library-operational/livros/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros"
+          node library-operational/personagens/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store"
+          node library-operational/combate/montar.mjs "$RUNNER_TEMP/biblioteca-stage" "$RUNNER_TEMP/biblioteca-store" "$RUNNER_TEMP/fixture-livros" extractor-pinned
+          node library-operational/casa/montar.mjs "$RUNNER_TEMP/biblioteca-stage"
+      - name: Instalar Playwright
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 playwright@1.56.1
+      - name: Instalar Chromium
+        timeout-minutes: 3
+        run: bash tests/ci-chromium.sh
+      - name: Interações reais Chromium
+        run: BIBLIOTECA_STAGE="$RUNNER_TEMP/biblioteca-stage" node --test tests/casa-browser.test.mjs tests/combate-livros-browser.test.mjs tests/fichas-browser.test.mjs tests/biblioteca-livros-browser.test.mjs

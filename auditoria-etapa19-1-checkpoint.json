@@ -1,0 +1,45 @@
+{
+  "etapa": "19.1",
+  "baseline": "1945c8b55c6782992d11818ee617469e5ed755b9",
+  "estado": "triagem_integridade_interna_concluida_admissao_normativa_bloqueada",
+  "metodo": "Leitura privada dos seis ZIPs anexados; CRC, SHA-256 de cada ZIP e de membros inventariados, particao por IDs, referencias locais candidatas e recalculo independente de medias de dados de PV simples. Sem fontes externas.",
+  "totais": {
+    "zip": 6,
+    "membros": 1211,
+    "hashes_internos_conferidos": 1205,
+    "divergencias_hash_interno": 0,
+    "entradas_inseguras_ou_duplicadas": 0,
+    "registros": 10720,
+    "entidades": 4403,
+    "auxiliares": 6317,
+    "dependencias": 1380,
+    "ocorrencias_relacoes_pendentes": 13320,
+    "falhas_localizacao_declaradas": 7,
+    "selos_rc4_conferidos": 6,
+    "release_integrity_divergente": 6
+  },
+  "teste_independente": {
+    "escopo": "PV com formula simples NdS +/- K; media arredondada para baixo, comparada com valor declarado; teste de consistencia, nao oraculo normativo",
+    "total": 647,
+    "concordantes": 646,
+    "divergentes": 1,
+    "publicacao_divergente": "MTF"
+  },
+  "limites": [
+    "Hashes externos historicos nao disponiveis; hashes calculados mantidos privados.",
+    "Originais brutos nao incluidos; fidelidade documental integral nao demonstrada.",
+    "Metadados legados de origem e divergencia RC4 permanecem.",
+    "Nenhum acesso Firebase real autorizado.",
+    "Preflight oficial existente nao executado nesta rodada; auditoria independente nao substitui seus gates."
+  ],
+  "preservacao": {
+    "homologado": false,
+    "bloquear_importacao": true,
+    "execucao_normativa": false,
+    "fontes_admitidas": 0,
+    "producao": false,
+    "parcial": 6,
+    "aberto": 5
+  },
+  "proximo": "Investigar divergencia de PV, reconciliar RC4 e classificar relacoes pendentes; confrontar documentos personalizados originais quando disponiveis."
+}

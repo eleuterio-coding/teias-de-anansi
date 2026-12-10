@@ -1,0 +1,47 @@
+{
+  "formato": "hub-uso-manual-privado/1.0-candidata",
+  "data": "2026-12-04",
+  "etapa": 7,
+  "predecessores": {
+    "hub": "cea019a4402fff74a9d161eea1b506a8b2e3864b",
+    "extractor": "7dc791dd867be28cdcc79930e5dc970f6126f5dc"
+  },
+  "escopo": "fichas manuais, referencias candidatas e encontro manual local; nao executa mecanicas de livros",
+  "registros_distintos": 2351,
+  "linhas_originais_localizadas_conferidas": 4702,
+  "campos_projecoes_conferidos": 20352,
+  "monstros": {
+    "total": 682,
+    "ca_pv_literais_concordantes": 529,
+    "ca_ou_pv_manual": 153,
+    "acoes_presentes": 677,
+    "iniciativa_numerica_explicita": 0
+  },
+  "subclasses_vinculo_local": 52,
+  "testes": {
+    "dados": 10,
+    "chromium": 33,
+    "aprovados": 43,
+    "regressoes_anteriores": 3
+  },
+  "funcionalidades": [
+    "criar editar fichas manuais e consultar referencias",
+    "preparar combatente a partir de ficha",
+    "copiar CA e PV literais concordantes para revisao manual",
+    "ordenar iniciativa informada, editar PV e avancar turno manual",
+    "salvar e restaurar sessao JSON com validacao e identificacao de catalogo"
+  ],
+  "homologado": false,
+  "bloquear_importacao": true,
+  "fontes_normativas_admitidas": 0,
+  "bloqueadores": {
+    "parciais": 6,
+    "abertos": 5,
+    "encerrados": 0
+  },
+  "limites": [
+    "Dados e HTML mantidos fora do GitHub; arquivo local nao e autenticacao.",
+    "Sem validacao documental integral, sem motor nativo, sem execucao mecanica, sem alteracao de politica ou contratos.",
+    "Sem merge, deploy, Firebase, importacao ou publicacao de conteudo protegido."
+  ]
+}
