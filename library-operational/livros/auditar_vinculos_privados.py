@@ -164,7 +164,54 @@ def auditar_vinculos(arquivos, previas, auxiliares, *, esperado=None):
                 or (esperado.get('categorias') is not None and
                     dict(categorias) != esperado['categorias'])):
             raise ValueError('Contagens do checkpoint divergentes')
+    resumo['lotes_residuais'] = lotear_residuais(pendentes)
     return pendentes, resumo
+
+
+def lotear_residuais(pendentes, tamanho=25):
+    """Produz lotes deterministas sem nomes/editorial ou promocao de entidades.
+
+    O resultado e um manifesto PRIVADO de contagens e digests; nao prova
+    fidelidade documental sem os seis arquivos e seus SHA-256 originais.
+    """
+    if (type(tamanho) is not int or not 1 <= tamanho <= 100
+            or not isinstance(pendentes, list) or len(pendentes) > 165):
+        raise ValueError('Tamanho ou volume de lote invalido')
+    vistos = set()
+    for row in pendentes:
+        if (not isinstance(row, dict)
+                or row.get('formato') != 'hub-auditoria-vinculos-privados/1.0'
+                or row.get('livro') not in CODES
+                or row.get('categoria') not in CATEGORIES
+                or not isinstance(row.get('ancora_id'), str)
+                or not re.fullmatch('[0-9a-f]{64}', row['ancora_id'])
+                or not isinstance(row.get('vinculos'), list)
+                or not isinstance(row.get('conflitos'), list)
+                or row.get('modulo_proposto') is not None
+                or row.get('homologacao') is not False
+                or row.get('importacao') is not False
+                or row.get('rc4_bloqueado') is not True):
+            raise ValueError('Registro de lote fora do contrato nao homologado')
+        key = (row['livro'], row['ancora_id'])
+        if key in vistos:
+            raise ValueError('Ancora repetida entre lotes')
+        vistos.add(key)
+    lotes = []
+    for inicio in range(0, len(pendentes), tamanho):
+        parte = pendentes[inicio:inicio+tamanho]
+        digest = hashlib.sha256('\n'.join(
+            row['livro'] + '|' + row['ancora_id'] for row in parte
+        ).encode('utf-8')).hexdigest()
+        lotes.append({
+            'lote': len(lotes) + 1, 'inicio': inicio, 'quantidade': len(parte),
+            'por_categoria': dict(sorted(Counter(
+                row['categoria'] for row in parte).items())),
+            'com_vinculos': sum(bool(row['vinculos']) for row in parte),
+            'com_conflitos': sum(bool(row['conflitos']) for row in parte),
+            'digest_ancoras': digest, 'classificacoes_homologadas': 0,
+            'importacao': False, 'rc4_bloqueado': True
+        })
+    return lotes
 
 
 def _jsonl_privado(path, limite):

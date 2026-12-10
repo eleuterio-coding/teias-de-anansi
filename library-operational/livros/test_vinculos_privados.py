@@ -2,7 +2,7 @@
 import hashlib
 import json
 import unittest
-from auditar_vinculos_privados import auditar_vinculos
+from auditar_vinculos_privados import auditar_vinculos, lotear_residuais
 from previa_consultiva_privada import projetar_registro
 
 
@@ -103,6 +103,52 @@ class VinculosPrivadosTest(unittest.TestCase):
         arquivos['XPHB'][2]['category'] = 'tipo_inventado'
         with self.assertRaisesRegex(ValueError, 'Categoria residual'):
             auditar_vinculos(arquivos, previas, auxs)
+
+    def test_lotes_sinteticos_165_divididos_em_sete_sem_promocao(self):
+        rows = []
+        categorias = ['item'] * 120 + ['reward'] * 20 + ['object'] * 13 + [
+            'baseitem'] * 11 + ['table']
+        for i, categoria in enumerate(categorias):
+            rows.append({
+                'formato': 'hub-auditoria-vinculos-privados/1.0',
+                'livro': 'XPHB', 'categoria': categoria,
+                'ancora_id': hashlib.sha256(('synthetic-' + str(i)).encode()).hexdigest(),
+                'vinculos': [{'campo': 'type'}] if i == 0 else [],
+                'conflitos': ['baseItem'] if i == 1 else [],
+                'modulo_proposto': None, 'homologacao': False,
+                'importacao': False, 'rc4_bloqueado': True
+            })
+        lotes = lotear_residuais(rows)
+        self.assertEqual([x['quantidade'] for x in lotes], [25]*6 + [15])
+        self.assertEqual(sum(x['quantidade'] for x in lotes), 165)
+        self.assertEqual(sum(x['com_vinculos'] for x in lotes), 1)
+        self.assertEqual(sum(x['com_conflitos'] for x in lotes), 1)
+        self.assertEqual([x['lote'] for x in lotes], list(range(1, 8)))
+        self.assertEqual(lotes, lotear_residuais(rows))
+        self.assertTrue(all(x['classificacoes_homologadas'] == 0 and
+                            x['rc4_bloqueado'] and not x['importacao'] for x in lotes))
+        self.assertNotIn('synthetic-', json.dumps(lotes))
+        self.assertEqual(len(lotes[-1]['digest_ancoras']), 64)
+
+    def test_lotes_rejeitam_duplicidade_ou_promocao(self):
+        arquivos, previas, auxs = self.conjunto()
+        pend, resumo = auditar_vinculos(arquivos, previas, auxs)
+        self.assertEqual(len(resumo['lotes_residuais']), 1)
+        self.assertEqual(resumo['lotes_residuais'][0]['quantidade'], 2)
+        with self.assertRaisesRegex(ValueError, 'repetida'):
+            lotear_residuais([pend[0], pend[0]])
+        inadmissivel = dict(pend[0], modulo_proposto='m16')
+        with self.assertRaisesRegex(ValueError, 'contrato'):
+            lotear_residuais([inadmissivel])
+
+    def test_lotes_rejeitam_limites_e_estado_desbloqueado(self):
+        arquivos, previas, auxs = self.conjunto()
+        pend, _ = auditar_vinculos(arquivos, previas, auxs)
+        for tamanho in [0, 101, True, -5]:
+            with self.subTest(tamanho=tamanho), self.assertRaises(ValueError):
+                lotear_residuais(pend, tamanho)
+        with self.assertRaisesRegex(ValueError, 'contrato'):
+            lotear_residuais([dict(pend[0], rc4_bloqueado=False)])
 
 
 if __name__ == '__main__':
