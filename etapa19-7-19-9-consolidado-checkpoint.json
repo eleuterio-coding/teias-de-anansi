@@ -1,0 +1,49 @@
+{
+  "formato": "hub-etapa19-7-19-9-consolidada/1.0",
+  "data": "2026-12-10",
+  "estado": "parcial_infraestrutura_consultiva_testada_sem_homologacao",
+  "referencias": {
+    "teias_de_anansi": "75a413acac415e2996c3d53a03df743322682f45",
+    "rpg_extractor": "4804217ac1cbdb2d73da8b8ddbe46d0e98bb152b"
+  },
+  "auditoria_preexistente": {
+    "candidatos_consultivos": 4191,
+    "modulos_com_candidatos": 19,
+    "modulos_taxonomia": 25,
+    "registros_auditados_paginados": 437
+  },
+  "pendencias_originais": {
+    "conteudos_ambiguos": 165,
+    "auxiliares_preservados": 47,
+    "refinamentos_anteriores_nao_reprocessados": 44
+  },
+  "etapa_nova": {
+    "codigo": "library-operational/indice-consultivo-isolado.mjs",
+    "testes": "tests/indice-consultivo-isolado.test.mjs",
+    "casos_sinteticos_locais_aprovados": 6,
+    "cobertura_estrutural_modulos": 25,
+    "avaliacao_documental_dos_165": "nao_executada_ausencia_zips_privados",
+    "integracao": "somente_laboratorio_funcao_pura_sem_bundle_ou_backend"
+  },
+  "disponibilidade": {
+    "previa_e_relatorios_privados": "identificados_na_biblioteca_do_projeto",
+    "copia_integral_da_previa": "indisponivel_nesta_execucao",
+    "seis_zips": "nao_disponiveis_para_execucao_local",
+    "classificacoes_novas_homologadas": 0
+  },
+  "gates": {
+    "rc4_bloqueado": true,
+    "importacao": false,
+    "persistencia": false,
+    "execucao_mecanica": false,
+    "producao_inalterada": true,
+    "payload_de_livros_no_git": false,
+    "homologacao_tecnica": false
+  },
+  "limitacoes": [
+    "Agregador verifica consistencia das paginas, nao autenticidade criptografica do SHA nem identidade de filtros",
+    "Conclusao de paginacao nao equivale a classificacao documental aprovada",
+    "Recuperacao de seis ZIPs e confronto das 165 entidades com evidencias internas pendentes",
+    "47 definicoes auxiliares continuam fora do indice modular"
+  ]
+}
