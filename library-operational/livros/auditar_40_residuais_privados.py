@@ -87,7 +87,7 @@ def auditar_um(livro, row, tipos, features=()):
             ressalva = 'proposta_estrutural_nao_promovida'
         elif livro == 'XMM' and d.get('rarity') == 'unknown (magic)' and isinstance(tipo,str) and tipo:
             natureza,vinculo,proposta = 'item_magico_indicado','raridade_literal_magic','m16'
-            ressalva = 'proposta_estrutural_nao_promida'
+            ressalva = 'proposta_estrutural_nao_promovida'
         elif livro == 'MTF' and d.get('rarity') == 'none' and tipo == 'G' and d.get('miscTags') == ['TT']:
             sections = d.get('entries')
             if isinstance(sections,list) and len(sections)==1:
