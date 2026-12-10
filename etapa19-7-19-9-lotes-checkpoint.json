@@ -8,9 +8,9 @@
   "alteracao": "manifesto_estritamente_privado_de_lotes_deterministas_25_registros_com_hash_de_ancoras_e_contagem_sem_classificacoes",
   "limite_documental": "seis_zips_com_hash_preflight_19_2_nao_localizados_em_fontes_privadas_acessiveis",
   "inventario_verificado": {
-    "zips_na_biblioteca": 116,
-    "correspondencias_de_tamanho_exato_com_preflight": 0,
-    "originais_sha256_conferidos": 0
+    "fontes_originais_sha256_conferidas": 0,
+    "criterio": "Somente seis ZIPs privados correspondentes ao preflight 19.2",
+    "outros_arquivos_privados": "Inventario restrito ao relatorio privado, nao publicado no Git"
   },
   "particao_original": {
     "residuais": 165,
