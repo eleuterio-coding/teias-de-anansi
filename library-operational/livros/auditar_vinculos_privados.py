@@ -21,6 +21,7 @@ from segmentar_residuais_privados import AUXILIARES, _validar_ancora
 CATEGORIES = {'baseitem': 11, 'item': 120, 'object': 13, 'reward': 20, 'table': 1}
 MAX_RECORDS = 5000
 MAX_LINE = 1024 * 1024
+MAX_PROPERTY_REFS = 256
 
 
 def _ref_explicita(raw):
@@ -111,6 +112,7 @@ def auditar_vinculos(arquivos, previas, auxiliares, *, esperado=None):
             raise ValueError('Categoria residual inesperada')
         categorias[cat] += 1
         evidencias, conflitos = [], []
+        vinculos_vistos = set()
         data = r['data']
 
         def adicionar(campo, tipo, indice, value):
@@ -120,9 +122,12 @@ def auditar_vinculos(arquivos, previas, auxiliares, *, esperado=None):
             encontrados = indice.get((tipo, *ref), []) if tipo != 'baseitem' else indice.get(ref, [])
             if len(encontrados) == 1:
                 livro_alvo, ancora_alvo = encontrados[0]
-                evidencias.append({'campo': campo, 'tipo': tipo,
-                                   'livro_destino': livro_alvo, 'ancora_destino': ancora_alvo})
-                tipos[tipo] += 1
+                identidade = (campo, tipo, livro_alvo, ancora_alvo)
+                if identidade not in vinculos_vistos:
+                    vinculos_vistos.add(identidade)
+                    evidencias.append({'campo': campo, 'tipo': tipo,
+                                       'livro_destino': livro_alvo, 'ancora_destino': ancora_alvo})
+                    tipos[tipo] += 1
             elif len(encontrados) > 1:
                 conflitos.append(campo)
 
@@ -130,7 +135,11 @@ def auditar_vinculos(arquivos, previas, auxiliares, *, esperado=None):
         adicionar('baseItem', 'baseitem', bases, data.get('baseItem'))
         propriedades = data.get('property')
         if isinstance(propriedades, list):
-            for v in propriedades[:32]:
+            # Nunca omitir silenciosamente referencias posicionadas apos a 32a.
+            # Exceder o limite estrutural aborta o lote em vez de truncar provas.
+            if len(propriedades) > MAX_PROPERTY_REFS:
+                raise ValueError('Lista de propriedades excede limite estrutural')
+            for v in propriedades:
                 adicionar('property', 'itemProperty', definicoes, v)
         if evidencias:
             contagem['com_vinculos'] += 1

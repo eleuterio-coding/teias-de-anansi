@@ -27,7 +27,8 @@ def auxilia(r):
     return {
         'formato': 'hub-auxiliar-privado/1.0',
         'livro': 'XPHB', 'categoria': r['category'],
-        'papel': 'definicao_tipo', 'ancora_id': anchor,
+        'papel': ('definicao_propriedade' if r['category'] == 'itemProperty'
+                  else 'definicao_tipo'), 'ancora_id': anchor,
         'localizador_historico': r['id'], 'entidade_modular': False,
         'importacao': False, 'rc4_bloqueado': True
     }
@@ -59,6 +60,28 @@ class VinculosPrivadosTest(unittest.TestCase):
         self.assertEqual(resumo['novas_classificacoes_homologadas'], 0)
         self.assertEqual(resumo['auxiliares_preservados'], 1)
         self.assertNotIn('Espada Sintetica', json.dumps(pend, ensure_ascii=False))
+
+    def test_propriedade_apos_posicao_32_e_duplicatas_nao_se_perdem(self):
+        arquivos, previas, ax = self.conjunto()
+        definicao = ficha('itemProperty', 7, 'Propriedade sintética', abbreviation='PT')
+        arquivos['XPHB'].append(definicao)
+        ax.append(auxilia(definicao))
+        item = arquivos['XPHB'][2]
+        item['data']['property'] = ['SEM|XPHB'] * 32 + ['PT|XPHB', 'PT|XPHB']
+        pend, resumo = auditar_vinculos(arquivos, previas, ax)
+        achado = next(x for x in pend if x['categoria'] == 'item')
+        links = [x for x in achado['vinculos'] if x['campo'] == 'property']
+        self.assertEqual(len(links), 1)
+        self.assertEqual(resumo['vinculos_por_tipo']['itemProperty'], 1)
+        self.assertIsNone(achado['modulo_proposto'])
+        self.assertFalse(achado['importacao'])
+        self.assertTrue(achado['rc4_bloqueado'])
+
+    def test_lista_de_propriedades_excessiva_interrompe_sem_omitir(self):
+        arquivos, previas, ax = self.conjunto()
+        arquivos['XPHB'][2]['data']['property'] = ['SEM|XPHB'] * 257
+        with self.assertRaisesRegex(ValueError, 'propriedades excede limite'):
+            auditar_vinculos(arquivos, previas, ax)
 
     def test_sem_referencia_de_source_sem_vinculo(self):
         arquivos, previas, auxs = self.conjunto()
