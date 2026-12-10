@@ -13,6 +13,7 @@ const pagina = (linhas,offset=0,total=linhas.length,outros={}) => ({
   formato:'hub-consulta-consultiva-privada/1.0',
   total_linhas_validadas:100,total_correspondencias:total,
   offset,limite:25,retornados:linhas,sha256_conferido:true,
+  consulta_id:'a'.repeat(64),
   bloquear_importacao:true,homologacao_tecnica:false,
   persistencia:false,execucao_mecanica:false,...outros
 });
@@ -56,6 +57,13 @@ test('rejeita metadados, SHA e flags permissivas',()=>{
     pagina([linha(2)],1,2,{sha256_conferido:false}),pagina([linha(2)],1,2,{persistencia:true})]){
     assert.throws(()=>indexarConsultaModularIsolada([a,b]));
   }
+});
+test('nao mistura filtros e previas diferentes com contagens iguais',()=>{
+  const a=pagina([linha(1)],0,2);
+  const b=pagina([linha(2)],1,2,{consulta_id:'b'.repeat(64)});
+  assert.throws(()=>indexarConsultaModularIsolada([a,b]),/consultas ou filtros/);
+  assert.throws(()=>indexarConsultaModularIsolada([pagina([linha(1)],0,1,{consulta_id:null})]),/Identidade/);
+  assert.throws(()=>indexarConsultaModularIsolada([pagina([linha(1)],0,1,{consulta_id:'x'.repeat(64)})]),/Identidade/);
 });
 test('rejeita payload editorial e entradas excessivas',()=>{
   assert.throws(()=>indexarConsultaModularIsolada([pagina([{...linha(1),texto_integral:'privado'}])]),/não consultivo/);

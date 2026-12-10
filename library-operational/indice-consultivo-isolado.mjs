@@ -5,8 +5,8 @@ function exigir(ok, mensagem) {
 }
 /**
  * Consolida paginas consecutivas de uma unica consulta privada previamente
- * verificada. Nao prova a identidade dos filtros nem a autenticidade do SHA:
- * tais garantias pertencem ao produtor privado.
+ * verificada. Exige consulta_id do produtor privado (SHA da previa + filtros).
+ * A autenticidade do SHA continua sendo responsabilidade do produtor privado.
  * A saida so possui contagens, nunca nomes de itens, ancoras ou conteudo-fonte.
  */
 export function indexarConsultaModularIsolada(paginas) {
@@ -15,6 +15,9 @@ export function indexarConsultaModularIsolada(paginas) {
   const primeira = paginas[0];
   const total = primeira?.total_correspondencias;
   const totalLinhas = primeira?.total_linhas_validadas;
+  const consultaId = primeira?.consulta_id;
+  exigir(typeof consultaId === 'string' && /^[0-9a-f]{64}$/.test(consultaId),
+    'Identidade da consulta ausente ou invalida');
   exigir(Number.isSafeInteger(total) && total >= 0 && total <= 10000,
     'Total de correspondencias invalido');
   const qtdPorModulo = new Map();
@@ -27,6 +30,8 @@ export function indexarConsultaModularIsolada(paginas) {
     exigir(pagina.total_correspondencias === total &&
       pagina.total_linhas_validadas === totalLinhas,
       'Metadados incompativeis entre paginas');
+    exigir(pagina.consulta_id === consultaId,
+      'Paginas pertencem a consultas ou filtros diferentes');
     const projecao = prepararModulosConsultivos(pagina);
     if (!catalogo) catalogo = projecao.modulos;
     exigir(projecao.itens.length > 0 || (total === 0 && proximo === 0),
@@ -48,6 +53,7 @@ export function indexarConsultaModularIsolada(paginas) {
     Object.freeze({codigo,quantidade}));
   return Object.freeze({
     formato:'hub-indice-modular-consultivo-isolado/1.0',
+    consulta_id:consultaId,
     modulos:Object.freeze(modulos),
     livros:Object.freeze(livros),
     paginas_recebidas:paginas.length,

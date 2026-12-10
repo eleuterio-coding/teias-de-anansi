@@ -40,6 +40,15 @@ def normalizar(value):
                    if not unicodedata.combining(c))
 
 
+def identidade_consulta(sha256, *, livro=None, modulo=None, categoria=None, texto=''):
+    """Identificador opaco de SHA verificado e filtros; offset/limite nao entram."""
+    if not isinstance(sha256, str) or not re.fullmatch(r'[0-9a-f]{64}', sha256):
+        raise ValueError('SHA esperado invalido para identidade da consulta')
+    payload = json.dumps([sha256, livro, modulo, categoria, texto],
+                         ensure_ascii=False, separators=(',', ':'))
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
+
+
 def validar_item(row):
     if (not isinstance(row, dict) or row.get('formato') != 'hub-previa-consultiva/1.0'
             or row.get('livro') not in CODES or row.get('bloquear_importacao') is not True
@@ -143,6 +152,11 @@ def consultar(arquivo, *, livro=None, modulo=None, categoria=None, texto='', off
     result = filtrar_registros(registros, livro=livro, modulo=modulo, categoria=categoria,
                               texto=texto, offset=offset, limite=limite)
     result['sha256_conferido'] = sha256 is not None
+    # O indice multipagina exige o MESMO par (arquivo SHA, filtros).
+    # Sem hash esperado: uso avulso antigo continua possivel, mas sem agregacao.
+    result['consulta_id'] = (identidade_consulta(
+        sha256, livro=livro, modulo=modulo, categoria=categoria, texto=texto)
+        if sha256 is not None else None)
     return result
 
 

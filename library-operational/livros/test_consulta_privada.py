@@ -3,7 +3,7 @@ import copy
 import hashlib
 import unittest
 
-from consultar_previa_privada import filtrar_registros, validar_item, privado
+from consultar_previa_privada import filtrar_registros, validar_item, privado, identidade_consulta
 from previa_consultiva_privada import projetar_registro, modulo_observado, catalogo_tipos
 
 
@@ -31,6 +31,19 @@ class ConsultaPrivadaTest(unittest.TestCase):
         p2 = filtrar_registros([a, b, c], modulo='m01', texto='ARVORE', limite=1, offset=1)
         self.assertNotEqual(p2['retornados'][0]['ancora_id'], r['retornados'][0]['ancora_id'])
         self.assertEqual(filtrar_registros([a,b,c], livro='XDMG')['total_correspondencias'], 0)
+
+    def test_identidade_consulta_diferencia_filtros_e_ignora_paginacao(self):
+        sha = 'a' * 64
+        a = identidade_consulta(sha, livro='XPHB', modulo='m01', texto='arvore')
+        b = identidade_consulta(sha, livro='XPHB', modulo='m01', texto='arvore')
+        c = identidade_consulta(sha, livro='XPHB', modulo='m02', texto='arvore')
+        d = identidade_consulta('b' * 64, livro='XPHB', modulo='m01', texto='arvore')
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, c)
+        self.assertNotEqual(a, d)
+        self.assertEqual(len(a), 64)
+        with self.assertRaises(ValueError):
+            identidade_consulta('sha-nao-verificado')
 
     def test_rejeitar_promocao_contrato(self):
         x = self.mock()

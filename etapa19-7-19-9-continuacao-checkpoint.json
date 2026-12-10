@@ -1,0 +1,39 @@
+{
+  "formato": "hub-etapa19-7-19-9-continuacao/1.0",
+  "data": "2026-12-10",
+  "origem": [
+    "0b0e9953ff6f7300a5181c9d3cb27fce6ef940e3",
+    "82311da1fc2b86d05e05c7fa2b3dfdebaa7153c4"
+  ],
+  "estado": "infraestrutura_consultiva_reforcada_aguardando_resolucao_documental",
+  "verificacao_ci_anterior": "todos_os_workflows_pendentes_concluidos_com_sucesso",
+  "objeto_alteracao": "consultas_paginadas_devem_ter_identidade_igual_entre_paginas",
+  "garantia": "sha256_do_arquivo_de_previa_e_filtros_sao_reunidos_em_consulta_id_no_produtor_privado",
+  "limitacao": "identificador_nao_substitui_verificacao_criptografica_das_entradas_no_produtor",
+  "arquivos_codigo": [
+    "library-operational/livros/consultar_previa_privada.py",
+    "library-operational/livros/test_consulta_privada.py",
+    "library-operational/indice-consultivo-isolado.mjs",
+    "tests/indice-consultivo-isolado.test.mjs"
+  ],
+  "dados_anteriores_nao_reprocessados": {
+    "residuais_ambiguos": 165,
+    "auxiliares_nao_modulares": 47,
+    "refinamentos_preexistentes": 44,
+    "candidatos_consultivos": 4191,
+    "modulos_taxonomia": 25,
+    "modulos_previamente_com_candidatos": 19
+  },
+  "fontes": "seis_ZIPs_originais_nao_recuperados_com_hamm_sha_do_preflight_19_2",
+  "validacao_documental": "nao_executada_sem_fontes_historicas",
+  "controles": {
+    "importacao": false,
+    "persistencia": false,
+    "execucao_mecanica": false,
+    "rc4_bloqueado": true,
+    "producao_inalterada": true,
+    "sem_payload_privado_git": true,
+    "homologacao": false
+  },
+  "testes_atuais": "confiar_apenas_no_log_de_CI_associado_aos_novos_commits"
+}
