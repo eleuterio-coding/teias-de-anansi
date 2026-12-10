@@ -23,7 +23,7 @@ def dados(*records):
 
 
 def auxilia(r):
-    anchor = hashlib.sha256(('XPHB|' + r['id']).encode()).hexdigest()
+    anchor = hashlib.sha256(('XPHB|' + r['path'] + '|' + r['pointer']).encode()).hexdigest()
     return {
         'formato': 'hub-auxiliar-privado/1.0',
         'livro': 'XPHB', 'categoria': r['category'],
@@ -80,6 +80,12 @@ class VinculosPrivadosTest(unittest.TestCase):
         self.assertIn('baseItem', item['conflitos'])
         self.assertNotIn('baseItem', [x['campo'] for x in item['vinculos']])
         self.assertEqual(resumo['com_conflitos'], 1)
+
+    def test_ancora_auxiliar_adulterada_bloqueia(self):
+        arquivos, previas, ax = self.conjunto()
+        ax[0]['ancora_id'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Ancora auxiliar'):
+            auditar_vinculos(arquivos, previas, ax)
 
     def test_contagem_checkpoint_divergente_bloqueia(self):
         arquivos, previas, auxs = self.conjunto()
